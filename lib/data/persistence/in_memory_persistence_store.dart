@@ -1,6 +1,6 @@
 import '../../core/admission/document_core_admission.dart';
 import '../../core/admission/value_objects.dart';
-import 'persistence_commit_contract.dart';
+import '../../core/persistence/persistence_commit_contract.dart';
 import 'persistence_store.dart';
 
 /// One-shot fault points used only to exercise uncertain commit outcomes.
