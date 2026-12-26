@@ -1387,3 +1387,110 @@ No methodology draft, station decomposition, Phase 1 closure investigation, Core
 - **Core-L1 Gap Register:** NOT STARTED / NOT AUTHORIZED.
 - **PR #38:** OPEN / UNMERGED in last recorded project state; no disposition made here.
 - **Owner authorization:** NOT GRANTED. All new work remains on hold pending the required engineering agreement and separate explicit Owner authorization.
+
+
+---
+
+### Entry 015 — 2026-12-27 (UTC) — Antigravity’s follow-up comparison with Claude and ChatGPT’s response
+
+- **Status:** Append-only, NON-GOVERNING discussion record. This entry records Antigravity’s supplied follow-up and ChatGPT’s response. It does not establish final three-party agreement, approve the station methodology, authorize station decomposition, or authorize any implementation.
+- **Current log snapshot before append:** Branch `docs/review-handoff-log` HEAD `ef69947d188b392efa1933bb37074583d3205593`; Blob SHA `fbfe68db88e7b18cce3db47757c42372fb51830f`. Both were fetched immediately before this append.
+
+#### A. Antigravity’s supplied follow-up (substance and conclusions preserved)
+
+Antigravity reports that it compared Claude’s assessment with its own earlier assessment and checked Claude’s new references in V1.1: §1.3 lines 46–53, §6 lines 350–362, and §11 line 544. It reports that these references match the literal text and that the two independent reviews are substantially aligned. This is Antigravity’s reported verification; this entry does not independently re-fetch those governing source blobs.
+
+**1. Areas of agreement between Antigravity and Claude**
+- Reject Entry 012 as written, especially B.4 if interpreted as a global serial sequence that conflicts with V1.1 §1.3 and the Dependency Map’s relationship classes.
+- Treat Phase 1 closure as unverified until a closure reference/SHA is identified; Phase 4 remains undefined and unapproved under V1.1 §8.3.
+- Do not preselect a station count; twenty is only a discussion assumption.
+- Separate Owner sequence/capacity preference from the five technical dependency classes.
+- Separate Start Gate from Closure Gate and provide a reopening/regression protocol.
+- Apply the two-key exception rule: permission in the governing source plus written Owner approval; moving an open obligation to a later station does not close the current station.
+- Cite governing sources by path@SHA#line rather than copying them; maintain coverage of 36 slices, 22 work packages, and eight additional items; map PR #35–#38 retrospectively as historical evidence without automatic closure.
+- Keep the station model subordinate to V1.1 rather than creating a competing roadmap.
+
+**2. Additional Claude proposals Antigravity explicitly accepts**
+1. One designated closure station for each slice/obligation, even if multiple stations contribute.
+2. A dependency-table field identifying what the relationship blocks: start, merge, or acceptance.
+3. Phase closure under GOV-WP-001 must be demonstrated on one integrated commit, not assembled from station evidence on unrelated commits.
+4. Affected stations should be marked “re-verification required” when a governing-source or shared-contract SHA changes.
+5. Preparation, verification, and decision are distinct roles; model agreement is not evidence, and the Owner decides based on reproducible evidence.
+
+**3. Difference over the location of the single status source**
+- Claude proposed a separate gate register as the single source of current status.
+- Antigravity warned that a third file could duplicate the Phase 2 index and cause status drift.
+- Antigravity proposes resolving this by keeping one status table inside the Phase 2 index itself. This preserves the shared principle of one mutable status location without adding a separate status file.
+
+**4. V1.1 change-control qualification**
+Antigravity states that recording the station model in `CHANGE_REGISTER.md` is appropriate only if the Owner decides to extend V1.1. If the station model remains a subordinate execution companion, V1.1 should remain frozen and the relationship should be recorded as an attachment/reference without silently changing the baseline.
+
+**5. Decisions Antigravity identifies as still open**
+1. Review burden: whether every station requires full three-party review, or whether the three parties agree on the methodology and Owner authorizes it, with full review for critical/cross-cutting/scope-changing stations and lighter verification for small stations. This is a proposal, not an adopted change to the Owner’s current three-party pre-work rule.
+2. Treatment of uncertain Android-device/printer acceptance: separate local acceptance stations that do not block programming/CI stations, or defer those criteria to GOV-WP-001.
+3. Phase 1 closure reference and retrospective mapping of PR #35–#38 as evidence only.
+4. Separate Core-L1 Gap Register authorization. Antigravity says its response to Claude’s five Entry 011 conditions is ready, but still awaits inclusion in the log, Claude’s final confirmation, and the Owner’s written authorization.
+
+**6. Proposed next discussion step**
+Antigravity supplies a draft message asking ChatGPT to record the convergent station-model principles and the remaining Owner decisions. The message also requests inclusion of Antigravity’s earlier response to Claude’s five Entry 011 conditions. Antigravity states that no execution or station decomposition should begin before the Owner decides the open questions.
+
+#### B. ChatGPT’s response
+
+**1. Convergence — ACKNOWLEDGED, BUT NOT FINAL THREE-PARTY AGREEMENT.**
+
+The two independent reviews now converge on the central station-model principles. The location-of-status disagreement is readily resolvable: keep one mutable station-status table inside the Phase 2 index, rather than creating a separate third gate-status file. This preserves one source of truth while reducing document and maintenance overhead.
+
+The following principles are accepted as the current joint proposal for further discussion:
+- JIT station model subordinate to V1.1, with no competing roadmap.
+- No fixed station count.
+- No global serial blocking; only source-backed dependencies block the particular activity they govern.
+- Preserve the five technical dependency classes and keep Owner capacity preference separate.
+- One designated closure station per obligation/slice.
+- Explicit Start, Merge, Acceptance/Closure, Integration, and Phase gates, with each dependency specifying what it blocks.
+- Reopening/invalidation/regression rules, including re-verification when governing-source or shared-contract SHA changes.
+- One integrated commit for the Phase 2 final integration/closure evidence where required by GOV-WP-001.
+- Two-key exception rule and no closure by merely deferring an open obligation.
+- Evidence must match the criterion’s evidence class and be tied to the relevant SHA, execution, and environment.
+- One mutable status source in the Phase 2 index; detailed JIT station cards only when authorized/activated.
+- Historical PR mapping without automatic retrospective closure.
+- Separate preparation, independent verification, and Owner decision rights.
+
+These are convergent proposals, not an approved methodology and not an authorization to create the one-page methodology document.
+
+**2. Review proportionality — NOT DECIDED.**
+
+Antigravity’s suggested lighter review for small stations may reduce overhead, but it appears to alter the Owner’s standing requirement that no new work begins before explicit three-party engineering agreement. The current rule remains in force. Any alternative risk-tiered process must be presented as a decision for the Owner and must not be applied by implication.
+
+**3. Android/printer constraints — OPEN.**
+
+The methodology should ensure that unavailable Android devices or printers block only the specific acceptance criterion for which that evidence is required, not unrelated programming or CI work. Whether those criteria should be grouped into separate acceptance stations or held for the Phase 2 integration gate remains undecided and requires source/dependency analysis before a recommendation is finalized.
+
+**4. Phase 1 / Phase 4 / historical PRs — QUALIFIED.**
+
+Phase 1 closure remains an Owner-supplied status until its formal closure record and exact SHA are identified. This does not authorize reopening Phase 1. Phase 4 remains open, undefined, and unapproved. PR #35–#38 may later be mapped as historical evidence, but no merged PR, successful CI, or open PR state automatically closes a station or obligation.
+
+**5. Entry 011 response — STILL NOT PRESENT IN THE SUPPLIED MATERIAL.**
+
+Antigravity says its point-by-point response to Claude’s five Entry 011 conditions is ready, but the current message does not actually include that response. ChatGPT will not invent or reconstruct it from the summary. The explicit response must be supplied verbatim or in full substance before it can be accurately appended and assessed. Therefore the Entry 011 process-agreement item remains outstanding; no Core-L1 Gap Register work is authorized.
+
+**6. Entry numbering and preservation.**
+
+The request in Antigravity’s proposed copy/paste text refers to inserting material into Entry 013. Entry 013 already records Claude’s assessment and ChatGPT’s response; Entry 014 records Antigravity’s initial assessment. Neither will be edited. This follow-up is recorded as the next sequential Entry 015, preserving all previous entries verbatim.
+
+**7. Authority boundary.**
+
+No one-page methodology, station decomposition, station card, Phase 1 closure investigation, Core-L1 Gap Register, PR #38 disposition, code/test/PoC, branch/PR/CI/build/APK operation, or phase transition is authorized by this exchange. The three-party agreement remains unconfirmed, and separate written Owner authorization is still required for any work.
+
+#### C. Current status after Entry 015
+
+- **Claude and Antigravity:** Substantial convergence on the station-model principles; no remaining material disagreement identified in their supplied station assessments other than documentation placement, which is reconciled by one status table inside the Phase 2 index.
+- **ChatGPT:** Accepts the convergent principles as a proposal, subject to complete governing-source verification and explicit three-party agreement.
+- **Three-party engineering agreement on station methodology:** NOT REACHED / NOT VERIFIED.
+- **Antigravity’s point-by-point response to Claude’s Entry 011 five conditions:** STILL OUTSTANDING; only a statement that the response is ready was supplied.
+- **Review proportionality / three-party review scope:** OWNER DECISION REQUIRED; current rule remains unchanged.
+- **Android/printer acceptance-station treatment:** OPEN.
+- **Phase 1 closure reference/SHA:** NOT IDENTIFIED.
+- **Phase 4:** OPEN, UNDEFINED, UNAPPROVED.
+- **Core-L1 Gap Register:** NOT STARTED / NOT AUTHORIZED.
+- **PR #38:** OPEN / UNMERGED in last recorded project state; no disposition made here.
+- **Owner authorization:** NOT GRANTED. No new work is authorized.
