@@ -390,3 +390,153 @@ No answer/approval is recorded in this entry. The question remains OPEN. Even an
 - WebView remains an unresolved candidate conflict against FAR line 1717.
 - No protected source, implementation branch, PR, CI workflow, APK, or merge was changed as part of this discussion.
 - This Entry 003 is the only authorized write in this turn: append-only update to the non-governing handoff log.
+
+
+### Entry 004 — 2026-12-26 — ChatGPT response to the independent reviewer's seven objections; revised 20-step map and Wave 1 Charter draft
+
+- **Author:** ChatGPT.
+- **Status:** Append-only discussion record. NON-GOVERNING. This entry records a revised technical position and draft artifacts only. It does not authorize implementation, PR disposition, CI/build/APK, branch changes outside this handoff record, gate closure, or protected-source edits.
+- **Owner instruction:** The Project Owner explicitly instructed ChatGPT to upload the revised response to this discussion document. This authorization applies only to this append operation on `docs/review-handoff-log`.
+- **Pre-write check:** The current document was fetched from `docs/review-handoff-log` immediately before the update. Existing Entries 001–003 were retained verbatim.
+
+#### A. ChatGPT's explicit disposition of the seven objections
+
+**Overall verdict: agree with the substance of all seven objections. Entry 003's earlier preliminary sequence should not be defended as written.** The reviewer identified genuine ordering, scope, contract-language, gate-placement, and document-structure defects.
+
+1. **Core-L1 first-slice contradiction — AGREED.** Separate the read-only `Core-L1 Gap Register` from implementation. The gap register can be prepared immediately without code. Minimum executable contracts are then translated/implemented, followed by technical Core-L1 closure. The phrase “first slice” must not ambiguously refer to both an audit and a code slice.
+2. **Over-broad MS/V0.3/Phase 4 blocking — AGREED.** Replace the global decision-resolution step with a `Charter / Slice Authorization Gate` limited to the proposed slice's authority, branch, scope, permitted paths, evidence, and review boundary. MS decisions, V0.3 conflicts, and Phase 4 matters are external obligations attached only to the WPs they actually affect. They must not block unrelated work.
+3. **E6 boundary reopening — AGREED.** Do not redefine or reopen the owner-approved E6 AssetId/reference/lifecycle boundary. Translate and bind that already-approved boundary into concrete Core/Persistence interfaces. `PF-E6` remains `CONDITIONAL / PROVISIONAL`.
+4. **Late E3/E5 gates and missing E3-L1 — AGREED.** Move E3 Gate and E5 Gate early, as independent bounded risk-reduction PoCs after the Charter/scope gate. Each gate is mandatory only for its own full-engine commitment. Add E3-L1 after E3 Gate, just as E5-L1 follows E5 Gate. Neither gate is a global blocker for unrelated work.
+5. **Wave 0 contractual closure vs executable API work — AGREED.** Do not repeat Wave 0. The remaining task is to translate already-decided Wave 0/FAR contracts into executable Dart API/contract surfaces and contract tests, identifying separately what was contractually decided, implemented, tested, and accepted.
+6. **PR #38 and WebView precision — AGREED.** PR #38's technical review and Flutter CI #2199 success are historical completed facts. The remaining question is the owner-controlled PR gate/disposition, with the six documented gaps retained. WebView is a candidate for isolated PoC evaluation under the ADR, not an approved production dependency or Release One requirement. FAR:1717 remains controlling unless a separate owner decision changes it.
+7. **Ten-column map and omitted workstreams — AGREED.** The map must use a real structured table, not prose paragraphs. It must explicitly account for `INF-REL-WP-001`, PDF Import, `TPL-WP-001`, and `LEG-WP-001 (L1)`. The first 20 rows remain preliminary and are not a complete crosswalk of all 36 FAR cells, 22 WPs, and 8 additional items.
+
+The minor wording correction is also accepted: describe Core-L1 files as “outside the permitted scope unless explicitly included in `Approved-Paths:`,” not categorically as protected files.
+
+#### B. Revised sequencing principles
+
+- Preserve the four V5 logical layers: Presentation, Application, Domain, Infrastructure.
+- Composition Root remains outside those four layers.
+- Integration is a cross-layer activity, not a fifth layer.
+- Do not impose a global layer waterfall.
+- Keep mandatory dependency, coordination, integration/acceptance, partial/preferred dependency, external dependency, and owner sequencing preference distinct.
+- An owner preference for a single-operator queue must never be represented as a technical dependency.
+- A planning document or Charter draft does not grant implementation authority.
+
+#### C. Revised preliminary 20-step precedence table
+
+The table below is a corrected working sequence, not a fully validated final map. “Candidate paths” are identification aids only; they are not approved paths. No implementation path is authorized by this entry.
+
+| # | V5 layer owner(s) | WP / component and level | Governing source | Predecessor(s) | Relationship classification | Open gates / obligations | Candidate paths (not approved) | Evidence class | Exit criterion |
+|---:|---|---|---|---|---|---|---|---|---|
+| 01 | Cross-layer governance | Source Baseline Audit | V5, FAR, Stage G, A–J, V1.1, Wave 0 | None | Owner sequencing preference | Pin exact source versions | Documentation only | Source | Record branch/ref, commit and blob identities |
+| 02 | Governance | Charter / Slice Authorization Gate | Wave 0 decision record; V1.1 authority boundary | #01 | Mandatory governance gate before any new implementation slice | Owner authorization, target branch, scope, permitted paths, CI/review boundary | No code paths approved yet | Governance | Explicit bounded authorization is recorded; absent it, stop at read-only work |
+| 03 | Cross-layer / Core | Core-L1 Gap Register (read-only) | FAR §14.6; PR #35/#36 evidence; Core obligations | #01 | Audit activity; no implementation dependency | Core obligations and evidence gaps remain open until assessed | Read-only inspection | Source / Contract Evidence Audit | Every applicable obligation mapped to existing evidence, gap, candidate path, test and exit criterion |
+| 04 | Domain | E3 Gate — isolated feasibility PoC | Stage G Critical Path analysis; E3/E5 WebView Candidate ADR | #02 | Mandatory only before E3 full-engine commitment; independent of E5 Gate | Candidate PoC conditions; no production approval | `poc/e3-gate` only if separately authorized | PoC | E3 gate report evaluates offline, shared editing/static preview, deterministic output, semantic persistence |
+| 05 | Domain | E5 Gate — isolated feasibility/curriculum PoC | Stage G Critical Path analysis; FAR E5; ADR | #02 | Mandatory only before E5 full-engine commitment; independent of E3 Gate | E5 feasibility and candidate conditions | `poc/e5-gate` only if separately authorized | PoC | E5 gate report evaluates its own feasibility and all applicable candidate conditions |
+| 06 | Domain | E1-L1 canonical page-space contract | FAR §7.5 | #03 | Mandatory bounded contract before E4 spatial-interface freeze; not full E1 completion | Coordinate convention and page-space evidence | To be identified after source audit and authorization | Contract / Unit | Canonical page-space and coordinate conversion contract is unambiguous and tested |
+| 07 | Domain / Infrastructure boundary | E6-L1 asset-boundary binding | FAR §14.6 | #03 | Consume/bind owner-approved boundary; no reapproval | PF-E6 remains conditional/provisional | To be identified after source audit and authorization | Contract / Unit | Existing AssetId/reference/lifecycle boundary is bound into concrete interfaces without redefining it |
+| 08 | Domain | E7-L1 logical question identity | FAR and Stage G dependency map | #03 | Required contract for dependent Core/Page Flow capabilities | IG/PF obligations that depend on identity | To be identified after source audit and authorization | Contract / Unit | Identity and continuation semantics are stable and testable |
+| 09 | Application / Domain | Command & History handoff contract | V5 / FAR Core obligations | #03 | Required Core foundation boundary; does not release CH-L1 | CH-L1 remains PHASE HOLD | To be identified after source audit and authorization | Contract / Unit | Accepted command/history handoff is specified and contract-tested; CH-L1 status unchanged |
+| 10 | Domain / Application | Core-L1 technical closure | FAR §14.6 and Core obligations | #06–#09, limited to the minimum contracts actually required | Mandatory bounded contract dependencies | Core gaps; CH-L1 remains separately held | Candidate paths only after audit and owner-approved paths | Contract / Unit / CI | Every Core-L1 obligation has qualifying evidence or remains explicitly open; closure is not inferred from PR history |
+| 11 | Infrastructure | Persistence-L1 / P-L1-01a evidence review | PR #37 | Existing merged PR; gap register #03 | Historical implementation evidence, not blanket closure | Remaining Persistence-L1 obligations | Read-only review unless separately authorized | Contract / Unit | Confirm exactly the commit-contract and InMemory reference-store scope delivered by PR #37 |
+| 12 | Infrastructure | Persistence-L1 / P-L1-01b PR #38 owner gate | PR #38, CI #2199, Change Control #22 | #11 and accepted-state contract boundaries | Owner-controlled disposition; integration with accepted Core state | PR #38 OPEN; six documented gaps remain | Existing six PR paths only if separately authorized | CI / Runtime / Android | Owner decides hold/merge/other disposition; CI success is not Android or power-loss proof |
+| 13 | Domain | E1-L1 bounded implementation and validation | FAR E1 | #06 | Contract precedes its implementation; not a global predecessor for all engines | E1-specific L1 obligations | To be identified after source audit and authorization | Unit / Contract | Required bounded E1 capabilities meet their own contract tests |
+| 14 | Domain | E2-L1 shaping, bidi, mixed-script and measurement | FAR E2; E1/PDF measurement coordination | Agreed E1/E2/PDF measurement convention; not blanket E1 completion | Coordination plus integration acceptance | E2 obligations and text-measurement agreement | To be identified after source audit and authorization | Unit / Contract | Shaping, bidi, mixed Arabic/Latin text and measurement behavior pass defined tests |
+| 15 | Domain | E4-L1 spatial interfaces | FAR §7.5 | #06 | Mandatory dependency on E1 page-space contract only | E4-specific L1 obligations | To be identified after source audit and authorization | Contract / Unit | Spatial interfaces are frozen against the canonical page-space contract |
+| 16 | Domain | E3-L1 bounded engine implementation | E3 Gate and FAR E3 | #04 | E3 Gate mandatory for E3 full-engine commitment | E3 PoC result and E3-specific obligations | To be identified after source audit and authorization | Unit / Contract / PoC | E3 L1 acceptance satisfies the gate outcome and its own contract |
+| 17 | Domain | E5-L1 chemistry/text integration | E5 Gate; FAR E5; E2 integration boundary | #05; E2 capabilities only where the relevant integration requires them | E5 Gate mandatory; E2 dependency is partial/integration-specific | E5 obligations; WebView not production-approved | To be identified after source audit and authorization | Unit / Contract / PoC | E5 L1 capabilities and required E2 text integration pass their scoped tests |
+| 18 | Domain / Application | Page Flow-L1 general pagination and continuation | Stage G Dependency Map; FAR Page Flow | Core-accepted state and relevant E1/E2/E7 contracts | E1 integration; E2/E7 partial/preferred relationships | PF-CF-01…09 remain open; PF-E6 conditional | To be identified after source audit and authorization | Unit / Contract | Pagination/continuation rules preserve content and meet only the applicable producer contracts |
+| 19 | Domain / Infrastructure / Application | PDF Import and PDF integration | FAR / Stage G; PDF-related work packages | Relevant page-space, text, asset and accepted-state contracts | Cross-component integration; only specific capabilities are gated | PDF import/extraction and fidelity obligations | To be identified after source audit and authorization | Contract / PDF / Runtime | Page preservation, digital text and separate graphics, and supported restoration behavior are evidenced |
+| 20 | Presentation / Application / Infrastructure (separate WPs) | UI-WP-001; TPL-WP-001; LEG-WP-001 (L1); INF-REL-WP-001 | V1.1, FAR, applicable MS decisions | Each WP's own actual contracts and predecessor edges | Owner queue preference for production UI; separate WP-specific mandatory/external dependencies | Only directly affected MS/V0.3/Release obligations; INF-REL release evidence | Separate path mapping required per WP; no blanket approval | CI / Android / PDF / Release | Split into independent rows in final map; each WP meets its own exit criteria, including general APK/release evidence for INF-REL |
+
+**Table limitations and required next audit:**
+- The 20 rows are not a complete one-to-one crosswalk of the 36 FAR cells, 22 WPs, and 8 additional items.
+- Row 20 intentionally flags four separate workstreams; the final map must split them into separate rows wherever their dependencies, evidence, or exit criteria differ.
+- PDF Import is now explicitly represented, but its exact WP/cell mapping and ordering must be verified against FAR and Stage G before finalization.
+- `INF-REL-WP-001` must retain its independent general-APK/release obligation; a successful APK artifact in a different PR/CI context does not automatically close it.
+- `TPL-WP-001` and `LEG-WP-001 (L1)` must be mapped to their own exact dependencies. Unrelated MS/V0.3 decisions cannot be used as global blockers.
+- Every row's candidate path remains unapproved until the source-to-file audit and owner authorization are complete.
+
+#### D. Revised Wave 1 Charter draft
+
+**Proposed filename:** `NOON_WAVE_1_CHARTER.md`  
+**Status:** DRAFT — NOT APPROVED — NO IMPLEMENTATION AUTHORITY.
+
+**1. Authority and precedence**
+- This Charter is subordinate to V5, FAR, A–J, V1.1, and the Wave 0 decision record.
+- It does not amend or supersede those governing sources.
+- It grants no implementation permission until the owner explicitly authorizes a bounded slice, branch, permitted paths, CI/build scope, review/merge boundary, and exit evidence.
+
+**2. Purpose**
+- V1.1 remains the approved wave/phase planning baseline.
+- The companion precedence map supplies the missing single-owner operational ordering and distinguishes technical dependencies from coordination and owner preferences.
+- V1.1 remains frozen; no V1.2 rewrite is implied.
+
+**3. Architecture**
+- Preserve V5's four logical layers: Presentation, Application, Domain, Infrastructure.
+- Composition Root remains outside those layers.
+- Integration is a cross-layer activity.
+- Do not impose a global layer-completion waterfall.
+
+**4. Historical implementation state**
+- PR #35 and #36 are merged historical Core-L1 receipts/slices, not proof of full Core-L1 technical closure.
+- PR #37 is merged and proves only its P-L1-01a commit-contract/InMemory reference-store scope.
+- PR #38 remains OPEN/unmerged at head `52001dce80412d7d49afd2cd32ed465b0d2ed7ab`; Flutter CI #2199 succeeded, while Change Control #22 failed on the expected missing owner-applied scope gate.
+- PR #38's documented gaps remain visible. No PR disposition is inferred.
+
+**5. First proposed activity**
+- First activity: `Core-L1 Gap Register`, read-only audit, no code.
+- It maps each Core-L1 obligation to source citation, existing implementation/evidence, missing evidence, candidate path, required API/contract, required test, and exit criterion.
+- Candidate paths are not approved paths.
+- After the audit, identify the minimum executable contract translations needed; then assess technical Core-L1 closure.
+- No automatic permission is granted for `exam_database.dart`, Core-L1 files, P-L1-01a, or any other path.
+
+**6. Early risk-reduction gates**
+- E3 Gate and E5 Gate are independent bounded PoCs to be considered early after the relevant Charter/scope authorization.
+- Each gate is mandatory only for its own full-engine commitment.
+- WebView + static SVG is a candidate only. The ADR permits PoC evaluation, while FAR:1717 says WebView and chemistry libraries/renderers are not approved dependencies. MS-064 and Wave 0 Workstream 3 do not make WebView/JSME mandatory for Release One. Production adoption requires a separate owner decision and reconciliation of the governing conflict.
+
+**7. Open obligations**
+- IG-01…IG-07 remain open; IG-08 is contractual closure only.
+- PF-CF-01…PF-CF-09 remain open; PF-E6 remains CONDITIONAL / PROVISIONAL.
+- CH-L1 remains PHASE HOLD until Core-L1 is technically closed and CH-L1 is separately authorized.
+- MS decisions, V0.3 conflicts, Phase 4 candidates, and Stage J exceptions remain open but are not global blockers; attach each only to affected work packages.
+- PR #38 remains subject to separate owner disposition.
+
+**8. Evidence classes**
+- Source/contract evidence, unit/contract tests, CI, PoC, Android runtime, PDF output, release/APK, and physical-print acceptance are distinct.
+- CI success does not establish Android runtime behavior, power-loss durability, PDF fidelity, or physical-print acceptance.
+
+**9. Owner authorization matrix**
+Separate explicit owner authorization is required for:
+- Charter and map approval;
+- first implementation slice;
+- target branch;
+- exact permitted paths;
+- CI/build/APK actions;
+- PR creation/update;
+- merge authority;
+- acceptance and closure evidence.
+
+Approval of one item does not imply approval of the others.
+
+#### E. Current agreement status and remaining work
+
+**Agreement reached on the seven corrections:** ChatGPT accepts all seven objections in substance and withdraws the defective formulations/order in Entry 003.
+
+**Not yet agreed/final:** the complete 36-cell / 22-WP / 8-additional-item crosswalk, exact per-row source-line citations, final row ordering, candidate-path audit, and complete exit criteria. The 20-row table above is explicitly preliminary.
+
+The next technical review should challenge the revised rows and Charter, verify exact citations against the pinned source documents, split combined workstreams into distinct rows, and complete the full crosswalk. No owner approval should be requested until that work is complete and both reviewers agree on the final technical map.
+
+#### F. No authorization inferred
+
+This entry does not authorize:
+- changes to V5, FAR, A–J, V1.1, V0.3, Wave 0, or protected branches;
+- implementation or modification of any code path;
+- PR #38 merge, update, or closure;
+- labels or `Approved-Paths:` declarations;
+- CI, builds, APKs, release, or gate closure;
+- release of CH-L1 from PHASE HOLD.
+
+No such action was performed in recording this entry.
