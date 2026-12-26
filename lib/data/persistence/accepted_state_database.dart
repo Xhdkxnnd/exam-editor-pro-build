@@ -27,11 +27,29 @@ class AcceptedStateDatabase {
     return _db!;
   }
 
-  Future<sqflite.Database> open() async {
+  Future<sqflite.Database>? _opening;
+
+  Future<sqflite.Database> open() {
     if (_db != null && _db!.isOpen) {
-      return _db!;
+      return Future.value(_db!);
     }
 
+    final inFlight = _opening;
+    if (inFlight != null) {
+      return inFlight;
+    }
+
+    late final Future<sqflite.Database> opening;
+    opening = _openDatabase().whenComplete(() {
+      if (identical(_opening, opening)) {
+        _opening = null;
+      }
+    });
+    _opening = opening;
+    return opening;
+  }
+
+  Future<sqflite.Database> _openDatabase() async {
     final dbFactory = customDatabaseFactory ?? sqflite.databaseFactory;
     final dbPath = path ?? sqflite.inMemoryDatabasePath;
 
@@ -57,7 +75,8 @@ class AcceptedStateDatabase {
               revision INTEGER NOT NULL,
               candidate_digest TEXT NOT NULL,
               accepted_state_bytes BLOB NOT NULL,
-              FOREIGN KEY (document_id) REFERENCES documents (document_id) ON DELETE CASCADE
+              UNIQUE (document_id, revision),
+              FOREIGN KEY (document_id) REFERENCES documents (document_id) ON DELETE RESTRICT
             )
           ''');
         },

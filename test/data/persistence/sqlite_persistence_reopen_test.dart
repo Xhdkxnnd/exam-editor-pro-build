@@ -66,10 +66,27 @@ void main() {
       );
     }
 
+    Future<void> expectDurabilityPragmas(AcceptedStateDatabase database) async {
+      final db = await database.database;
+
+      final journalMode = await db.rawQuery('PRAGMA journal_mode');
+      expect(journalMode.single.values.single.toString().toLowerCase(), 'wal');
+
+      final synchronous = await db.rawQuery('PRAGMA synchronous');
+      expect(synchronous.single.values.single, 2);
+
+      final busyTimeout = await db.rawQuery('PRAGMA busy_timeout');
+      expect(busyTimeout.single.values.single, 5000);
+
+      final foreignKeys = await db.rawQuery('PRAGMA foreign_keys');
+      expect(foreignKeys.single.values.single, 1);
+    }
+
     test('persists document state and operation history across database close and reopen',
         () async {
-      // 1. Initial session: open and commit multiple documents and revisions
+      // 1. Initial session: open the real on-disk database and verify effective PRAGMAs.
       final db1 = AcceptedStateDatabase(path: dbFilePath);
+      await expectDurabilityPragmas(db1);
       final store1 = SqlitePersistenceStore(database: db1);
 
       final c1 = await store1.commit(
@@ -110,6 +127,8 @@ void main() {
 
       // 2. Second session: reopen from the exact same disk file
       final db2 = AcceptedStateDatabase(path: dbFilePath);
+      // Verify the effective PRAGMAs again on the reopened on-disk connection.
+      await expectDurabilityPragmas(db2);
       final store2 = SqlitePersistenceStore(database: db2);
       addTearDown(store2.close);
 
