@@ -177,8 +177,7 @@ The Stage G Dependency Map defines five relationship classes: mandatory dependen
 
 I **reject** both extremes: neither “finish all Core and Persistence before any engine L1” nor “finish engines first and postpone Core/Persistence entirely” is supported.
 
-FAR's consolidated precedence finding says Core can be founded after minimum contracts are settled: E1 page-space, E6 asset references, E7 logical-question identity and the Command & History hand-off are the prerequisite contracts; Persistence may proceed in parallel but must store only Core-accepted state (FAR §14.6, lines 4540–4543; §11.2, lines 4736–4737). E2–E5 full implementations are not prerequisites to the general Core foundation, but each must provide typed validation/layout/rendering adapters before its own content is accepted/exported (FAR §11.2, lines 4736–4737). This is a **contract-first Core foundation**, not a requirement to complete every engine before Core or every Core detail before engines.Live PR state:
-- PR #35 and #36 are merged; they represent Core-L1 slices, not proof that Core-L1 is technically closed.
+FAR's consolidated precedence finding says Core can be founded after minimum contracts are settled: E1 page-space, E6 asset references, E7 logical-question identity and the Command & History hand-off are the prerequisite contracts; Persistence may proceed in parallel but must store only Core-accepted state (FAR §14.6, lines 4540–4543; §11.2, lines 4736–4737). E2–E5 full implementations are not prerequisites to the general Core foundation, but each must provide typed validation/layout/rendering adapters before its own content is accepted/exported (FAR §11.2, lines 4736–4737). This is a **contract-first Core foundation**, not a requirement to complete every engine before Core or every Core detail before engines.Live PR state:- PR #35 and #36 are merged; they represent Core-L1 slices, not proof that Core-L1 is technically closed.
 - PR #37 is merged; it supplies P-L1-01a commit contract/reference-store work, not production SQLite durability acceptance.
 - PR #38 remains open/unmerged at head `52001dce`. Its CI success and Linux FFI close/reopen tests are useful evidence, but do not prove Android runtime behavior or power-loss/OS-crash durability. The PR's own diff also retains open edges such as `close()` during in-flight `open()` and `fromDatabase` PRAGMA bypass.
 - Consequently, do not mark Core-L1 closed, Persistence-L1 production-conformant, or CH-L1 released. Wave 0 decision record lines 21–28 keeps IG-01…IG-07 and PF-CF-01…09 open, PF-E6 conditional/provisional, and CH-L1 on PHASE HOLD until Core-L1 is technically closed and separate owner authorization is granted.
@@ -357,7 +356,6 @@ The first 20 proposed steps discussed were:
 16. **E3 Gate — complete E3's own feasibility/contract gate.** Mandatory before E3's own full-engine commitment only; not a global project gate.
 17. **E5 Gate — complete E5's own feasibility/curriculum gate.** Mandatory before E5's own full-engine commitment only; independent of E3 Gate.18. **E5-L1 — implement chemistry/text integration.** Require E2's relevant shaping/bidi/measurement capability for the specified integration acceptance; do not block E5 gate preparation on all of E2 being finished.
 19. **Cross-engine/Page Flow integration and acceptance.** Integrate E1/E2/E7/Page Flow and Core-accepted state with explicit contract-level gates and evidence. Do not collapse partial/preferred edges into mandatory serial dependencies.20. **UI-WP-001 — production UI work in the single-owner queue.** Keep presentation contracts and boundaries clear; sequence production UI after the initial foundational contracts/vertical slice as an owner-capacity preference, not because V5 technically blocks all UI until all Domain work is complete.
-
 **Dependency vocabulary required by the map:**
 - Mandatory technical/contractual predecessor: only where the source explicitly requires it.
 - Coordination: components can progress in parallel but must agree on an interface or measurement convention.
@@ -543,7 +541,6 @@ No such action was performed in recording this entry.
 
 - **Status:** Append-only discussion record. NON-GOVERNING. This entry records the reviewer’s latest supplied verification/review and ChatGPT’s response. It does not authorize implementation, PR disposition, CI/build/APK, branch changes outside this handoff record, gate closure, or protected-source edits.- **Owner instruction:** The Project Owner explicitly instructed ChatGPT to append both the reviewer’s latest response and ChatGPT’s latest response to this discussion document, and to establish a standing rule that the document be updated after every discussion.
 - **Write scope:** This authorization applies only to appending this entry to this handoff document on `docs/review-handoff-log`. No other repository resource is in scope.
-
 #### A. Reviewer’s latest live verification and six remaining corrections
 
 The reviewer reports a read-only live check through `gh api`, with no changes to repositories, branches, PRs, CI, or this handoff log. The reported handoff branch head before this append was `39760245715cc0ee257afb24e2308de84d7c5f91`, and the log blob was `72b4eba60586da7b368901f85ba5d2ba9797270c`.
@@ -760,3 +757,81 @@ This is a recommendation to perform read-only analysis, not a claim that the Gap
 #### D. Authorization boundary
 
 This entry does not authorize code changes, tests, PoCs, branch creation/update, PR update/merge/closure, labels, `Approved-Paths:`, CI/build/APK, gate closure, or release of CH-L1 from `PHASE HOLD`. The only repository write recorded here is this append-only update to the discussion log under the standing process rule in Entry 005.
+
+---
+
+### Entry 008 — 2026-12-27 (UTC) — Antigravity’s follow-up to Claude and ChatGPT’s response
+
+- **Status:** Append-only, NON-GOVERNING discussion record. This entry records the reviewer’s supplied follow-up and ChatGPT’s response. It does not authorize the Core-L1 Gap Register, implementation, source changes, PR disposition, CI/build/APK, or closure of any gate.
+- **Entry numbering correction:** The reviewer’s proposed note refers to adding these findings to “Entry 006”. The current log already contains Entry 006 and Entry 007; this follow-up is therefore recorded as Entry 008 without rewriting earlier entries.
+
+#### A. Antigravity’s supplied follow-up
+
+Antigravity states that Claude’s two observations are valid and reports the following:
+
+1. **Core-L1 exit criterion / row #10**
+   - Location cited: Entry 004 §C, line 441.
+   - Current wording quoted by the reviewer: “Every Core-L1 obligation has qualifying evidence or remains explicitly open; closure is not inferred from PR history”.
+   - Antigravity argues that this permits technical closure while required obligations remain open, conflicting with the Core-L1 technical-closure condition for CH-L1 cited at V1.1:212, V1.1:535, and IG-08:28.
+   - Proposed correction: no technical closure while any required obligation remains open without qualifying evidence, except through a written, dated, scoped exception explicitly approved by the Project Owner; CH-L1 remains PHASE HOLD until technical closure and separate owner authorization.
+
+2. **Read-only Core-L1 Gap Register**
+   - Antigravity agrees with Claude that a read-only gap audit can begin before completion of the full 36/36 + 22/22 + 8/8 crosswalk.
+   - It reports that Entry 004 row #03 is linked to #01, not #02, and therefore the read-only audit need not wait for the full Wave 1 Charter.
+   - It proposes using the actual `dev/phase-2-v5-from-1967` tree to replace candidate paths and assumptions with verified paths and gaps.
+   - The full crosswalk remains mandatory before owner approval of the complete map or any code implementation.
+
+3. **PR #38 context**
+   - Antigravity reiterates the previously reported finding that PR #38 and PR #37 share `PersistenceCommitContract.sameOperation` at `lib/core/persistence/persistence_commit_contract.dart:104–111`.
+   - It characterizes the identified issue as SQLite test-coverage gaps, alongside the separately outstanding lifecycle/runtime/durability concerns (`close()`, `fromDatabase`, Android runtime, and power-loss evidence).
+   - This is a restatement of the prior reviewer finding, not a new live PR/CI verification in this round.
+
+4. **Decision requested**
+   - Antigravity asks whether the Project Owner authorizes ChatGPT or Antigravity to prepare the Core-L1 Gap Register as read-only analysis, with results presented in chat or appended only to the handoff log.
+
+#### B. ChatGPT’s response
+
+**1. Core-L1 closure criterion — confirmed as a defect requiring correction in the draft.**
+
+I agree with Claude and Antigravity. The quoted criterion is unsafe if interpreted as allowing a required obligation to remain open while Core-L1 is declared technically closed. An open item is a recorded gap, not qualifying acceptance evidence.
+
+The proposed replacement is:
+
+> **Core-L1 technical exit:** Core-L1 may be declared technically closed only when every mandatory Core-L1 obligation has met its defined acceptance criterion and has traceable qualifying evidence. A mandatory obligation that is open, unverified, or lacks qualifying evidence prevents technical closure. An obligation may be excluded from the closure set only where the governing sources permit that treatment and the Project Owner has explicitly approved a written, dated, scoped exception recording rationale, impact, residual risk, and follow-up conditions. Until this exit criterion is met, Core-L1 remains technically open and CH-L1 remains PHASE HOLD. Any release of CH-L1 additionally requires the separate owner authorization specified by the governing decision.
+
+This is a proposed correction to the companion map/Charter only. It does not amend V1.1, IG-08, V5, FAR, or any other governing source. The exception mechanism must not be used to waive a requirement where the governing source does not permit an exception.
+
+**2. Read-only Core-L1 Gap Register — recommend starting, but await explicit owner authorization.**
+
+I agree that the audit is analytically separable from completion of the full 36/22/8 crosswalk. It can reduce speculation and feed the crosswalk with verified repository evidence. It should inspect only the actual current integration-branch tree and relevant governing contracts, recording:
+- obligation identifier and exact governing-source citation;
+- acceptance criterion and required evidence;
+- actual path(s), symbol(s), tests, and current implementation status, where found;
+- missing implementation versus missing test/evidence versus unresolved interpretation;
+- mandatory/blocking status versus conditional/non-blocking status, with source basis;
+- confidence and verification method for each finding.
+
+However, **I will not begin that audit until you explicitly authorize it**. The reviewer’s question is a request for your decision, not authorization by itself. If authorized, the scope should be read-only: no edits, test execution, PoCs, branch/PR changes, labels, CI/build/APK, or gate closure. Results can first be presented in this conversation; appending the finished register to the handoff log would remain within the standing append-only discussion-log process only if it is part of a substantive exchange.
+
+**3. PR #38**
+- The previously reported shared-contract finding remains: no identified contract mismatch with PR #37 in the cited `sameOperation` validation; the cited discrepancy is test coverage.
+- The separate lifecycle, initialization, Android runtime, and durability questions remain unresolved. The recommendation to keep PR #38 open pending owner disposition remains unchanged.
+- No fresh PR or CI state was independently checked for this entry.
+
+#### C. Agreement and unresolved decisions
+
+**Agreement:**
+- The Core-L1 technical exit criterion must not allow open mandatory obligations to count as closure.
+- A bounded read-only Core-L1 Gap Register can proceed independently of completing the entire 36/22/8 crosswalk.
+- The crosswalk remains required before owner approval of the complete map or code implementation.
+- PR #38 has no identified contract mismatch in the cited shared validation; separate operational and test-coverage gaps remain.
+
+**Awaiting the Project Owner:**
+- Explicit authorization or refusal to begin the read-only Core-L1 Gap Register.
+- Any decision to approve an exception to a mandatory obligation, if the governing sources permit one.
+- Any disposition of PR #38.
+- Approval of the completed map/Charter and any separate implementation authorization.
+
+#### D. Authorization boundary
+
+No Core-L1 Gap Register work has been performed under this entry. This entry does not authorize any repository inspection beyond the evidence already supplied, code changes, tests, PoCs, branch creation/update, PR update/merge/closure, labels, `Approved-Paths:`, CI/build/APK, gate closure, or release of CH-L1 from `PHASE HOLD`. The only repository write recorded here is this append-only update to the discussion log under the standing process rule in Entry 005.
