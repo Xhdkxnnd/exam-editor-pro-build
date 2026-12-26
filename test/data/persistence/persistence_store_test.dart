@@ -108,11 +108,11 @@ void main() {
       ]);
 
       expect(
-        results.where((r) => r.status == PersistenceCommitStatus.committed),
+        results.where((r) => r != null && r.status == PersistenceCommitStatus.committed),
         hasLength(1),
       );
       expect(
-        results.where((r) => r.status == PersistenceCommitStatus.notCommitted),
+        results.where((r) => r != null && r.status == PersistenceCommitStatus.notCommitted),
         hasLength(1),
       );
       expect((await store.readDocument(DocumentId('doc-1')))!.revision, Revision(1));
