@@ -1118,3 +1118,140 @@ Each reviewer should distinguish source-backed facts, engineering analysis, reco
 - No three-party agreement on this proposal is claimed.
 - No station count, station boundary, document layout, gate template, or phase-transition rule is finalized.
 - No new work is authorized by this entry.
+
+
+---
+
+### Entry 013 — 2026-12-27 (UTC) — Claude’s station-roadmap assessment and ChatGPT’s response
+
+- **Status:** Append-only, NON-GOVERNING discussion record. This entry records Claude’s supplied assessment and ChatGPT’s response. It does not establish three-party agreement, approve a station methodology, authorize decomposition, or authorize implementation.
+- **Source of reviewer text:** The Project Owner supplied Claude’s full assessment in the conversation. Claude states that it read Entry 012 and prior context, selected sections of V1.1 at reported commit `49b3a7d`, part of the Dependency Map at reported commit `c6bcae2`, and the beginning of the IG-08 closure decision at reported commit `e8a8041`. Claude states explicitly that it did **not** review V5 or the contents of FAR. These are reviewer-reported inspection details, not independently re-verified by this entry.
+- **Handoff snapshot cited by Claude:** `9330e80`, corresponding to the Entry 012 snapshot. The current log Blob SHA before this append was independently fetched as `4e7247a17909277c347931a01e85f22fc05a06b2`.
+
+#### A. Claude’s supplied assessment (substance and conclusions preserved)
+
+**Overall position:** Claude supports stations as units of acceptance and traceability within V1.1 waves, but not as a second roadmap or a rigid global sequence. Claude does not recommend adopting Entry 012’s preliminary formulation unchanged.
+
+**Source-backed points reported by Claude:**
+1. V1.1 defines Waves 0–5 and entry/exit gates; Wave 4 is the Phase 2 exit.
+2. V1.1 imposes strict blocking only where a mandatory dependency exists (§1.3 and §6, as cited by Claude).
+3. Entry into Phase 3 requires Phase 2 closure and Owner authorization through GOV-WP-002.
+4. Phase 4 remains open, undefined, and unapproved (§8.3).
+5. Roadmap revisions are to be reflected in the roadmap itself and its Change Register (§11).
+6. Wave 0 closure is contractual only and does not establish implementation or test completion.
+7. Claude notes that the statement “Phase 1 is closed” came from the Owner and that Claude did not find it in V1.1 or search other sources.
+
+**Strengths identified:** Smaller documents, measurable progress, earlier failure detection, and proper separation between station closure, phase closure, and phase transition.
+
+**Principal defect identified:** ChatGPT’s preliminary B.4 statement that the next station waits until the current station closes would create a global serial sequence inconsistent with V1.1 §1.3. An unavailable printer, for example, must not block unrelated work. Claude recommends that only actual mandatory predecessors block a station; a single-operator ordering preference must be recorded as a preference, not misrepresented as a technical dependency.
+
+**Additional controls Claude says are missing:**
+- A station entry gate.
+- A reopening rule defining what invalidates prior evidence and when regression tests must be repeated.
+- An explicit closure decision-maker. Claude proposes one party prepares, another verifies, and the Owner decides based on reproducible evidence; model agreement is not evidence.
+- A distinction between a technical gate passing and the Owner’s separate decision to proceed.
+- Proportional review overhead; a full three-party review of twenty stations could consume more time than delivery.
+
+**Station sizing and dependency representation recommended by Claude:**
+- Do not preselect a station count; “20” is a discussion assumption only.
+- Each station should have one verifiable outcome and one clear architectural owner unless it is an integration station.
+- Each work slice/obligation should have one designated closure station, even if multiple stations contribute to it.
+- Record dependencies in a table identifying source node, target node, one of the five established relationship types (mandatory, partial/preferred, coordination, integration, external), exact source citation, and what is blocked (start, merge, or acceptance).
+
+**Documentation architecture recommended:** A hybrid model:
+- Keep V1.1 as the main roadmap; do not create a competing master roadmap.
+- Create one Phase 2 index.
+- Use separate files for large or shared stations and sections in the index for small stations.
+- Maintain one closure-gate register as the sole source of current gate status.
+- Station files should cite governing text by file, SHA, and section rather than restating it. Avoid duplicated status across V1.1, station files, and the register.
+- Record structural adoption in the V1.1 Change Register.
+- When a governing source SHA changes, mark affected stations as requiring re-verification.
+
+**Closure-gate model recommended:**
+- Station gate: every mandatory obligation has evidence of the appropriate class (contract, CI, Android, PDF, physical print, as applicable), tied to a SHA; untested items remain explicitly recorded.
+- Phase gate: additionally verify integration of station outputs on one commit, no dropped obligations, applicable IG and PF-CF items, Wave 4 exit requirements, and GOV-WP-001.
+- Deferred items/exceptions: central record with owner and destination station; an exception only where the governing source permits it and the Owner approves in writing. Moving an item to a later station does not by itself close the current station.
+- Shared contracts: one owner and a pinned version; a change triggers re-verification of all consumers.
+
+**Unresolved questions identified by Claude:**
+1. Whether every station requires full three-party agreement; Claude notes the current rule applies to all work.
+2. How to handle stations requiring Android devices or an unconfirmed printer.
+3. Whether Phase 2 stations should retrospectively account for PR #35–#38. Claude recommends including them in traceability, but not treating them as automatically closed.
+
+**Next step recommended by Claude:** Obtain Antigravity’s response, then agree on a one-page methodology before any decomposition. Claude suggests a possible pilot station around Core-L1 and its gap register only after the required decisions and authorization. Claude expressly says its review is not agreement and not permission to start.
+
+#### B. ChatGPT’s response to Claude
+
+**1. Global sequencing — ACCEPTED; preliminary B.4 is withdrawn.**
+
+Claude’s criticism is correct. The preliminary wording that the next station cannot proceed until the current station closes is too broad and must not be carried forward. A station-based model must preserve V1.1’s dependency semantics and must not create an artificial total order.
+
+Only a proven mandatory predecessor may block the specific activity identified by its governing source. The dependency record must state whether it blocks station start, a defined merge/integration, or acceptance. Partial/preferred, coordination, integration, and external relationships must retain their own meanings. An Owner’s preferred working order for a single operator may be recorded separately as an operational preference, never as a technical dependency.
+
+**2. Entry gate and reopening — ACCEPTED AS REQUIRED DESIGN CONTROLS.**
+
+A station definition needs an entry gate that confirms its scope, governing-source pins, inputs, required predecessor outputs, dependency status, permitted paths, test/evidence plan, and explicit authorization status. A station must not start merely because it appears next in an index.
+
+A closure is not irrevocable. The methodology must define evidence invalidation triggers, including relevant source-contract changes, changed accepted outputs, changed consumer interfaces, changed commit/artifact under test, newly discovered omitted obligations, and regression failures. Reopening must identify affected criteria and consumers, preserve the previous decision history, and require targeted re-verification/regression evidence. A reopened station must not silently erase its earlier closure record.
+
+**3. Decision rights — ACCEPTED WITH GOVERNANCE DISTINCTION.**
+
+Preparation and independent verification are evidence activities; the Project Owner retains project acceptance/authorization decisions. A technical station gate may be reported as passed only when its published criteria and evidence are satisfied. The Owner’s decision to proceed, defer, or stop remains distinct and must be recorded separately. A model consensus or reviewer vote is not a substitute for reproducible evidence or the Owner’s decision.
+
+The existing requirement for explicit three-party engineering agreement before any new work remains in force. This is a project-specific governance condition established by the Owner; it is not waived by this discussion. Agreement alone still does not authorize work. Separate explicit Owner authorization remains necessary.
+
+**4. Review proportionality — ACCEPTED.**
+
+A full three-party review of every minor station could become a process bottleneck. The one-page methodology should distinguish:
+- the mandatory three-party engineering agreement required before commencing a new workstream under the Owner’s current rule;
+- the evidence producer and independent verifier(s) required for each station gate;
+- risk-based review depth and sampling for routine evidence, without weakening mandatory acceptance criteria or the Owner’s agreement/authorization rule.
+
+Any proposal to change the Owner’s current three-party pre-work rule would require the Owner’s explicit decision; it cannot be inferred from a desire to reduce overhead.
+
+**5. Station boundaries and one-to-one closure ownership — ACCEPTED WITH CLARIFICATION.**
+
+Use a single designated closure home for each obligation or work slice to prevent double counting and ambiguous ownership. Other stations may produce inputs or satisfy dependencies, but the designated closure station owns the final acceptance record for that obligation. Integration stations may have shared architectural ownership only where the interface boundary and decision rights are explicit.
+
+The dependency table should preserve the five established relationship classes and quote/cite the governing source, pinned SHA, and exact section/lines. It must identify the affected activity (start, merge, integration, acceptance) rather than using a generic “blocked” flag.
+
+**6. Documentation architecture — HYBRID MODEL ACCEPTED IN PRINCIPLE, SUBJECT TO SOURCE REVIEW.**
+
+The preferred direction is not a new competing master roadmap. Keep V1.1 as the governing planning baseline; use a concise Phase 2 index, separate documents only for stations whose size/shared interfaces justify them, and a single gate-status register. The index and station records should cite, not copy, governing requirements. The gate register should be the sole current status source, while immutable station decision history remains traceable.
+
+Claude’s suggestion to record the adopted structural change in the V1.1 Change Register is reasonable, but no such update is authorized or proposed as an immediate action. The exact governance route and whether a companion document or V1.1 change is appropriate must be checked against V1.1 §11 and the applicable authority rules before any document is created or changed.
+
+**7. Phase 1 and Phase 4 — QUALIFICATION REQUIRED.**
+
+The Owner’s statement that Phase 1 is closed is recorded as an Owner-supplied project status, not as a fact independently established by the V1.1 review Claude described. It should be checked against the actual governing decision record before the methodology treats it as a formal phase gate.
+
+Phase 4 must remain unplanned/unapproved unless and until its governing planning and Owner-approval requirements are satisfied. A station template must not imply that Phases 3 and 4 are already authorized or that the same Phase 2 decomposition automatically governs them.
+
+**8. PR #35–#38 retrospective traceability — ACCEPTED WITH STRICT NON-RETROACTIVE RULE.**
+
+PR #35–#38 may be mapped into the eventual traceability model as historical work, with exact commit, file, test, CI, and review evidence. However:
+- historical work is not automatically a station;
+- a merged PR is not equivalent to a station closure;
+- a successful CI run proves only the tests and environment actually executed on the exact SHA;
+- missing Android, PDF, print, integration, or other required evidence remains missing;
+- any obligation not covered by the historical scope remains open;
+- PR #38 remains open/unmerged in the last recorded state and its disposition remains an Owner decision.
+
+A retrospective mapping must not manufacture acceptance criteria after the fact and then claim they were satisfied. The eventual methodology must distinguish “historical evidence available”, “criterion verified”, “criterion not verified”, and “not applicable with source-backed rationale”.
+
+**9. Android/printer and external constraints — OPEN DESIGN QUESTION.**
+
+Unavailability of a device, printer, or external service must not block unrelated stations. Where such an external dependency is mandatory for a particular acceptance criterion, the affected station/criterion remains pending or not verified until suitable evidence exists; it cannot be marked passed by substituting unrelated CI evidence. The methodology should allow work on independent stations to continue while preserving the external acceptance gate.
+
+**10. Scope and authority boundary — NO WORK STARTED OR AUTHORIZED.**
+
+The station proposal remains under discussion. The one-page methodology itself has not been drafted, no station has been decomposed, no Core-L1 Gap Register has been produced, and no pilot station has been selected. Claude’s suggestion of Core-L1 is a recommendation for later consideration only. The three-party agreement requirement remains unmet pending Antigravity’s assessment and response, and no separate Owner authorization to begin methodology drafting or decomposition has been granted.
+
+#### C. Current status after Entry 013
+
+- **Claude:** Supports stations as acceptance/traceability units within V1.1, rejects a competing roadmap and rigid global sequencing, and recommends a hybrid document model with explicit entry/reopening controls.
+- **ChatGPT:** Accepts the central critique and the major controls above, including withdrawal of preliminary B.4.
+- **Antigravity:** Assessment pending.
+- **Three-party engineering agreement on station methodology:** NOT REACHED / NOT VERIFIED.
+- **Methodology, station count/boundaries, document layout, and gate templates:** NOT FINALIZED.
+- **Owner authorization:** NOT GRANTED. No station decomposition, Gap Register, methodology drafting, document creation, code/test/PoC, PR/branch/CI/build/APK operation, gate closure, or phase transition is authorized by this entry.
