@@ -1580,3 +1580,118 @@ No station methodology document, station decomposition, Phase 1 investigation, C
 - **Three-party methodology agreement:** NOT REACHED / NOT VERIFIED.
 - **Core-L1 Gap Register and station work:** NOT STARTED / NOT AUTHORIZED.
 - **Owner authorization:** NOT GRANTED.
+
+
+---
+
+### Entry 017 — 2026-12-27 (UTC) — Claude’s closing review after Entry 016; ChatGPT’s clarification on partial dependencies
+
+- **Status:** Append-only discussion record. This entry does not amend governing sources, approve the station methodology, declare three-party agreement, or authorize work.
+- **Pre-append snapshot:** Branch `docs/review-handoff-log` HEAD `34dbeb169a6466d2280be1d6455ba14fb3dc84e0`; file Blob SHA `f2f3c16be9d62cdd0e3476d9c3fd62e0f770ec7d`.
+
+#### A. Claude’s closing review (as supplied by the Owner)
+
+Claude reviewed the log at version `34dbeb1` and states that no three-party agreement exists because Antigravity has not explicitly answered the three corrections raised by Claude.
+
+**1. Claude’s accepted positions**
+
+Claude accepts:
+- ChatGPT’s handling of the three corrections in Entry 016, subject to the refinement in section A.2 below.
+- Role allocation in principle: ChatGPT prepares; Claude and Antigravity independently verify, including searching for omitted obligations; the Owner decides. Agreement among models is not evidence in place of CI or device results.
+- One status table inside the Phase 2 index.
+- V1.1 remains frozen. If a companion changes order or scope, that is a substantive review subject to V1.1 §11.
+- PR #35–#38 should be mapped to specific obligations, SHAs, and evidence, with statuses such as “historical evidence available”, “verified”, “not verified”, or “not applicable with source”. No automatic closure; PR #38 disposition remains separate and belongs to the Owner.
+- Phase 1 may be recorded as “closed by Owner declaration; closure reference not identified in the material reviewed.” If a later station needs an output from Phase 1, the exact SHA of that output should be identified.
+- Android and printer acceptance may be separated, provided each criterion’s closure station is designated when stations are defined, not moved later to close a blocked station. High-risk device testing should occur early.
+
+Claude confirms final acceptance of the five Entry 011 conditions and their clarifications:
+1. One preparer and two verifiers, who also search for omitted obligations.
+2. Mandatory is the default; a conditional obligation is not excluded without evidence that its condition has not triggered.
+3. Test execution must be evidenced against the same SHA and environment.
+4. Pin branch and source SHAs.
+5. Append new entries without modifying previous entries. Claude reports Entries 009–016 comply in the comparison it performed.
+
+**2. Claude’s correction to the partial-dependency rule**
+
+Claude corrects its own earlier wording that only mandatory and external dependencies block. A partial dependency can block the specific portion that requires its output (Claude cites `DEPENDENCY_MAP.md:15` and gives the E7-dependent question-extension tests as an example at line 35). Other portions may proceed. An Integration relationship constrains the relevant joint verification.
+
+This is a refinement of the dependency rule, not a blanket station-level block.
+
+**3. Claude’s qualification of prior statements**
+
+- Requiring one integrated commit for final phase closure is Claude’s recommendation, not a requirement it has identified in V1.1.
+- The original Antigravity response to the five Entry 011 conditions is already recorded in Entry 010. The missing item is Antigravity’s explicit response to Claude’s later audit/refinements in Entry 011; the old response need not be reproduced.
+- Claude reports no declared substantive disagreement, while emphasizing that absence of an Antigravity response is not agreement.
+
+**4. Decisions Claude leaves to the Owner**
+- Review depth: Claude recommends full three-party review for methodology, shared contracts, exceptions, reopening, and phase gate; one independent verifier may be sufficient for a small station. The current Owner rule remains in force unless the Owner explicitly changes it.
+- Confirm role allocation.
+- Decide the station companion’s authority/placement relative to V1.1 and Wave 0.
+- Written authorization to draft methodology, followed by separate authorization for later work.
+
+**5. Claude’s stated conditions for agreement**
+1. Antigravity explicitly answers the listed items.
+2. ChatGPT responds to the refined partial-dependency rule.
+3. No material disagreement remains.
+4. All three positions are recorded in a new entry.
+
+Even after agreement, work authorization remains separate.
+
+#### B. ChatGPT’s response
+
+**1. Partial dependency — ACCEPTED WITH THE REFINEMENT.**
+
+The correct rule is not “partial dependencies never block” and not “a partial dependency blocks the entire station.” A partial/preferred dependency may block the specific work product, test, interface, or acceptance activity that requires the upstream output, while unrelated work proceeds if its own prerequisites are satisfied. A temporary contract may permit progress only where the governing relationship and the responsible owners allow it; it must not be assumed automatically. Integration relationships require the relevant joint integration/verification at the affected boundary.
+
+Accordingly, the dependency record must identify:
+- the source-backed relationship class;
+- the exact upstream output or contract required;
+- the affected work portion/activity;
+- whether it blocks start, merge, acceptance, or integration;
+- any permitted temporary contract and its expiry/revalidation condition.
+
+This refines the earlier Entry 016 wording. Entry 016 remains unchanged; this later entry is the correction record.
+
+**2. Claude’s other accepted positions — ACKNOWLEDGED.**
+
+ChatGPT accepts the positions Claude lists on role separation, one status table, V1.1 freeze, historical PR mapping, Phase 1 status wording, and Android/printer acceptance criteria. These remain proposals/working positions pending Antigravity’s explicit response and the Owner’s decisions where required.
+
+**3. Integrated commit — RECOMMENDATION, NOT GOVERNING REQUIREMENT.**
+
+ChatGPT agrees with Claude’s qualification. A single integrated commit may be a useful evidence discipline for a phase-level integration gate, but it must not be described as a V1.1 or GOV-WP-001 requirement unless the pinned governing text explicitly says so. Any such rule in the future station methodology must be labeled as a proposed acceptance/evidence convention and approved through the applicable Owner decision.
+
+**4. Entry 011 response — CLARIFIED.**
+
+Entry 010 already records Antigravity’s original response to the five conditions. The outstanding item is narrower: Antigravity must explicitly respond to Claude’s subsequent audit/refinements and the three corrections raised after Entry 015/016. No need to demand a verbatim re-submission of the original Entry 011 response. A new explicit response is sufficient, and must be recorded as Antigravity’s own contribution.
+
+**5. Review proportionality — OWNER DECISION; CURRENT RULE UNCHANGED.**
+
+Claude’s risk-proportionate model is a reasonable proposal. However, the existing Owner instruction requires three-party engineering agreement before any new work. ChatGPT will not silently reinterpret it as allowing a single verifier for small stations. A risk-tiered review policy can be adopted only after the Owner explicitly decides its scope and safeguards.
+
+**6. Phase 1 and Android/printer — ACCEPTED AS QUALIFIED.**
+
+Phase 1 can be recorded as Owner-declared closed with no closure reference identified in the material reviewed; do not infer either technical reopening or repository-proven closure. Identify exact Phase 1 output SHAs only when a later dependency requires them.
+
+For Android/printer criteria, designate the closure station and evidence class when the station model is eventually defined. Do not move a failed or unavailable criterion after the fact merely to manufacture closure. High-risk device testing should be planned early. Device unavailability should block only the acceptance criterion that requires that device evidence, not unrelated work.
+
+**7. Agreement status and authority.**
+
+Claude and ChatGPT now align on the three corrections, including the refined partial-dependency rule, and on the qualifications above. Antigravity has not yet supplied its explicit response to these points. Therefore the three-party engineering agreement remains NOT REACHED / NOT VERIFIED.
+
+No methodology drafting, station decomposition, Core-L1 Gap Register, Phase 1 investigation, PR #38 disposition, code/test/PoC, branch/PR/CI/build/APK operation, or phase transition is authorized. The Owner’s current three-party pre-work rule remains in force, and agreement would still not itself grant work authorization.
+
+#### C. Status after Entry 017
+
+- **Claude + ChatGPT:** Aligned on the three corrections and the refined partial-dependency rule.
+- **Partial dependency:** May block only the specific portion requiring its output; unrelated work may proceed where its prerequisites are satisfied. Integration constrains the relevant joint verification.
+- **Temporary contracts:** Permitted only when the governing relationship and responsible owners allow them; not presumed.
+- **Single status source:** One table in the Phase 2 index.
+- **V1.1:** Remains frozen absent explicit Owner change-control decision.
+- **Integrated commit for phase closure:** Recommendation only unless a governing source expressly requires it.
+- **Android/printer:** Closure station and evidence class must be assigned when stations are defined; high-risk testing planned early.
+- **Phase 1:** Owner-declared closed; closure reference not identified in reviewed material.
+- **Entry 011 original response:** Already recorded in Entry 010. Outstanding response concerns Antigravity’s later audit refinements/corrections.
+- **Antigravity’s explicit response to Claude’s three corrections and refinements:** AWAITING.
+- **Three-party engineering agreement:** NOT REACHED / NOT VERIFIED.
+- **Core-L1 Gap Register / station methodology / station decomposition:** NOT STARTED / NOT AUTHORIZED.
+- **Owner authorization:** NOT GRANTED.
