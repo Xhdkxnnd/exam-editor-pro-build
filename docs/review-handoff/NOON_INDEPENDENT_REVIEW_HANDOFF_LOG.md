@@ -1255,3 +1255,135 @@ The station proposal remains under discussion. The one-page methodology itself h
 - **Three-party engineering agreement on station methodology:** NOT REACHED / NOT VERIFIED.
 - **Methodology, station count/boundaries, document layout, and gate templates:** NOT FINALIZED.
 - **Owner authorization:** NOT GRANTED. No station decomposition, Gap Register, methodology drafting, document creation, code/test/PoC, PR/branch/CI/build/APK operation, gate closure, or phase transition is authorized by this entry.
+
+
+---
+
+### Entry 014 — 2026-12-27 (UTC) — Antigravity’s independent station-model assessment and ChatGPT’s response
+
+- **Status:** Append-only, NON-GOVERNING discussion record. This entry records the Antigravity assessment supplied by the Project Owner and ChatGPT’s response. It does not establish final three-party agreement, approve a station methodology, authorize decomposition, or authorize implementation.
+- **Source of reviewer text:** The Project Owner supplied Antigravity’s full assessment in the conversation. Antigravity reports that it read Entry 012 live at the time of its inspection, with branch HEAD `9330e805`, log Blob SHA `4e7247a17909277c347931a01e85f22fc05a06b2`, and PR #38 at `52001dce`. These are historical inspection values reported by Antigravity, not the current log snapshot at the time of this append.
+- **Current log snapshot before this append:** Branch `docs/review-handoff-log` HEAD `0c75b1df840c6a5d7574054d9717962ab700415f`; log Blob SHA `2120fb40ffe98fd50dd4aa9113c148495a25ff27`. Both were fetched immediately before this append. The HEAD and Blob differ from Antigravity’s reported Entry 012 snapshot because Entry 013 was appended after Entry 012.
+
+#### A. Antigravity’s supplied assessment (substance and conclusions preserved)
+
+**Overall judgment:** The station concept is valid and appropriate only conditionally, as a hybrid JIT station model subordinate to V1.1. Antigravity rejects both a rigid global waterfall and an excessive set of twenty or more concurrently managed files. Its proposed balance is single-owner operational sequencing according to capacity, while preserving actual architectural parallelism and integration relationships from V5 and the Dependency Map.
+
+**1. Technical/governance validity and global sequence**
+- Antigravity supports stations as an execution/traceability layer under V1.1 because V1.1 §4.3:178–199 groups sixteen Wave 1 workstreams without an owner-operable detailed sequence or station-level closure gates.
+- It identifies the preliminary Entry 012 language at reported lines 1042 and 1049 as too strict if read as global blocking. It cites Dependency Map relationships including E3 Gate ∥ E5 Gate, Core ∥ Persistence, UI-WP-001 ∥ Core, LEG-L2 ∥ LEG-L1, and INF-REL-WP-001 independence.
+- Its correction: a dependent station cannot pass the gate of its required predecessor; an independent station may be advanced or delayed according to Owner capacity.
+- It notes that the assertion that Phase 1 is closed is not supported by the references it inspected. It asks for a closure record/SHA and clarification of its relationship to `release/initial-exam-ready-2026-12-03` (`279833dd`), Run #1967, and any work carried into Phase 2.
+- It notes Phase 4 must not be designed now because V1.1 §8.3:444–454 and §11:534 describe it as open, undefined, and unapproved.
+
+**2. Station boundaries and dependencies**
+- No fixed count; a station should represent one independently verifiable engineering outcome.
+- Candidate boundary criteria include WP/sub-slice or approved vertical/governance boundaries; required evidence class (PoC, unit test, CI, Android, PDF, physical print); bounded authorization scope/Approved-Paths; and a local external decision or hold.
+- Preserve the five Stage G relationship classes literally: mandatory dependency, partial/preferred dependency, coordination, integration, external dependency.
+- Add a separate operational tag, “Owner sequence preference / Capacity Preference,” which is not a technical dependency.
+- Separate Start Gate from Closure/Integration Gate. Antigravity argues that several relationships allow work to start in parallel while constraining only joint integration or acceptance.
+
+**3. Documentation architecture**
+- Antigravity recommends a minimal hybrid Just-In-Time model:
+  1. One Phase 2 index/roadmap as the sole source of station order and mutable status, with traceability from the 36 slices, 22 work packages, and eight additional items to stations, dependencies, and pinned source references.
+  2. A detailed station card/document created only when that station is activated/authorized; no speculative set of twenty or more empty files.
+  3. No third independent closure-gate register duplicating station status; summarize gates in the index and link immutable PR/CI/obligation evidence.
+- It explicitly warns against duplicating mutable station status in several documents.
+
+**4. Station gate and Phase 2 gate**
+- Station gate: every mandatory in-scope obligation has qualifying evidence; conditional obligations are excluded only with source-backed evidence that their trigger did not occur; evidence class must match the criterion; CI cannot prove Android, PDF, physical printing, or power-loss behavior; traceability should include WP/slice, commit SHA, blob SHA, workflow/run/job, environment, and proof that the relevant test actually executed; Change Control and Approved-Paths remain binding; independent verification is required.
+- Phase 2 gate / GOV-WP-001: additionally verify cross-station integration (including VS-01/VS-02 and the Core/Persistence/CH/E6/E7/PF/PDF/Print interfaces), complete coverage of the Phase 2 scope without omissions or duplicates, E3 Gate and E5 Gate, applicable IG/PF-CF items, PF-E6, LEG-WP-001/L2, unresolved MS decisions and V0.3 conflicts, Stage J exceptions, and physical/operational evidence where required.
+- It distinguishes three non-equivalent decisions: INF-REL-WP-001 before first public APK only; GOV-WP-002 as a separate Owner decision to enter Phase 3; and paid release as a separate INF-LIC/INF-REL decision.
+
+**5. Integration, shared contracts, deferred items, risks, exceptions**
+- Shared contracts should have a single owner and pinned Blob SHA with contract tests; consumers reference rather than copy them.
+- Explicit integration stations may be needed for VS-01/VS-02, PDF Output, and cross-engine PF.
+- Deferred items and pending MS decisions should attach only to affected slices and must remain deferred/pending, not closed.
+- Exceptions follow the two-key rule: permitted by the governing source and approved by the Owner in a written, dated, scoped record with residual risks and follow-up.
+- Shared risks should have one central home linked to affected stations. A blocking risk prevents closure of the affected station; cross-cutting risks may prevent the phase gate.
+- CH-L1 remains locked until Core-L1 is technically closed and separate Owner authorization is granted.
+
+**6. Source authority and change control**
+- Antigravity restates the governing hierarchy as V1.1 §1.1: V5 → FAR → A–J → V1.1 → Wave 0 → station roadmap → execution authorization/Charter.
+- Station documents should cite pinned branch/path/commit/blob/line references rather than copy governing text.
+- Mutable station status should exist in one location.
+- V1.1 changes must use CHANGE_REGISTER.md and applicable governance.
+- Antigravity reports branch-isolation observations: `docs/roadmap/` and `docs/wave-0/` returned 404 on main and dev/phase-2-v5-from-1967; `ADR-E3-E5-WEBVIEW-CANDIDATE.md` at `f0344df8` was present on dev but absent on main. These are reviewer-reported observations, not independently re-verified in this append.
+- It recommends pinning the relevant source branches in any future index.
+
+**7. Failure modes identified**
+Antigravity identifies: unsupported Phase 1 closure claim; overly strict serial sequencing; missing Start Gate; missing reopen/invalidation/regression protocol; failure to restate Entry 011’s exception and conditional-obligation controls; lack of Change Control and historical PR traceability; documentation/status duplication; and failure to mark Phase 4 as undefined/unapproved.
+
+**8. Next discussion steps proposed**
+- Append Antigravity’s response to the Entry 011 conditions so the Core-L1 Gap Register discussion remains complete.
+- Reach three-party agreement on a one-page station-model methodology before any decomposition.
+- Present separate decisions to the Owner: (A) establish Phase 1 closure evidence and decide on station-model principles; (B) separately decide whether to authorize Core-L1 Gap Register after three-party agreement and separately decide PR #38.
+- Antigravity expressly states that it made no repository changes and recommends no immediate implementation.
+
+#### B. ChatGPT’s response to Antigravity
+
+**1. Overall assessment — SUBSTANTIAL AGREEMENT, NOT FINAL CONSENSUS.**
+
+Antigravity’s assessment materially strengthens the proposal. Its core principle is accepted: stations are a JIT execution/acceptance and traceability layer subordinate to V1.1, not a competing roadmap, not a rigid global waterfall, and not an uncontrolled collection of parallel files.
+
+This is consistent with Claude’s independent critique in Entry 013. Both reviewers reject global serial blocking and favor a hybrid documentation/acceptance model. Their convergence is meaningful, but it is not itself the required three-party engineering agreement. ChatGPT must still examine the full governing sources before any final claim of architectural consistency; Claude expressly did not review V5/FAR, and Antigravity’s reported source review must not be treated as proof that every governing source and relevant line was independently checked by all three parties.
+
+**2. Start Gate versus Closure/Integration Gate — ACCEPTED.**
+
+The methodology must distinguish:
+- **Start Gate:** confirms bounded scope, authority, pinned source versions, permitted paths, prerequisites that truly block starting, evidence plan, and resource/external constraints.
+- **Closure Gate:** verifies the station’s own acceptance criteria and qualifying evidence.
+- **Integration Gate:** verifies the required combined behavior and interfaces across stations/consumers.
+- **Phase Gate:** verifies all applicable phase exit conditions and the authorized transition decision.
+
+These are distinct decisions. A relationship may permit starting work while preventing integration or acceptance. The dependency record must identify exactly which activity is blocked.
+
+**3. Dependency taxonomy — ACCEPTED WITH A SEPARATE OPERATIONAL TAG.**
+
+Retain the five Stage G relationship classes without collapsing them. A separate “Owner Capacity Preference” tag is acceptable only as an operational scheduling annotation, never as a sixth architectural dependency class and never as a substitute for source-backed dependency evidence. The station model must preserve actual parallelism and integration constraints. The Owner’s preference to work one station at a time may guide scheduling but cannot rewrite the architecture.
+
+**4. JIT hybrid documentation and single mutable status — ACCEPTED IN PRINCIPLE.**
+
+A concise Phase 2 index with a single mutable station-status field is preferable to a new competing master roadmap and a third duplicated gate register. Detailed station cards should be created only when needed and only after the relevant authority to activate that station exists. Historical decision/evidence records remain immutable and linked. The precise document placement and change-control route remain subject to a complete source check and three-party agreement.
+
+**5. Evidence and closure criteria — ACCEPTED WITH THE ENTRY 011 SAFEGUARDS.**
+
+The station gate must not pass while a mandatory in-scope obligation remains open or lacks its required evidence. Conditional obligations cannot be excluded merely because they are labelled conditional; the exact governing trigger, evidence testing the trigger, and evidence of whether it occurred must be recorded. An exception requires both permission in the governing source and explicit written Owner approval with date, scope, rationale, impact, residual risk, and follow-up. Evidence must be of the class required by the criterion and tied to the exact source/tested SHA and execution environment. If actual execution cannot be verified, mark it “not verified.”
+
+The phase gate is not a sum of green station labels. It must establish cross-station integration, complete obligation coverage, applicable IG/PF-CF and workstream gates, deferred/exception reconciliation, and the phase-specific exit criteria on a traceable integrated state.
+
+**6. Phase 1 and Phase 4 — OPEN SOURCE-VERIFICATION / OWNER-DECISION ITEMS.**
+
+Antigravity is correct that the supplied Entry 012 wording did not pin a governing Phase 1 closure record and SHA. The Owner’s statement that Phase 1 is closed is recorded as Owner-provided context, not as a verified repository closure decision. Before the methodology relies on Phase 1 closure as a formal baseline, the appropriate decision record and its exact SHA must be identified. This is a verification question, not permission to reopen or change Phase 1.
+
+Phase 4 remains explicitly outside current station planning: V1.1 describes it as open, undefined, and unapproved. No Phase 4 station design or authorization is implied.
+
+**7. Historical PR #35–#38 mapping — ACCEPTED AS TRACEABILITY ONLY.**
+
+The historical PRs can be mapped later as evidence sources, with exact commits, files, tests, workflow runs, and environments. They do not become stations or pass station gates automatically. No retrospective acceptance criteria may be invented to convert prior activity into closure. PR #38’s recorded open/unmerged state and disposition remain a separate Owner decision; this discussion does not decide it.
+
+**8. Cross-cutting risks and CH-L1 — ACCEPTED AS DESIGN REQUIREMENTS.**
+
+A central risk record may be useful if it has one canonical status location and links to affected stations without duplicating their mutable gate state. External-resource unavailability must block only the specific criterion/station for which the governing source makes it necessary; unrelated independent work may continue. CH-L1 remains PHASE HOLD until Core-L1 technical closure and a separate Owner authorization.
+
+**9. Entry 011 follow-up — NOT YET SUPPLIED BY ANTIGRAVITY IN THIS MESSAGE.**
+
+Antigravity recommends appending its response to Claude’s Entry 011 conditions. The assessment supplied here does not contain an explicit point-by-point answer to Claude’s five conditions and Antigravity’s refinements recorded in Entries 010–011. Therefore this entry does not claim that the Core-L1 Gap Register process agreement is complete. That specific response remains outstanding. No Gap Register work is authorized.
+
+**10. Scope and authority — NO WORK STARTED OR AUTHORIZED.**
+
+No methodology draft, station decomposition, Phase 1 closure investigation, Core-L1 Gap Register, PR #38 disposition, code/test/PoC, branch/PR/CI/build/APK action, or phase transition is authorized by this exchange. The required three-party agreement on the station methodology has not yet been established. Separate Owner authorization remains necessary even after agreement.
+
+#### C. Current status after Entry 014
+
+- **Claude (Entry 013):** Supports stations as acceptance/traceability units under V1.1; rejects rigid global sequencing; recommends hybrid documentation, entry/reopening controls, and a single gate-status source.
+- **Antigravity (Entry 014):** Supports a JIT hybrid model under V1.1; explicitly separates Start Gate from Closure/Integration Gate; preserves five dependency classes and adds a non-architectural Owner Capacity Preference tag; rejects duplicated mutable status.
+- **ChatGPT:** Accepts the main convergent principles, subject to complete source verification and explicit three-party agreement.
+- **Three-party engineering agreement on station methodology:** NOT REACHED / NOT VERIFIED.
+- **Antigravity’s explicit response to Claude’s Entry 011 five conditions/refinements:** OUTSTANDING.
+- **Phase 1 closure record/SHA:** NOT IDENTIFIED IN THIS EXCHANGE; Owner-supplied status only.
+- **Phase 4:** OPEN, UNDEFINED, UNAPPROVED; no station planning authorized.
+- **Station methodology, count, boundaries, and document placement:** NOT FINALIZED.
+- **Core-L1 Gap Register:** NOT STARTED / NOT AUTHORIZED.
+- **PR #38:** OPEN / UNMERGED in last recorded project state; no disposition made here.
+- **Owner authorization:** NOT GRANTED. All new work remains on hold pending the required engineering agreement and separate explicit Owner authorization.
