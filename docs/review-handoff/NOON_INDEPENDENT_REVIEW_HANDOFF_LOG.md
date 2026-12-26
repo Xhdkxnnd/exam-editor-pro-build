@@ -2259,3 +2259,346 @@ The source roadmap contains historical references to a Phase 2.5 entry/exit gate
 - Entries 001–021 remain unchanged.
 - The only intended target is this discussion log on `docs/review-handoff-log`.
 - The resulting commit SHA, blob SHA, branch HEAD, and Entry 022 presence must be verified before reporting completion.
+
+
+---
+
+## Entry 023 — 2026-12-27 — Owner-directed standalone inventory of approved Requirements Specification v1.2
+
+### 1. Purpose and source identity
+
+At the Owner's direction, this entry records the contents of the approved Requirements Specification v1.2 in a standalone section of this discussion log. This is a documentary inventory of the source requirements; it does not authorize implementation, reopen Phase 1, close Phase 2, or convert proposals and open questions into approved decisions.
+
+**Authoritative source:**
+- Repository: `Xhdkxnnd/exam-editor-pro`
+- File: `REQUIREMENTS_SPEC_v1.2.md`
+- Branch: `main`
+- Blob SHA: `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`
+- Source URL: https://github.com/Xhdkxnnd/exam-editor-pro/blob/c19c812240860829660ee26c32b1469bb970260c/REQUIREMENTS_SPEC_v1.2.md
+- Source ref used for this record: `c19c812240860829660ee26c32b1469bb970260c`
+
+The source document identifies itself as Requirements Specification v1.2, final approved update. Its metadata places the document in the context of Phase 2 (implementation and engineering), while §19 explicitly distinguishes the already-approved Phase 1 requirements-closure milestone from the still-open Phase 2 engineering work. This distinction is preserved here.
+
+### 2. Document purpose and governing objectives (§1)
+
+The specification defines functional and non-functional requirements and fixes constraints for design, implementation, and testing. Its goal is a professional exam editor that preserves legacy application capabilities while providing precise, flexible editing and protecting the approved template, paper dimensions, and structure.
+
+The ten stated objectives are:
+1. Do not lose any existing legacy application function.
+2. Preserve original paper dimensions and templates.
+3. Provide non-destructive editing.
+4. Provide precise control over text, images, and individual characters.
+5. Support Arabic, English, and mathematics.
+6. Provide flexible question ordering and swapping.
+7. Unify preview, export, and printing.
+8. Preserve exam data and backward compatibility.
+9. Do not change the approved reference template without explicit approval.
+10. Keep requirements approval distinct from implementation and proven test results.
+
+### 3. Decision-status vocabulary (§2)
+
+The document uses the following statuses, which must not be conflated:
+- `APPROVED`: approved Owner decision.
+- `PROPOSED`: engineering proposal requiring approval.
+- `OPEN`: unresolved item.
+- `VERIFY`: requires repository or test evidence.
+- `IMPLEMENTED`: code exists; this alone does not prove acceptance.
+- `PLANNED`: recorded for later implementation and not yet implemented.
+
+The presence of a proposal in the specification is not authorization to implement it. A code symbol or file name is not proof that a feature is complete.
+
+### 4. Application and document requirements (§§3–4)
+
+#### 4.1 UI and editing experience — REQ-UI
+
+- The sole application UI language is Arabic; RTL is mandatory.
+- English remains supported inside exam content, with UI direction kept separate from document-content direction. (`REQ-UI-001 [APPROVED]`)
+- Clear editing operations and separation of specialized editing tools from ordinary writing, preventing accidental changes, remain a proposal. (`REQ-UI-002 [PROPOSED]`)
+- A formatting page must configure exam-sheet fields and data, including grade-grid score fields, without changing grid geometry, cell dimensions, or positions. (`REQ-UI-003 [APPROVED – additional recorded requirement]`)
+
+#### 4.2 Document data model — REQ-DATA
+
+The proposed unified document model is independent of the PDF engine and is intended to be the primary source of exam information. Proposed entities are Document, Page, Question, Element, Asset, Style, Template, and Font, with the initial relationship:
+
+`Document → Pages → Questions → Elements`
+
+Page-level independent elements must also be possible where needed.
+
+Proposed stable identity rules require each document, page, question, and element to retain a stable ID. Reordering a question must not change its identity or sever its links to images, formatting, or content. Formatting properties (font, size, color, alignment, direction, spacing, dimensions, position, image properties, and mathematical properties) are proposed to live in the data model. (`REQ-DATA-001..004 [PROPOSED]`)
+
+Legacy compatibility is an approved requirement subject to verification:
+- The legacy application uses SQLite and stores question data in `document_json`.
+- Existing exams must remain readable.
+- New JSON properties may be added while retaining compatibility.
+- The actual schema must be inspected before choosing a migration mechanism.
+- Do not assume every new property needs a separate database table. (`REQ-DATA-005 [APPROVED + VERIFY]`)
+
+Question scores must be saved with the exam, restored on reopen, remain associated with the correct question after reordering, and have a reliable stored or recomputed total. This is recorded as `REQ-DATA-006 [APPROVED – PLANNED]`.
+
+### 5. Page dimensions and template protection (§5)
+
+- The source page size is fixed independently of Canvas or screen size. Current logical code dimensions are 595 × 842 points, but these values alone do not prove final physical print dimensions. Original template dimensions and actual printing require verification. (`REQ-PAGE-001 [APPROVED + VERIFY]`)
+- A4 portrait and landscape are supported at 210 × 297 mm, preserving proportions and margins. An original document of another size must not be converted automatically to A4. (`REQ-PAGE-002 [APPROVED]`)
+- A unified document-coordinate system must map to Canvas, preview, export, and print. (`REQ-PAGE-003 [APPROVED]`)
+- Preserve original backgrounds, logo proportions, image proportions, print-safe areas, and intended element positions; prevent background stretching that changes the template design. (`REQ-PAGE-004 [APPROVED]`)
+- Current reference assets recorded by the specification are `assets/images/official_exam_template_v2.png` and `assets/images/school_logoV2.jpg`. The latest approved reference must not be replaced or redesigned without explicit approval; actual files, dimensions, and visual alignment require verification. (`REQ-PAGE-005 [APPROVED + VERIFY]`)
+- Template geometry must not change because of screen/window size, zoom, question count, score fields, inserted images/text, or header data. Content changes must remain within designated areas. (`REQ-PAGE-006 [APPROVED]`)
+
+### 6. Non-destructive editing and PDF (§6)
+
+- Preserve original content; flattening the entire page to an image must not be the default. (`REQ-PDF-001 [APPROVED]`)
+- A hybrid approach is approved in principle: Original + Overlay, Selective Reconstruction, and Full Rendering, selected according to content type and operation. (`REQ-PDF-002 [APPROVED in principle]`)
+- Preview, PDF export, and printing must share a unified rendering reference. (`REQ-PDF-003 [APPROVED]`)
+- Central font management, registration of original fonts, per-question font choice, persistence of that choice, and embedding fonts in PDF where licensing permits are approved in principle and require verification of actual font files and output. (`REQ-PDF-004 [APPROVED in principle + VERIFY]`)
+- Central Undo/Redo must preserve document integrity and state consistency. (`REQ-PDF-005 [APPROVED]`)
+
+### 7. Images, characters, and text (§§7–8)
+
+#### 7.1 Images and independently enlarged characters — REQ-IMG
+
+- Insert an image inside a question.
+- Move, enlarge, reduce, resize, accurately position, and control image proportions.
+- Enlarge a single character independently of the surrounding text.
+- Provide a dedicated editing mode for images and characters, including selection, resize, movement, positioning, commit/fix, locking the editing mode, and returning to normal writing.
+
+These are recorded as approved requirements (`REQ-IMG-001..004`).
+
+#### 7.2 Arabic, English, and text layout — REQ-TEXT
+
+- Arabic text must support diacritics, correct joining, and RTL. (`REQ-TEXT-001 [APPROVED]`)
+- English content must support LTR as needed, without corrupting word, symbol, or punctuation order in mixed-language documents. (`REQ-TEXT-002 [APPROVED]`)
+- Independent formatting for each text span remains proposed. (`REQ-TEXT-003 [PROPOSED]`)
+- Study Unicode Bidirectional Algorithm and HarfBuzz as text shaping/layout technologies. (`REQ-TEXT-004 [PROPOSED]`)
+- Enlarge a selected text span or character without affecting the rest. (`REQ-TEXT-005 [APPROVED]`)
+- Support Arabic kashida in valid positions without distortion, overlap, broken joining, or field overflow; verify it in headers, titles, and constrained fields. (`REQ-TEXT-006 [APPROVED – VERIFY]`)
+
+### 8. Mathematics and arithmetic (§9)
+
+- Insert arithmetic operations and symbols inside questions. (`REQ-MATH-001 [APPROVED]`)
+- Advanced equations are a study/proposal covering arithmetic, fractions, powers, roots, mathematical symbols, equations, mathematical alignment, and Arabic/Latin numerals. The stated curricular scope is Yemeni curricula from grades 1–9 basic and grades 1–3 secondary. (`REQ-MATH-002 [PROPOSED]`)
+- Mathematical content must render correctly in preview, PDF, and print. (`REQ-MATH-003 [APPROVED]`)
+- Support Arabic variables س and ص. (`REQ-MATH-004 [APPROVED]`)
+- Provide a searchable library of mathematical symbols and ready-made elements, searchable by name and insertable into the editing area. (`REQ-MATH-005 [APPROVED]`)
+
+### 9. Question ordering and legacy compatibility (§§10–11)
+
+#### 9.1 Questions — REQ-Q
+
+- Reorder questions. (`REQ-Q-001 [APPROVED]`)
+- Swap two questions even when they are different types, without rewriting content. (`REQ-Q-002 [APPROVED]`)
+- Preserve question text, images, formatting, scores, properties, child elements, and stable identity during swaps. (`REQ-Q-003 [APPROVED]`)
+- Recalculate displayed numbering after reorder without changing internal question identity. (`REQ-Q-004 [APPROVED]`)
+- Moving questions across pages and distributing available space remains a study proposal. (`REQ-Q-005 [PROPOSED]`)
+
+#### 9.2 Legacy application — REQ-LEGACY
+
+- Preserve all existing legacy application functions. (`REQ-LEGACY-001 [APPROVED]`)
+- Create a traceability matrix linking each legacy function to its new implementation, responsible file, proof test, and compatibility status. (`REQ-LEGACY-002 [APPROVED]`)
+- Gradual reading/migration of old data while preserving originals and data integrity remains proposed. (`REQ-LEGACY-003 [PROPOSED]`)
+- A new release must not drop an existing function without explicit approval. (`REQ-LEGACY-004 [APPROVED]`)
+
+### 10. Future commercial extensibility (§12)
+
+The architecture should be ready for future Pro subscriptions, traceable points, and advertising separated from document editing (`REQ-BIZ-001..003 [APPROVED as readiness only]`). Isolation of these services so their failure cannot block document open/edit/save remains proposed (`REQ-BIZ-004 [PROPOSED]`). The specification explicitly states that these systems are not in the current implementation scope.
+
+### 11. Official exam-paper layout (§13)
+
+The whole section is marked as the latest approved design reference. It contains the following requirements:
+
+#### 11.1 Header — REQ-LAYOUT-001
+
+Three boxes:
+- Right box: «الجمهورية اليمنية»، «وزارة التربية والتعليم»، «مكتب التربية والتعليم محافظة شبوة»، «إدارة التربية والتعليم مديرية الروضة»، «مدرسة الحذل للتعليم الأساسي».
+- Middle box: school logo only, in the designated template location, with no adjacent text.
+- Other box: exam type, grade, subject, date, and duration/time.
+
+Default title: «امتحان نهاية الفصل الدراسي الأول 2027/2026 م». It may wrap to two lines without exceeding its box; Arabic letter extension may be used without distorting the font.
+
+#### 11.2 Student information — REQ-LAYOUT-002 and REQ-LAYOUT-009
+
+Arabic «اسم الطالب» on the right and English “Student Name” on the left, parallel and balanced, both blank for handwriting. The application must not require entering the student's name.
+
+#### 11.3 Grade grid — REQ-LAYOUT-003 [APPROVED – v1.2 update]
+
+A 9-column × 3-row grid, 27 cells, ordered RTL row by row:
+
+| Cell | Content | Behavior |
+|---:|---|---|
+| 1 | السؤال | Fixed heading |
+| 2–8 | الأول through السابع | Fixed headings |
+| 9 | المجموع | Fixed heading |
+| 10 | درجة السؤال | Fixed heading |
+| 11–17 | Individual question scores 1–7 | Teacher-entry fields |
+| 18 | مجموع الدرجات | Automatically calculated |
+| 19 | الدرجة المستحقة | Fixed heading |
+| 20–27 | Empty | No inputs, text, or numbers |
+
+Detailed behavior:
+- Cells 1–9 are fixed headings, never input fields.
+- Cell 10 is the fixed «درجة السؤال» heading.
+- Cells 11–17 are independent teacher-entry fields with no default values.
+- Accept integers only; decimal/fractional scores are prohibited and must not be saved.
+- Support integer values such as 1, 2, 3, 5, 10, and larger integers.
+- Display the number with grammatically correct «درجة/درجات».
+- Cell 18 is calculated automatically, never a manual input; update it whenever a score changes or is deleted.
+- The total is an integer derived only from entered integer scores and must be saved/restored with the exam.
+- Cell 19 is the fixed «الدرجة المستحقة» heading.
+- Cells 20–27 remain entirely empty for handwriting after marking.
+- Preserve RTL order, cell dimensions, and original dividers. Score inputs must not alter grid geometry, height, or width; do not create a separate table/bar. Row 3 remains part of the same grid; the instruction strip is separate.
+- This is exam-sheet configuration, not student-grade management.
+
+#### 11.4 Instruction strip — REQ-LAYOUT-004
+
+Right question box, left score box, and a center rectangle containing the exact approved phrase: «أجب مستعينًا بالله على جميع الأسئلة الآتية:». The two side boxes remain blank for handwriting. The word «على» must not be replaced with «عن».
+
+#### 11.5 Question rectangles — REQ-LAYOUT-005
+
+Vertical rectangles on the right and left whose length varies with question size. The right side automatically displays sequential Arabic question labels (السؤال الأول، السؤال الثاني، etc.); the left side remains blank for the teacher's score. Preserve cyan appearance, rounded corners, positions, and dimensions from the original reference; join to content-area edges without unintended gaps or offsets.
+
+#### 11.6 Footer — REQ-LAYOUT-006
+
+- Right: «معلم المادة» by default.
+- Left: «مدير المدرسة محسن هيثم العمري» by default.
+- Center on the final/single page: «مع تمنياتنا لكم بالتوفيق والنجاح».
+- On preceding pages of a multi-page exam: «للأسئلة بقية في الورقة التالية»; the success phrase appears only on the final page.
+
+#### 11.7 Layout editability and template fidelity — REQ-LAYOUT-007..013
+
+- Header, student information, grade grid, instruction strip, question rectangles, and footer are editable according to each element's nature without violating official dimensions or template proportions.
+- Default logo is `assets/images/school_logoV2.jpg`; a replacement may be selected from the phone gallery, but its area, position, dimensions, and template design must not change. Verify replacement after save/reopen.
+- Cyan vertical question rectangles must have rounded/curved corners; derive curvature, radius, position, and dimensions from the actual original image, not visual estimates or guessed coordinates.
+- Arabic/English text, numerals, and symbols must remain legible and must not overlap borders, fields, or images.
+- Verify preview/PDF/print visual and measured fidelity; successful build or UI test alone is insufficient proof of print fidelity.
+- Use two complementary visual references: blank template for geometry, filled exam for applied behavior. Neither substitutes for the other. Extract measurements from original repository image files, not screenshots or estimates.
+- The latest approved template is fixed. No change to paper geometry, header, grids, frames, lines, typography, area distribution, or element dimensions without explicit Owner permission. Functional changes that do not alter template appearance remain subject to the scope of the Owner's approval; any design change requires a narrowly scoped unlock.
+
+### 12. Non-functional requirements (§14)
+
+Six requirements:
+1. Accuracy: preserve element positions, dimensions, and template precision. (`REQ-NFR-001`)
+2. Performance: editing and daily operations must remain practical despite added editing layers or images. (`REQ-NFR-002`)
+3. Data integrity: prevent loss of questions, images, formatting, and scores during save/edit/export. (`REQ-NFR-003`)
+4. Stability: handle errors without corrupting the document or losing prior edits. (`REQ-NFR-004`)
+5. Extensibility: allow new question/element types, engines, and services. (`REQ-NFR-005`)
+6. Maintainability: separate responsibilities and prevent coupling among data, rendering, export, and editing engines. (`REQ-NFR-006`)
+
+### 13. Testing and acceptance (§15)
+
+A feature is not complete merely because a file or function with the relevant name exists. Every requirement needs a suitable test and recorded evidence, automated or manual.
+
+Acceptance coverage listed by the source:
+- Original paper dimensions and A4.
+- Precise visual template comparison.
+- PDF preservation of source and edits.
+- Preview/PDF consistency.
+- Print dimensions and margins.
+- Image movement, scaling, and commit.
+- Independent character enlargement.
+- Arabic shaping/direction and English LTR within RTL documents.
+- Mathematical symbols/equations.
+- Question swapping across types without loss.
+- Opening legacy application data.
+- Font appearance in outputs.
+- Exact Undo/Redo restoration.
+- Header, grade grid, instruction strip, and footer fidelity.
+- Seven score inputs and automatic total.
+- «درجة/درجات» wording across values.
+- Integer acceptance and decimal rejection.
+- Score persistence after close/reopen.
+- Cells 20–27 remaining entirely blank.
+- Formatting page showing row-2 score fields without changing grid geometry.
+
+### 14. Open items requiring technical resolution or evidence (§16)
+
+The specification lists 12 open items:
+1. `OPEN-001`: actual physical dimensions of the template; inspect original asset and print.
+2. `OPEN-002`: final background file/extension; verify the reference asset.
+3. `OPEN-003`: coordinate-conversion mechanism; mathematical contracts required.
+4. `OPEN-004`: appropriate PDF engines; technology review required.
+5. `OPEN-005`: scanned PDF handling; determine OCR scope.
+6. `OPEN-006`: advanced equation support level.
+7. `OPEN-007`: moving questions between pages and space-distribution rules.
+8. `OPEN-008`: SQLite migration details; inspect actual schema.
+9. `OPEN-009`: fonts and embedding licenses; verify actual files and rights.
+10. `OPEN-010`: Pro, points, and advertising; outside current implementation scope.
+11. `OPEN-011`: Undo/Redo design and boundaries.
+12. `OPEN-012`: supported PDF types and their constraints.
+
+Approval of the document does not close or waive these open items.
+
+### 15. Change control (§17)
+
+- Do not delete an approved requirement without a documented change request.
+- Do not replace an architectural decision without stating why.
+- Record effects on data, functions, and tests.
+- Review legacy compatibility for every material change.
+- Increase the document version for substantive approved changes.
+- Do not begin a feature dependent on an open decision before that decision is resolved.
+- Do not modify the reference template without explicit permission.
+
+### 16. Approval conditions and approval history (§18)
+
+The source records:
+- v1.0 as the historically approved official version.
+- v1.1 as an approved update covering grade-grid distribution, logo, student fields, cyan rectangles, and output clarity.
+- v1.2 as the final approved update consolidating the latest template values and the score-field functionality, persistence, and test requirements, together with three explicit Owner approvals:
+  1. Exact instruction phrase uses «على» rather than «عن».
+  2. School name is fixed exactly as «مدرسة الحذل للتعليم الأساسي».
+  3. Question scores accept integers only; decimal/fractional scores are prohibited because the school does not use them.
+
+The source states v1.2 is finally approved as a requirements document. Approved decisions may not be reopened or changed without an explicit Owner request or documented approved change process. Administrative closure must remain distinct from technical verification and acceptance.
+
+### 17. Requirements approval versus engineering completion (§19)
+
+The source explicitly states:
+- Phase 1, Requirements Closure, is finally approved under v1.1, with v1.2 as an approved requirements update.
+- Phase 2 is the engineering/implementation phase and remains open.
+- Approval of the specification does not mean Phase 2 is complete and does not prove measurements, implementation, or tests.
+- Phase 2 cannot be declared closed until its engineering and test criteria are met and evidence is recorded in the appropriate implementation documents.
+
+### 18. Version history (§20)
+
+- v0.1: historical draft collecting requirements and prior decisions.
+- v0.2: historical review-stage version planned after addressing comments.
+- v1.0: final approved official version.
+- v1.1: approved update adding grade-grid distribution, logo, student fields, cyan rectangles, and output clarity.
+- v1.2: final approved update fixing latest template values, adding score fields, total calculation, persistence and testing, and approving the instruction wording, school name, and integer-only score rule.
+
+### 19. Repository-linked update record (§21) — GH-022
+
+The source records `GH-022: Question score fields in the formatting page` as `PLANNED`. The recorded work comprises:
+1. A separate field for each of seven question scores.
+2. No default score values.
+3. Correct «درجة/درجات» wording.
+4. Automatic total in the eighth score cell.
+5. Save and restore entered values.
+6. Keep the third row blank except for «الدرجة المستحقة».
+7. Do not change grid dimensions, geometry, colors, or lines.
+8. Do not create student-grade management.
+9. Accept integers only and reject decimal/fractional values.
+
+The source's linked implementation reference is GitHub Issue #22: https://github.com/Xhdkxnnd/exam-editor-pro/issues/22
+
+The source labels this work PLANNED; this log entry does not assert that GH-022 has been implemented or accepted.
+
+### 20. Scope and status safeguards
+
+- This entry records the contents and status distinctions in Requirements Specification v1.2 only.
+- It does not redefine the four-phase project structure or assign every requirement to a new station.
+- It does not authorize implementation, testing, PoCs, CI/build/APK, deployment, or changes to the original project repository.
+- Proposals remain proposals; open items remain open; verification requirements need evidence; planned work is not complete.
+- Phase 1 approval must not be represented as Phase 2 engineering closure.
+
+### 21. Source document link
+
+**Approved Requirements Specification v1.2 (original source):**
+
+https://github.com/Xhdkxnnd/exam-editor-pro/blob/c19c812240860829660ee26c32b1469bb970260c/REQUIREMENTS_SPEC_v1.2.md
+
+### 22. Append-only integrity and write boundary
+
+- This is Entry 023, appended after Entry 022.
+- Entries 001–022 must remain unchanged.
+- Only the discussion-log file on branch `docs/review-handoff-log` is the target.
+- The original `Xhdkxnnd/exam-editor-pro` repository is not modified.
+- Verify resulting commit SHA, blob SHA, branch content, and presence of Entry 023 and the source link before reporting completion.
