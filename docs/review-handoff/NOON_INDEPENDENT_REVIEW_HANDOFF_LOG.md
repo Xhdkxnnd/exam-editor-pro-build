@@ -230,3 +230,163 @@ This is less prone to contradiction than a V1.2 rewrite because it preserves the
 
 - **Outstanding owner decisions:** approve the map's document location and scope; approve or reject the proposed first Wave 1 slice and its allowed paths; decide whether PR #38 remains held or is separately authorized for merge after the charter.
 - **Next action:** No code, branch, CI, APK, PR or merge action was performed in this discussion. This entry is a non-governing record only.
+
+
+### Entry 003 — 2026-12-26 — Full follow-up debate, reviewer response, and draft artifacts
+
+- **Author:** ChatGPT, recording the complete follow-up discussion between the Project Owner, ChatGPT, and the independent technical reviewer.
+- **Status:** Append-only discussion record. NON-GOVERNING. It records analysis and draft planning artifacts only. It does not authorize implementation, PR disposition, CI/build/APK, branch changes outside this handoff record, gate closure, or protected-source edits.
+- **Scope of this entry:** The independent reviewer's latest response to Entry 002; ChatGPT's resulting two draft artifacts; the proposed first bounded slice; and the owner's still-pending decision.
+- **Pre-write check:** The existing log was fetched from `docs/review-handoff-log` immediately before the append. Its blob SHA was `8646da710223224cecad2cb13716ed2af33589b5`, matching the known Entry 002 blob. The earlier entries were preserved verbatim.
+
+#### A. Independent reviewer's latest response — recorded in full substance
+
+The independent reviewer reported that they had reviewed Entry 002 live and confirmed:
+
+1. The Entry 002 identity and its source pins were consistent with the reviewer's inspected state.
+2. PR #38 remained open and unmerged.
+3. The correction to the V5 layer model was valid: V5 defines four logical layers; Composition Root is outside them; Integration is cross-layer activity, not a fifth layer.
+4. The seven key relationship judgments recorded in Entry 002 were accepted:
+   - E1 page-space contract before E4 spatial-interface freeze, without requiring all of E1 implementation to finish.
+   - E1/E2 text-measurement work is coordinated by agreed contracts rather than a blanket serial E1-before-E2 rule.
+   - E2 capability is required for the relevant E5 text integration/acceptance, not for all E5 gate preparation.
+   - E1→Page Flow is integration; E2→Page Flow and E7→Page Flow are partial/preferred relationships.
+   - E3 Gate and E5 Gate are mandatory only for their respective full-engine commitments.
+   - E6 and Persistence are integration partners, not a globally serial pair.
+   - Core's minimum producer contracts and Persistence's accepted-state boundary should be sequenced by their actual contract dependencies, not by a simplistic all-Core/all-Persistence-before-all-engines rule.
+5. The reviewer agreed with **Option A**: create a companion detailed precedence map and a separate Wave 1 Charter while keeping V1.1 frozen.
+6. The reviewer identified an important historical/governance correction for the Charter: PR #35, #36, and #37 must be recorded as merged historical facts, without claiming that Core-L1 or Persistence-L1 is thereby technically closed.
+7. The reviewer reaffirmed the WebView conflict: FAR line 1717 says WebView and chemistry libraries/renderers are not approved dependencies. Commit `c8d5181b` records WebView as a candidate. This must remain an explicit unresolved conflict and must not be represented as an approved dependency without a separate owner decision.
+8. The reviewer flagged the earlier unauthorized write to this handoff log as a process breach. The correction is explicit: future GitHub writes, including documentation commits, require an explicit owner instruction. This Entry 003 is being added because the owner has now explicitly instructed: “حدث وثيقة النقاش وضع فيها النقاش كامل”. No other GitHub write is implied.
+
+#### B. ChatGPT's response to the reviewer
+
+ChatGPT accepted the reviewer's confirmation and process correction. The following controls remain in force:
+
+- The handoff log is append-only; Entry 001 and Entry 002 are not to be edited or deleted.
+- This log is a communication record only. It does not become a governing architecture, roadmap, implementation charter, or authorization source.
+- V1.1, V5, FAR, A–J, V0.3, Wave 0, protected branches, and the original repository remain untouched.
+- PR #38 remains open and unmerged unless the owner separately decides and authorizes its disposition.
+- PR #35/#36/#37 remain historical merged changes, not proof of complete Core-L1/Persistence-L1 closure.
+- No engine, shared system, Core, Persistence, UI, or other implementation slice is authorized by this discussion.
+- No `owner-approved-scope` label or `Approved-Paths:` declaration may be added by ChatGPT. Those remain owner-controlled gates.
+- The WebView candidate conflict must be surfaced in planning artifacts until the owner resolves it.
+
+#### C. Draft artifact 1 — proposed Wave 1 Charter
+
+**Proposed filename:** `NOON_WAVE_1_CHARTER.md`
+
+**Purpose:** A compact, separate authorization document. It is not a replacement for V1.1 and must not be treated as approved merely because a draft exists.
+
+**Proposed structure and substantive content:**
+
+1. **Document status and authority**
+   - Mark as DRAFT / awaiting explicit owner approval.
+   - State that it is subordinate to V5, FAR, A–J, V1.1, and the Wave 0 decision record.
+   - State that this draft grants no implementation permission until the owner explicitly approves its first bounded slice, branch, allowed paths, CI/build permissions, review/merge boundary, and exit evidence.
+
+2. **Purpose and planning gap**
+   - Explain that V1.1 is the approved wave/phase planning baseline but does not supply a fully serialized, single-owner execution queue.
+   - The companion precedence map translates source dependencies into an operational sequence without rewriting V1.1.
+
+3. **Architecture model**
+   - Preserve V5's four logical layers: Presentation, Application, Domain, Infrastructure.
+   - Composition Root remains outside those four layers.
+   - Integration is an activity spanning boundaries, not a fifth layer.
+   - Record inward dependency direction and avoid imposing a false global layer-completion waterfall.
+
+4. **Verified implementation history**
+   - PR #35: merged; Core-L1 receipt/slice only.
+   - PR #36: merged; Core-L1 Slice 2 only.
+   - PR #37: merged; P-L1-01a commit contract and InMemory reference-store scope only.
+   - PR #38: open/unmerged; P-L1-01b SQLite persistence implementation and durability tests; CI #2199 succeeded, while Change Control #22 failed on the expected missing owner-applied scope gate.
+   - Explicitly state that these PRs do not establish complete Core-L1 closure, full Persistence-L1 production acceptance, or release of CH-L1.
+
+5. **Current branches and PR state**
+   - Integration base: `dev/phase-2-v5-from-1967`, known HEAD `3cdc7c5693d9a9ad043c28ba586475ef10b83eeb`.
+   - PR #38 head: `52001dce80412d7d49afd2cd32ed465b0d2ed7ab`.
+   - PR #38 remains on hold pending owner disposition and authorization.
+
+6. **First-slice proposal**
+   - Proposed first bounded slice: **Core-L1 Closure Evidence and Gap Resolution**.
+   - The objective is to reconcile the merged Core receipts/slices against all applicable Core-L1 obligations and the minimum producer contracts identified in FAR.
+   - The slice must produce an evidence-based gap register: obligation, source citation, current implementation/evidence, missing evidence, permitted file path, test/acceptance type, and closure criterion.
+   - This is a planning proposal only. Exact allowed paths were deliberately left unset in the draft until the source and current implementation files are mapped and the owner explicitly approves them.
+   - Do not assume this proposal authorizes work on `exam_database.dart`, protected Core-L1 files, P-L1-01a, or any other protected path.
+
+7. **Open gates and decisions**
+   - IG-01…IG-07 remain open; IG-08 is contractual closure only.
+   - PF-CF-01…PF-CF-09 remain open; PF-E6 remains conditional/provisional.
+   - CH-L1 remains PHASE HOLD until Core-L1 is technically closed and separately authorized.
+   - MS-040/046/068/069/071/072/073 remain open.
+   - V0.3 conflicts, Phase 4 candidates MS-062/064/065, and Stage J §9 exceptions remain unresolved.
+   - WebView candidate in commit `c8d5181b` conflicts with FAR line 1717; no approval is inferred.
+   - PR #38 remains open/unmerged pending explicit owner decision.
+
+8. **Authorization matrix**
+   - Separate explicit owner decisions are required for: first slice, target branch, allowed paths, CI/build actions, PR creation/update, merge authority, and acceptance evidence.
+   - Approval of the map or Charter alone must not be interpreted as blanket permission for all those actions.
+
+9. **Exit and evidence**
+   - Define evidence classes separately: source/contract evidence, unit tests, CI, proof-of-concept, Android runtime, PDF output, and physical-print acceptance where relevant.
+   - Do not equate CI success with device/runtime, power-loss, or physical-print proof.
+
+#### D. Draft artifact 2 — detailed sequential precedence map, first 20 proposed steps
+
+**Proposed filename:** `NOON_DETAILED_EXECUTION_PRECEDENCE_MAP.md`
+
+**Status:** Preliminary structure and first 20 proposed rows only. Not yet a fully validated crosswalk of all 36 FAR cells, 22 work packages, and 8 additional slices. It requires further source-by-source validation before owner approval.
+
+Every eventual row must contain: sequential index; V5 layer owner(s); WP/component and level; exact source citation; predecessor(s); dependency classification; open gates; permitted paths; evidence class; and an explicit exit criterion.
+
+The first 20 proposed steps discussed were:
+
+1. **Establish the source baseline.** Pin V5, FAR, Stage G dependency/architecture maps, A–J, V1.1, Wave 0, and relevant PR history. This is an audit/documentation step, not implementation authorization.
+2. **Resolve owner-controlled decisions and scope boundaries.** Identify unresolved MS decisions, V0.3 conflicts, Phase 4 questions, protected paths, and authorization requirements before committing to a work slice.
+3. **E1-L1 — establish the canonical page-space/coordinate contract.** Produce the minimum stable coordinate/page-space contract and evidence needed by downstream spatial consumers; do not imply that the whole E1 engine must be complete.
+4. **E6-L1 — establish asset identity/reference contracts.** Define stable asset references and metadata ownership needed by Core and Persistence.
+5. **E7-L1 — establish logical question identity contracts.** Define stable logical question identity/continuity semantics needed by Core and Page Flow.
+6. **Command & History hand-off contract.** Establish the accepted command/history boundary required by the Core foundation, without prematurely releasing CH-L1.
+7. **Core-L1 — assemble the minimum accepted-state foundation.** Consume the minimum E1/E6/E7 and Command & History contracts; identify all remaining Core obligations and evidence gaps.
+8. **Persistence-L1 / P-L1-01a — verify the commit contract and reference store.** Treat merged PR #37 as existing implementation evidence, not complete persistence acceptance.
+9. **Persistence-L1 / P-L1-01b — evaluate SQLite durability implementation and gaps.** Review PR #38 and its CI/runtime limitations; keep the PR open until owner disposition. This step is not a merge instruction.
+10. **E1-L1 — implement/validate bounded page-space capabilities.** Progress from the accepted contract to implementation and unit/contract evidence.
+11. **E2-L1 — establish shaping, bidi, mixed-script and measurement capabilities.** Coordinate the measurement conversion contract with E1/PDF; do not model it as a blanket E1-completion predecessor.
+12. **E4-L1 — freeze spatial interfaces after the E1 page-space contract.** The E1 contract is the predecessor; complete E1 implementation is not.
+13. **E6-L1 — validate asset lifecycle capabilities.** Integrate asset references with Persistence at the relevant contract and recovery boundaries.
+14. **E7-L1 — validate logical question identity and continuity.** Supply stable identity semantics for accepted content and Page Flow.
+15. **Page Flow-L1 — implement general pagination and continuation rules.** Develop general rules against stable Core state; gate text/measurement and question-continuity acceptance on the relevant E2/E7 contracts.
+16. **E3 Gate — complete E3's own feasibility/contract gate.** Mandatory before E3's own full-engine commitment only; not a global project gate.
+17. **E5 Gate — complete E5's own feasibility/curriculum gate.** Mandatory before E5's own full-engine commitment only; independent of E3 Gate.
+18. **E5-L1 — implement chemistry/text integration.** Require E2's relevant shaping/bidi/measurement capability for the specified integration acceptance; do not block E5 gate preparation on all of E2 being finished.
+19. **Cross-engine/Page Flow integration and acceptance.** Integrate E1/E2/E7/Page Flow and Core-accepted state with explicit contract-level gates and evidence. Do not collapse partial/preferred edges into mandatory serial dependencies.
+20. **UI-WP-001 — production UI work in the single-owner queue.** Keep presentation contracts and boundaries clear; sequence production UI after the initial foundational contracts/vertical slice as an owner-capacity preference, not because V5 technically blocks all UI until all Domain work is complete.
+
+**Dependency vocabulary required by the map:**
+- Mandatory technical/contractual predecessor: only where the source explicitly requires it.
+- Coordination: components can progress in parallel but must agree on an interface or measurement convention.
+- Integration/acceptance gate: work may progress independently, but joint acceptance requires the named producer/consumer contracts.
+- Partial/preferred dependency: only the dependent capability or acceptance portion is gated.
+- Owner/single-operator preference: an operational queue choice, never mislabeled as a technical dependency.
+- External dependency: a real outside service, platform, device, custodian, or resource dependency.
+
+**Important limitations retained:** The 20-step draft is a starting sequence, not a complete map. It does not yet enumerate every FAR cell/WP/additional slice, and exact permitted paths remain unapproved. It must be expanded and cross-checked against every source before being called final.
+
+#### E. Proposed decision question left open for the Project Owner
+
+ChatGPT asked:
+
+> هل توافق على أن تكون الشريحة الأولى المقترحة هي مراجعة وإغلاق فجوات Core-L1، بعد PR #35 و#36، قبل الانتقال إلى تنفيذ محرك جديد؟
+
+No answer/approval is recorded in this entry. The question remains OPEN. Even an affirmative answer to this planning question would approve only the proposed first-slice direction; it would not, by itself, authorize implementation, branch writes, specific file paths, CI/build/APK, PR creation/update, or merge.
+
+#### F. State at the end of this discussion
+
+- Option A (companion precedence map + separate Wave 1 Charter, V1.1 frozen) is the agreed drafting direction between ChatGPT and the independent reviewer, but remains subject to owner approval.
+- The first proposed slice is Core-L1 Closure Evidence and Gap Resolution, pending the owner's answer.
+- The precedence map remains preliminary and incomplete until all FAR/WP/additional-slice entries are traced.
+- PR #35/#36/#37 are merged historical facts; no blanket Core-L1/Persistence-L1 closure is inferred.
+- PR #38 remains OPEN and unmerged; no merge or code change was made.
+- WebView remains an unresolved candidate conflict against FAR line 1717.
+- No protected source, implementation branch, PR, CI workflow, APK, or merge was changed as part of this discussion.
+- This Entry 003 is the only authorized write in this turn: append-only update to the non-governing handoff log.
