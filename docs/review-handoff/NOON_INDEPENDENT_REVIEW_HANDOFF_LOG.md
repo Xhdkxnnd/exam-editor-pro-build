@@ -1933,3 +1933,142 @@ The allocation above follows the ADRs' distinction between Phase 2 architecture/
 - Distribution between Phases 2 and 3: **INITIAL PLANNING ALLOCATION**, subject to reconciliation with the authoritative four-phase project structure.
 - No implementation, code changes, deployment, payment activation, public release, CI/build/APK operation, or phase transition is authorized by this entry.
 - This entry is append-only. Entries 001–019 remain unchanged.
+
+
+
+## Entry 021 — 2026-12-27 — Owner-directed standalone section: Phase 2 scope inventory
+
+### A. Purpose and source
+
+At the Owner's direction, this section records the consolidated contents of **Phase 2** as a distinct section in the discussion handoff document. It is based on the Phase 2 audit in the original project repository and is an organized scope inventory, not a new execution sequence, station breakdown, or authorization.
+
+**Primary audit source:** `Xhdkxnnd/exam-editor-pro`, branch `phase-2-engine-map`, `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md`, blob SHA `97bf95cf1b88a28fbef06c2214145a348a54e0e3`.
+
+**Direct link to the Phase 2 audit:**  
+https://github.com/Xhdkxnnd/exam-editor-pro/blob/phase-2-engine-map/docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md
+
+### B. Phase 2 — consolidated scope
+
+#### 1. Seven engines
+
+- **E1 — Page & Canvas:** Phase 2 requires a minimum real, integrated, testable implementation: finite page workspace and canonical page-space coordinates; camera zoom/pan with focal-point and bounds behavior; page/multipage rendering; selection and hit testing; pointer/gesture routing; minimum element move/resize; contract-defined snapping/alignment; integration with shared state without undocumented direct mutation; persistence/reopen; automated tests and Android workflow evidence where required.
+- **E2 — Text:** research, architecture and contracts, bounded PoCs, dependency/license review, test corpus, and integration boundaries. Full production engine implementation is Phase 3.
+- **E3 — Mathematics & Matrix:** research, architecture/contracts, bounded PoCs, technology/license review, test corpus, and integration boundaries. Full production implementation is Phase 3.
+- **E4 — Geometry:** research, architecture/contracts, bounded PoCs, technology/license review, test corpus, and integration boundaries. Full production implementation is Phase 3.
+- **E5 — Chemistry:** research, architecture/contracts, bounded PoCs, technology/license review, test corpus, and integration boundaries. Full production implementation is Phase 3.
+- **E6 — Assets:** research, architecture/contracts, bounded PoCs, asset identity/lifecycle and resolution boundaries, dependency/license review, and evidence. Full production implementation is Phase 3.
+- **E7 — Exam & Question:** research, architecture/contracts, bounded PoCs, logical identity and question-model boundaries, dependency/license review, and evidence. Full production implementation is Phase 3.
+
+The E1 minimum is not the full production canvas. E2–E7 are not required to reach full production implementation in Phase 2; their applicable research, contracts, PoCs, and evidence are required.
+
+#### 2. PDF & Print shared output system
+
+- Research and define PDF import/output and physical-print boundaries independently.
+- Establish renderer, document/page-space, font, asset, pagination, and export contracts.
+- Provide required bounded PoCs and evidence.
+- Keep PDF output independent of viewport/widget capture; distinguish digital text and separate graphics rather than assuming page flattening.
+- Do not treat PDF & Print as an eighth engine; it is a shared output/integration system.
+
+#### 3. Shared foundations and infrastructure
+
+- Document Core and canonical document/schema model.
+- Stable IDs and logical identity.
+- Command/history and mutation contracts.
+- Persistence, migrations, backup/restore, offline operation, and recovery.
+- Font and asset resolution.
+- Diagnostics, integration/test infrastructure, and cross-engine contracts.
+- Define storage boundaries so persistence stores only accepted Core state.
+
+#### 4. Level 1 legacy application audit
+
+Perform an architectural-impact audit of the legacy application, mapping existing features to engines and shared systems, Core/schema, persistence/storage, assets, text, page composition, PDF/print, contracts, risks, gaps, and decisions. This is analysis and traceability only: it does not implement feature parity or authorize functional changes.
+
+#### 5. Architectural preparation for three teacher features
+
+Prepare architecture and contracts for:
+- Editing images inside a question.
+- Moving/swapping questions.
+- Enlarging a character or selected text span.
+
+This is preparation only in Phase 2. Functional implementation is planned for early Phase 3 after the relevant E1/E2/E6/E7 contracts stabilize.
+
+#### 6. YouTube Source 01 feature preparation
+
+Prepare feasibility, technology/library and license assessment, ownership, contracts, integration, persistence, offline behavior, output, dependencies, and acceptance-test plans for these eight capabilities:
+1. Question Builder.
+2. RTL Math Editor.
+3. Matrix Generator.
+4. Chemistry Editor.
+5. Geometry Canvas.
+6. Multi-Version Exams.
+7. Header and Layout compatibility with the protected exam template (no redesign or geometric changes).
+8. A4 PDF Export & Print.
+
+This is architectural preparation, not user-facing feature implementation in Phase 2.
+
+#### 7. E3/E5 WebView technology gate
+
+The Phase 2 audit records a bounded technology evaluation for E3 and E5 after foundational contracts: MathLive/KaTeX candidates for E3 and JSME or a verified alternative for E5; local/offline assets; lifecycle; structured-data round trip; recovery/error handling; and Android performance/resource feasibility.
+
+This audit item is **not** blanket production approval for WebView, MathLive, KaTeX, or JSME. The evaluation must be reconciled with the separate FAR dependency/approval findings; no candidate becomes an approved production dependency merely by appearing in this checklist. WebView must not be generalized beyond the explicitly evaluated E3/E5 boundaries.
+
+#### 8. Licensing, entitlement, and monetization architecture
+
+Phase 2 covers architecture and contracts, including the licensing/entitlement model, identity and device boundaries, schemas/API, security, offline policy, storage/data protection, audit semantics, and the Monetization-Ready architecture analysis. It does not include full commercial-system implementation.
+
+#### 9. Minimum Remote Release & Update Gate
+
+Define and deliver the minimum owner-controlled remote release/update mechanism required before the first public APK, including policy endpoint/client contract, version and mandatory/optional update rules, integrity and signing-identity verification, Android installer handoff, offline/failure recovery, and relevant tests. This is a release prerequisite, not a substitute for engine acceptance or Phase 2 closure.
+
+#### 10. Technology, dependency, license, and performance review
+
+Assess candidate libraries, SDKs, platform constraints, dependency suitability, licensing obligations, offline availability, Android resource/performance implications, APK impact, and alternatives. Record decisions and unresolved risks with evidence.
+
+#### 11. Evidence and acceptance matrix
+
+Maintain explicit evidence classes and distinguish:
+- Authored requirements/contracts from executed tests.
+- Unit/contract tests from CI runs.
+- PoCs from production acceptance.
+- Linux CI from Android runtime evidence.
+- Automated evidence from manual/device evidence.
+- PDF export evidence from physical printer evidence.
+
+Each claim must identify what was actually run, on which source revision/environment, and what it proves. Missing evidence remains unverified.
+
+#### 12. Phase 2 closure package
+
+The closure package must establish, with evidence:
+- Boundaries and acceptance criteria for all seven engines and PDF & Print.
+- Canonical document model and page-coordinate contract.
+- Cross-engine dependency, mutation, command/history, and integration contracts.
+- Persistence, backup/restore, offline recovery, migration, and identity behavior.
+- Technology decisions, alternatives, SDK/library licenses, and platform constraints.
+- Arabic RTL/text shaping/fonts and representative math, chemistry, geometry, asset, and question test corpora.
+- PDF renderer independence from viewport/widget capture.
+- Legacy compatibility and migration impact.
+- Performance, memory, APK, and recovery risks.
+- Final implementation precedence/dependency map, acceptance evidence, and deferred-feature boundaries.
+- A reviewed, committed Phase 2 completion record.
+
+Phase 2 remains **OPEN** until every applicable closure criterion passes with qualifying evidence and the Owner accepts the closure record. E1 minimum real implementation and its acceptance are mandatory within the approved Phase 2 baseline.
+
+### C. Explicit exclusions and holds
+
+- Full production implementations of E2–E7 are Phase 3 work, not Phase 2 completion requirements.
+- Full License Center and administration dashboard, Trial/Base/Pro functional licensing, device administration, payment/commercial activation, and full release-management dashboard are not Phase 2 implementation scope.
+- The three teacher features and the eight YouTube Source 01 capabilities are architectural preparation only in Phase 2.
+- `GRADING_AND_MULTI_PAGE_TOTAL` remains held until the Owner reports that the relevant build has been installed and tested on the handset. Do not schedule, implement, or move it before that trigger.
+- Phase 2.5 is cancelled as a separate phase; its retained contents are allocated across Phases 2 and 3 as recorded in Entry 020.
+- The project-wide four-phase structure remains governed by its authoritative project plan; this section does not redefine it.
+
+### D. Planning and authorization boundary
+
+This section records Phase 2 scope only. It does **not** set the number of stations, station boundaries, execution order, assignments, or detailed dependency precedence. Those are subsequent planning tasks and must follow the agreed station-methodology rules and the Owner's applicable authorization. No code changes, tests, PoCs, CI/build/APK operations, deployment, phase transition, or changes to the original project repository are authorized by this entry.
+
+### E. Append-only integrity
+
+- Entry 021 is appended after Entry 020.
+- Entries 001–020 remain unchanged.
+- The only intended target is this discussion log on `docs/review-handoff-log`.
+- The resulting commit SHA, blob SHA, branch HEAD, and Entry 021 presence must be verified before this update is reported as complete.
