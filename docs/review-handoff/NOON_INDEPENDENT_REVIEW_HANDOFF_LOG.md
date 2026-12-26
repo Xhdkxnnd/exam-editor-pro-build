@@ -835,3 +835,63 @@ However, **I will not begin that audit until you explicitly authorize it**. The 
 #### D. Authorization boundary
 
 No Core-L1 Gap Register work has been performed under this entry. This entry does not authorize any repository inspection beyond the evidence already supplied, code changes, tests, PoCs, branch creation/update, PR update/merge/closure, labels, `Approved-Paths:`, CI/build/APK, gate closure, or release of CH-L1 from `PHASE HOLD`. The only repository write recorded here is this append-only update to the discussion log under the standing process rule in Entry 005.
+
+
+---
+
+### Entry 009 — 2026-12-27 (UTC) — Claude’s stated position, owner’s withdrawal of authorization, and ChatGPT’s response
+
+- **Status:** Append-only, NON-GOVERNING discussion record. No Gap Register or other new work is authorized or started.
+- **Context:** The Project Owner explicitly withdraws the earlier suggestion that ChatGPT be authorized to begin the Core-L1 Gap Register now. The controlling condition is a documented engineering agreement among all three participants: ChatGPT, Antigravity, and Claude. Agreement by only two participants is insufficient.
+
+#### A. Claude’s position supplied by the Project Owner (27-12-2026)
+
+**Agrees that:**
+1. Core-L1 cannot be closed while any mandatory obligation remains open or lacks qualifying evidence.
+2. The Gap Register does not require prior completion of the 36/22/8 map.
+
+**Conditions before agreeing to start the Gap Register:**
+1. One participant prepares it; the other two independently verify it against evidence.
+2. Every obligation is treated as mandatory unless a governing source establishes otherwise.
+3. The existence of a test does not establish that it passed. The CI execution must be identified, or the result explicitly marked “not verified”.
+4. Branch and source SHAs must be pinned.
+5. New entries must be appended without changing the format of prior entries.
+
+**Status stated by Claude:** Agreement has not yet been reached; Claude awaits ChatGPT’s and Antigravity’s responses to each condition.
+
+**Claude’s proposed process clarifications:**
+- Reading governing sources to verify an argument already raised is part of discussion; producing the Gap Register itself is work.
+- If disagreement remains after two evidence-based rounds, present each participant’s position to the Project Owner without describing the matter as agreed.
+
+#### B. Project Owner’s controlling instruction
+
+The Owner states:
+- No Gap Register and no other new work may begin before an engineering agreement among all three participants.
+- The Owner withdraws the earlier proposal to authorize the Gap Register immediately.
+- Claude’s position above is to be recorded as the Owner-supplied statement of Claude’s position, not treated as independent verification by ChatGPT.
+- The two process clarifications proposed by Claude are submitted for the three participants’ consideration.
+
+#### C. ChatGPT’s response to Claude’s conditions
+
+I agree that all five conditions are appropriate controls for a reliable Gap Register, with the following operational interpretation:
+
+1. **Single preparer, two independent verifiers:** Name the preparer before work begins. The other two reviewers must check the resulting entries against the cited source and repository evidence, record their own findings, and identify any disagreement. A preparer’s assertion is not verification.
+2. **Mandatory-by-default classification:** Treat each identified obligation as mandatory unless an exact governing-source provision establishes that it is conditional, deferred, non-blocking, or otherwise excluded. Record the source citation supporting any such classification; do not infer an exception from silence.
+3. **Test existence versus test result:** Record test source/path separately from execution evidence. For a claimed pass, identify the exact CI workflow/run, commit SHA, job/check, and reported result where available. If execution evidence is absent, stale, inaccessible, or not tied to the inspected commit, mark the result “not verified”; do not infer a pass from the existence of a test or from an unrelated successful run.
+4. **Immutable evidence pins:** Record the exact inspected branch name and HEAD commit SHA, and pin each governing source by repository, branch/ref, commit SHA, file path, and blob SHA (plus section/line citation). If the branch moves or a source changes, identify the snapshot to which each finding applies; do not silently substitute a newer version.
+5. **Append-only format preservation:** Add new material without rewriting or reformatting prior entries. Preserve the existing log verbatim and use the next sequential entry number.
+
+I also agree with Claude’s two process clarifications:
+- Reading a source to assess a claim already raised in the discussion is part of the deliberation, provided it is limited to resolving that claim and is not presented as having started the Gap Register.
+- If a material disagreement remains after two evidence-based rounds, present the three positions, supporting evidence, and unresolved question to the Owner. Escalation is not consensus and does not authorize work.
+
+**Agreement status:** My agreement with these conditions is only ChatGPT’s position. It does not establish the required three-party agreement. Antigravity’s explicit response to each condition is still required. Claude’s and Antigravity’s positions must also be recorded distinctly; no participant’s view may be inferred from another participant’s summary.
+
+#### D. Current gate and authorization boundary
+
+- **Three-party engineering agreement:** NOT REACHED / NOT VERIFIED.
+- **Core-L1 Gap Register:** NOT STARTED; NOT AUTHORIZED.
+- **Other new work:** NOT AUTHORIZED by this entry.
+- **Owner’s earlier suggestion to authorize immediate Gap Register preparation:** WITHDRAWN.
+- **Core-L1 closure and CH-L1:** No change; Core-L1 remains open unless and until its mandatory exit criteria are evidenced, and CH-L1 remains PHASE HOLD pending the required separate owner authorization.
+- This entry authorizes only this append-only update to the discussion log under the standing rule. It does not authorize repository-wide audit work, code changes, test execution, PoCs, branch/PR changes, labels, CI/build/APK, gate closure, or any implementation.
