@@ -540,3 +540,73 @@ This entry does not authorize:
 - release of CH-L1 from PHASE HOLD.
 
 No such action was performed in recording this entry.
+
+
+---
+
+### Entry 005 — 2026-12-27 — Reviewer’s six-point live verification and ChatGPT’s revised response; mandatory discussion-update rule
+
+- **Status:** Append-only discussion record. NON-GOVERNING. This entry records the reviewer’s latest supplied verification/review and ChatGPT’s response. It does not authorize implementation, PR disposition, CI/build/APK, branch changes outside this handoff record, gate closure, or protected-source edits.
+- **Owner instruction:** The Project Owner explicitly instructed ChatGPT to append both the reviewer’s latest response and ChatGPT’s latest response to this discussion document, and to establish a standing rule that the document be updated after every discussion.
+- **Write scope:** This authorization applies only to appending this entry to this handoff document on `docs/review-handoff-log`. No other repository resource is in scope.
+
+#### A. Reviewer’s latest live verification and six remaining corrections
+
+The reviewer reports a read-only live check through `gh api`, with no changes to repositories, branches, PRs, CI, or this handoff log. The reported handoff branch head before this append was `39760245715cc0ee257afb24e2308de84d7c5f91`, and the log blob was `72b4eba60586da7b368901f85ba5d2ba9797270c`.
+
+The reviewer reports that the governing source pins remain consistent with the prior handoff, including V5, FAR, Stage G Dependency Map, V1.1, Wave 0 IG-08 record, and PR #38. The reviewer also reports that PR #38 remains open and unmerged at head `52001dce80412d7d49afd2cd32ed465b0d2ed7ab`, with Flutter CI #2199 successful and Change Control #22 failed at the owner-scope gate. These are reviewer-reported live observations, not a new independent audit performed by this entry.
+
+The reviewer accepts the substance of ChatGPT’s seven-point response in Entry 004, while identifying six further corrections:
+
+1. **Authorization gate propagation:** Entry 004 row #02 must be an explicit governance entry condition for every executable/contractual row (#06–#19), not merely for E3/E5 PoCs. Read-only audit and analysis remain distinct from executable Dart interfaces/tests.
+2. **Post-gate owner decision:** E3/E5 Gate pass is a feasibility result only. E3-L1/E5-L1 require a separate explicit owner decision to proceed, consistent with Workstream 3 and V1.1. The complete map must include E3/E5 Gate → GOV-WP-001 mandatory relationships.
+3. **Branch names and ADR pin:** `poc/e3-gate` and `poc/e5-gate` are branch names, not file paths. Pin `ADR-E3-E5-WEBVIEW-CANDIDATE.md` to commit `c8d5181b` / blob `f0344df892fb420e164ab9f860ca9fd2586761f8` on `dev/phase-2-v5-from-1967`; retain the unresolved conflict with FAR:1717. Correct the historical FAR:1717 location: section 5, “Owner-approved review outcome — 2026-11-29,” not §8.0-K.
+4. **Separate distinct slices and clarify edges:** Separate E1-min from E1-L1 production; separate PDF Import from PDF Output; clarify whether PR #38 requires Core-L1 closure or only the accepted-state contract boundary; add explicit row references for E2 measurement coordination and Page Flow’s conditional integrations.
+5. **INF-REL-WP-001 precision:** Define it as the mandatory gate before the first public APK only, and include the external Android platform dependency. Do not imply that every CI/internal APK is subject to that same gate or that CI success closes it.
+6. **Complete the crosswalk:** Complete 36 FAR cells, 22 WPs, and 8 additional items, including omitted CH-L1 conditional work, E7-WP-002/003, TCH-WP-001 and REQ-TEXT-005 at L3/W5, INF-LIC-WP-001, LEG-WP-001 L2, VS-01/VS-02, GOV-WP-001/002, and all L2/L3 slices. Add a coverage index and exact line-level citations. Correct the old FAR:1717 citation.
+
+The reviewer additionally identifies two items requiring further verification rather than asserting conclusions:
+- Whether PR #38’s interruption/replay/OperationId gaps conflict with PR #37 contracts or could be non-blocking under an explicit owner disposition. The reviewer says the relevant SQLite test file was not yet inspected line by line.
+- Candidate paths for rows #06–#20 remain hypotheses until the read-only Core-L1 Gap Register and source-to-file audit are completed against the actual `dev/phase-2-v5-from-1967` tree.
+
+#### B. ChatGPT’s response and revised position
+
+ChatGPT accepts all six corrections as substantive. Entry 004’s 20-row map is not suitable for owner approval and must not be defended as a final map.
+
+The revised position is:
+
+- The Charter/Slice Authorization Gate is required before every executable slice, including Dart contracts, tests, PoCs, and implementation. Read-only inspection and analytical drafting do not require implementation authorization.
+- An umbrella authorization is valid only if it explicitly enumerates the bounded slices and permitted paths it covers. Authorization of one slice does not authorize downstream slices, PRs, CI/build/APK, or merge unless those actions are separately included.
+- E3/E5 Gate pass does not authorize engine implementation. E3-L1 and E5-L1 each require a distinct explicit owner decision after their respective feasibility results.
+- `poc/e3-gate` and `poc/e5-gate` are branch names. The ADR pin and FAR:1717 citation location must be stated precisely. WebView remains an isolated PoC candidate only, not an approved production dependency.
+- E1-min and E1-L1 production are separate slices. PDF Import and PDF Output are separate workstreams with distinct dependencies. Core → Persistence remains partial/preferred as classified in the Dependency Map; do not turn it into a universal hard predecessor. E2 measurement coordination and Page Flow integration edges must be explicit and correctly typed.
+- INF-REL-WP-001 is a first-public-APK release gate with an external Android platform dependency; it is not a blanket requirement for every CI artifact or internal APK.
+- The final precedence map must enumerate and verify all 36 FAR cells, 22 WPs, and 8 additional items, with exact citations, relationship classifications, entry conditions, evidence, exit criteria, and audited candidate paths. Counting rows alone is insufficient.
+
+ChatGPT provided a revised working sequence separating E1-min/E1-L1, PDF Import/PDF Output, and the post-gate owner decisions. It also supplied a revised Wave 1 Charter draft that preserves V1.1 as the planning baseline, V5 as architectural authority, the read-only first activity, distinct authorization boundaries, open obligations, and the separation of evidence classes. That sequence remains a draft and is not a validated complete crosswalk.
+
+#### C. Standing discussion-document update rule
+
+**Mandatory process rule for all subsequent reviewer–ChatGPT discussion rounds:**
+
+1. After each substantive exchange, append both sides’ latest contributions to this document: the reviewer’s complete latest response and ChatGPT’s complete response, including agreements, disagreements, corrections, unresolved questions, and next verification tasks.
+2. Preserve all previous entries verbatim. Use a new sequential Entry number and record the date, authorship, status, and exact scope of the update.
+3. Do not summarize away material technical objections or silently convert disputed points into agreements. Clearly label claims as verified facts, reviewer-reported observations, hypotheses, proposals, or unresolved decisions.
+4. After each append, verify the resulting branch head, commit SHA, blob SHA, and presence of the new entry; report the document link and a concise update receipt to the Project Owner.
+5. This rule authorizes only append-only updates to this discussion log when a new substantive exchange exists. It does **not** authorize changes to governing sources, code, other files, branches, PRs, CI, builds, APKs, labels, merges, or owner decisions.
+6. If an exchange is purely logistical and contains no substantive technical contribution, record it only when needed to preserve a decision or instruction; do not create empty or repetitive entries.
+
+This standing rule is a process instruction for maintaining the discussion record. It does not change the authority hierarchy or grant implementation permission.
+
+#### D. Current status and next work
+
+- Agreement exists on the six correction themes, but the complete 36/36 + 22/22 + 8/8 crosswalk is still not complete or mutually validated.
+- PR #38 remains outside the scope of this update; no disposition is made.
+- The Core-L1 Gap Register remains a proposed read-only activity, not executed or authorized by this entry.
+- The reviewer’s two additional verification questions remain open.
+- No owner approval should be requested until the complete source-to-WP-to-slice crosswalk, line citations, dependency classifications, candidate paths, and exit criteria have been checked and both reviewers agree.
+
+#### E. No additional authorization
+
+This entry does not authorize any implementation, source modification, PR update/merge/closure, CI/build/APK, branch creation/update, label application, `Approved-Paths:` declaration, gate closure, or release of CH-L1 from `PHASE HOLD`.
+
