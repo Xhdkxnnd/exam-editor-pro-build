@@ -95,26 +95,18 @@ abstract final class PersistenceCommitContract {
   static final Revision initialRevision = Revision(0);
 
   /// OperationId is globally unique within a store. A replay is equivalent
-  /// only when documentId, expectedBaseRevision, candidateDigest, and the
-  /// exact opaque state bytes all match the original request.
+  /// when documentId, expectedBaseRevision, and candidateDigest match the
+  /// original request. A mismatch in any of those fields is a conflict.
   ///
-  /// CandidateDigest calculation and canonical serialization are deferred;
-  /// matching a supplied digest is not proof of content integrity.
+  /// Accepted-state bytes are deliberately not used to calculate or verify
+  /// CandidateDigest in this slice. The caller-supplied digest is therefore
+  /// an opaque idempotency identity, not a proven content hash.
   static bool sameOperation(
     PersistenceCommitRequest request,
     PersistenceCommitRecord record,
   ) {
     return request.documentId == record.documentId &&
         request.expectedBaseRevision.value == record.revision.value - 1 &&
-        request.candidateDigest == record.candidateDigest &&
-        _sameBytes(request.acceptedStateBytes, record.acceptedStateBytes);
-  }
-
-  static bool _sameBytes(List<int> left, List<int> right) {
-    if (left.length != right.length) return false;
-    for (var index = 0; index < left.length; index++) {
-      if (left[index] != right[index]) return false;
-    }
-    return true;
+        request.candidateDigest == record.candidateDigest;
   }
 }

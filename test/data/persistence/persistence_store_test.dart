@@ -150,14 +150,18 @@ void main() {
       expect(await store.readDocument(DocumentId('doc-2')), isNull);
     });
 
-    test('fails closed when same identity is replayed with different state bytes', () async {
+    test('replays by the approved identity tuple while digest computation is deferred',
+        () async {
       final store = InMemoryPersistenceStore();
-      await store.commit(request());
-      final conflict = await store.commit(
-        request(bytes: const [10, 20, 31]),
+      final first = await store.commit(request());
+      final replay = await store.commit(
+        request(bytes: const [90, 91, 92]),
       );
 
-      expect(conflict.status, PersistenceCommitStatus.notCommitted);
+      expect(first.status, PersistenceCommitStatus.committed);
+      expect(replay.status, PersistenceCommitStatus.committed);
+      expect(replay.record, same(first.record));
+      // The store does not claim that CandidateDigest was computed from these bytes.
       expect((await store.readDocument(DocumentId('doc-1')))!.acceptedStateBytes,
           [10, 20, 30]);
     });
