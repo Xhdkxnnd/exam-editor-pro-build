@@ -1,5 +1,5 @@
 import '../../core/admission/value_objects.dart';
-import 'persistence_commit_contract.dart';
+import '../../core/persistence/persistence_commit_contract.dart';
 
 /// Storage boundary for accepted document states.
 ///
