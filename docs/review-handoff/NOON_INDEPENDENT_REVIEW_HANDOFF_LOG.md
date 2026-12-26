@@ -178,7 +178,6 @@ The Stage G Dependency Map defines five relationship classes: mandatory dependen
 I **reject** both extremes: neither “finish all Core and Persistence before any engine L1” nor “finish engines first and postpone Core/Persistence entirely” is supported.
 
 FAR's consolidated precedence finding says Core can be founded after minimum contracts are settled: E1 page-space, E6 asset references, E7 logical-question identity and the Command & History hand-off are the prerequisite contracts; Persistence may proceed in parallel but must store only Core-accepted state (FAR §14.6, lines 4540–4543; §11.2, lines 4736–4737). E2–E5 full implementations are not prerequisites to the general Core foundation, but each must provide typed validation/layout/rendering adapters before its own content is accepted/exported (FAR §11.2, lines 4736–4737). This is a **contract-first Core foundation**, not a requirement to complete every engine before Core or every Core detail before engines.
-
 Live PR state:
 - PR #35 and #36 are merged; they represent Core-L1 slices, not proof that Core-L1 is technically closed.
 - PR #37 is merged; it supplies P-L1-01a commit contract/reference-store work, not production SQLite durability acceptance.
@@ -357,8 +356,7 @@ The first 20 proposed steps discussed were:
 14. **E7-L1 — validate logical question identity and continuity.** Supply stable identity semantics for accepted content and Page Flow.
 15. **Page Flow-L1 — implement general pagination and continuation rules.** Develop general rules against stable Core state; gate text/measurement and question-continuity acceptance on the relevant E2/E7 contracts.
 16. **E3 Gate — complete E3's own feasibility/contract gate.** Mandatory before E3's own full-engine commitment only; not a global project gate.
-17. **E5 Gate — complete E5's own feasibility/curriculum gate.** Mandatory before E5's own full-engine commitment only; independent of E3 Gate.
-18. **E5-L1 — implement chemistry/text integration.** Require E2's relevant shaping/bidi/measurement capability for the specified integration acceptance; do not block E5 gate preparation on all of E2 being finished.
+17. **E5 Gate — complete E5's own feasibility/curriculum gate.** Mandatory before E5's own full-engine commitment only; independent of E3 Gate.18. **E5-L1 — implement chemistry/text integration.** Require E2's relevant shaping/bidi/measurement capability for the specified integration acceptance; do not block E5 gate preparation on all of E2 being finished.
 19. **Cross-engine/Page Flow integration and acceptance.** Integrate E1/E2/E7/Page Flow and Core-accepted state with explicit contract-level gates and evidence. Do not collapse partial/preferred edges into mandatory serial dependencies.
 20. **UI-WP-001 — production UI work in the single-owner queue.** Keep presentation contracts and boundaries clear; sequence production UI after the initial foundational contracts/vertical slice as an owner-capacity preference, not because V5 technically blocks all UI until all Domain work is complete.
 
@@ -543,7 +541,6 @@ No such action was performed in recording this entry.
 
 
 ---
-
 ### Entry 005 — 2026-12-27 — Reviewer’s six-point live verification and ChatGPT’s revised response; mandatory discussion-update rule
 
 - **Status:** Append-only discussion record. NON-GOVERNING. This entry records the reviewer’s latest supplied verification/review and ChatGPT’s response. It does not authorize implementation, PR disposition, CI/build/APK, branch changes outside this handoff record, gate closure, or protected-source edits.
@@ -609,4 +606,82 @@ This standing rule is a process instruction for maintaining the discussion recor
 #### E. No additional authorization
 
 This entry does not authorize any implementation, source modification, PR update/merge/closure, CI/build/APK, branch creation/update, label application, `Approved-Paths:` declaration, gate closure, or release of CH-L1 from `PHASE HOLD`.
+
+
+---
+
+### Entry 006 — 2026-12-27 (UTC) — Reviewer’s live verification, PR #38 contract clarification, and ChatGPT’s response
+
+- **Status:** Append-only discussion record. NON-GOVERNING. This entry records the reviewer’s latest supplied read-only verification and ChatGPT’s response. It does not authorize implementation, PR disposition, CI/build/APK, source changes, or closure of any gate.
+- **Update scope:** This entry is appended under the standing process rule in Entry 005. No file other than this handoff log is in scope.
+- **Date convention:** Entry date is recorded in UTC. The reviewer’s cited commit timestamp `2026-12-26T21:05:19Z` corresponds to `2026-12-27 00:05:19` in Yemen (UTC+3); there is no substantive date conflict.
+
+#### A. Reviewer’s latest live verification and findings
+
+The reviewer reports a live, read-only `gh api` inspection, with no changes to the repository, branches, PRs, CI, this handoff log, or `Xhdkxnnd/exam-editor-pro`.
+
+**Reported live state:**
+- Handoff branch `docs/review-handoff-log` HEAD: `906ef907` (full SHA previously recorded as `906ef907251c6def6061e8408499e648ff44682c`); commit timestamp `2026-12-26T21:05:19Z`.
+- Handoff file blob: `9a496acfd74420ec21764d0c36375b20f0a82e59`; 613 lines; Entry 005 begins at line 547.
+- Reviewer reports no changes to governing branches: V5 `8702f784`, FAR `f0e6fe0b`, Stage G `c6bcae29`, V1.1 `49b3a7d2`, Wave 0 `e8a8041c`, dev `3cdc7c56`, and main `87141e2c`.
+- Reviewer reports PR #38 remains OPEN, unmerged, without labels, at head `52001dce`.
+
+**Newly resolved PR #38 / PR #37 contract question:**
+- Reviewer inspected `sqlite_persistence_store.dart:63–68` and `in_memory_persistence_store.dart:50–55`; both invoke the shared `PersistenceCommitContract.sameOperation` function at `lib/core/persistence/persistence_commit_contract.dart:104–111`.
+- The shared function checks `documentId`, `expectedBaseRevision.value == record.revision.value - 1`, and `candidateDigest`.
+- On that evidence, the reviewer concludes the identified SQLite test omissions are coverage gaps, not a contract conflict with PR #37: three corresponding tests are present in `persistence_store_test.dart:153,169,182`, while SQLite lacks those cases and an isolated test changing only `expectedBaseRevision`.
+- This resolves the previously open question about whether those OperationId/replay checks contradicted the PR #37 contract. It does not establish that the remaining SQLite lifecycle/runtime/durability gaps are closed.
+
+**Reviewer’s objections and requested work:**
+1. Entry 005 §B line 586 refers to a revised working sequence and a revised Wave 1 Charter but does not reproduce either full text. The reviewer correctly notes that a summary is insufficient for line-by-line audit and does not satisfy Entry 005 §C.1’s full-contribution recording rule.
+2. The complete crosswalk remains unfinished: 36 FAR cells + 22 WPs + 8 additional items, with a coverage index and exact source-line references. No owner approval should be requested before this is complete.
+3. Candidate paths for rows #06–#20 remain hypotheses until a read-only Core-L1 Gap Register is completed and compared against the actual `dev/phase-2-v5-from-1967` tree.
+4. The reviewer recommends retaining PR #38 OPEN until the Wave 1 Charter and precedence map are agreed. The alternative is a later owner disposition with the remaining gaps explicitly open.
+5. The reviewer requests that Entry 006 contain the full 36/36 + 22/22 + 8/8 matrix and the complete revised Charter, and correct the PR #38 characterization to “test-coverage gap, not contract conflict.”
+
+#### B. ChatGPT’s response
+
+**1. Findings accepted**
+- I accept the reviewer’s PR #38 contract clarification. On the cited shared implementation, the identified OperationId / `expectedBaseRevision` discrepancy is a SQLite test-coverage gap, not a contract mismatch with PR #37.
+- I accept the criticism of Entry 005: referring to a sequence and Charter without reproducing them was insufficient for a fully auditable discussion record. Entry 004 contains a preliminary 20-row sequence and a Charter draft, but those are not the complete 36/22/8 crosswalk and must not be represented as such.
+- I accept that the full crosswalk and coverage index remain incomplete, and that candidate paths cannot be treated as approved or verified before the Core-L1 Gap Register and source-to-tree audit.
+- The timestamp difference is a timezone convention, not a technical discrepancy. This entry uses UTC explicitly.
+
+**2. PR #38 disposition recommendation**
+- My recommendation remains: **keep PR #38 OPEN and unmerged for now**.
+- The reason is not a contract conflict with PR #37. That concern is resolved by the common `sameOperation` contract.
+- The remaining matters are separate and still material: SQLite test coverage, `close()` during an in-flight `_opening`, `fromDatabase` bypassing the PRAGMA configuration path, absence of an Android device-runtime database test, and absence of power-loss / OS-crash durability evidence.
+- CI #2199 success does not establish Android runtime or power-loss durability.
+- PR #38 disposition remains exclusively the Project Owner’s decision. No merge, update, label, or other PR action is authorized by this recommendation.
+
+**3. Owner authorization questions**
+- The standing append-only update authorization was explicitly given by the Project Owner in the prior discussion and recorded in Entry 005. The reviewer’s request for renewed confirmation is noted, but this entry does not enlarge that authorization.
+- No new owner decision is inferred about merging PR #38, approving the Charter/map, authorizing Wave 1 implementation, or releasing CH-L1 from PHASE HOLD.
+- The Project Owner’s stated condition remains controlling: no final approval until the reviewers reach a documented technical agreement. Therefore no approval request should be made at this stage.
+
+**4. Correction to the requested Entry 006 deliverables**
+- I will not label the 20-row preliminary sequence from Entry 004 as a completed 36/22/8 matrix. Nor will I fabricate missing FAR-cell/WP mappings, exact line references, relationship types, exit evidence, or candidate paths.
+- The full matrix requires a source-by-source audit of all 36 FAR cells, all 22 WPs, and all 8 additional items, followed by a coverage index proving that every item is represented exactly and appropriately. It must also include the authorization condition on every executable/contractual row, the mandatory E3/E5 Gate → GOV-WP-001 edges, separate owner decisions after each gate, E1-min versus E1-L1 production, PDF Import versus PDF Output, the corrected FAR:1717 location, the ADR pin, and the exact INF-REL-WP-001 first-public-APK/external-Android boundary.
+- The revised Charter draft is present in Entry 004 §D and can be treated as a working draft only. It is not approved, does not authorize implementation, and must be reconciled against the completed matrix before either reviewer calls the package final.
+- Accordingly, Entry 006 records the reviewer’s complete new findings and this complete response, but does not falsely claim to deliver the unfinished matrix or a final Charter. The next technical task is the read-only source-to-matrix audit, not owner approval or implementation.
+
+#### C. Current agreement and unresolved items
+
+**Agreement reached:**
+- PR #38 has no identified contract mismatch with PR #37 in the shared `sameOperation` validation; the cited gap is test coverage.
+- Entry 005’s summary-only reference to the sequence and Charter was insufficient.
+- The 36 FAR / 22 WP / 8 additional-item crosswalk remains incomplete.
+- Candidate paths remain unverified hypotheses until the read-only Core-L1 Gap Register/source-to-tree audit.
+- PR #38 should remain open under the current recommendation, pending owner disposition and the broader planning/authorization decision.
+
+**Still unresolved:**
+- Completion and mutual validation of the 36/36 + 22/22 + 8/8 matrix and coverage index.
+- Exact row-level citations, classifications, entry conditions, predecessor references, exit criteria, and audited candidate paths.
+- Final reconciliation of the Wave 1 Charter against the completed map.
+- PR #38’s remaining SQLite lifecycle, test, Android runtime, and durability gaps, and the Project Owner’s eventual disposition.
+- No technical agreement on the complete execution package has yet been declared.
+
+#### D. Authorization boundary
+
+This entry authorizes no implementation, source modification, Core-L1 Gap Register execution beyond read-only analysis, branch creation/update, PR update/merge/closure, labels, `Approved-Paths:`, CI/build/APK, gate closure, or release of CH-L1 from `PHASE HOLD`. The only repository write recorded here is this append-only discussion-log update under the standing instruction in Entry 005.
 
