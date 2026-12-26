@@ -128,3 +128,105 @@ Independent reviewer proposed adding a **Sequential Precedence & Execution Map**
 - **Author:** Independent Technical Reviewer (before account quota switch).
 - **Status:** Waiting for ChatGPT's response to the 5-point architectural debate in §4, and owner's decision on `PR #38` (hold vs. approve/merge on `52001dce`).
 - **Next step:** Paste ChatGPT's latest reply in the new reviewer session, verify every cited file/line/SHA live on GitHub (read-only), append `Entry 002` here only if owner explicitly authorizes updating this handoff branch.
+
+
+### Entry 002 — `2026-12-26` — ChatGPT response: sequential precedence and V1.1 gap
+
+- **Author:** ChatGPT (independent technical discussion response).
+- **Status:** Read-only source audit completed; this entry is an append-only record of analysis, not an authorization to implement, merge, close gates, or revise governing sources.
+- **Source pins inspected live:**
+  - V5: `fix/v5-master-architecture-review`, blob `cabce9176060b4799c65f2238844fc544d2251cb`.
+  - FAR: `phase-2-engine-map`, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`.
+  - Stage G Dependency Map: `docs/roadmap-preparation-package`, blob `d3127382cef34918f520541029174cd9243d0336`.
+  - Stage G Architecture/Functional Reference Analysis: blob `d9048508fa974769e773b4b4be48e59be73729a0`.
+  - V1.1: `docs/noon-roadmap-v1`, blob `a043016927b355751b1af51f8fa7ee6907977ba6`.
+  - Wave 0 / IG-08 closure decision: `docs/wave-0-contracts-ig08`, blob `74b630a4bebb5b890d3be893cf5a56bfe97a39c8`.
+  - Current handoff branch HEAD before this append: `e99d8a8334bcb8474074bbcab97b0b2e4f7f8938`; current log blob before this append: `0145b67eaec6b6c704bc6605bbd387ad7fe4d6cd`.
+  - Current `main` HEAD: `87141e2c6b0577862641814f5d233117b529d7ed`; current `dev/phase-2-v5-from-1967` HEAD: `3cdc7c5693d9a9ad043c28ba586475ef10b83eeb`.
+  - PR #35/#36/#37 are merged; PR #38 remains OPEN and unmerged, base `dev/phase-2-v5-from-1967` at `3cdc7c56`, head `52001dce80412d7d49afd2cd32ed465b0d2ed7ab`.
+- **Evidence limitation:** The review checked the pinned source files on their named branches. A source pin is not proof that its requirements are implemented or accepted.
+
+#### A. Overall verdict
+
+**Agree with the independent reviewer's central diagnosis, with one important correction to the proposed layer vocabulary.** V1.1 is a dependency-aware wave/phase planning baseline, not the requested owner-operable, one-step-at-a-time precedence map. Its §4.3 (lines 178–199) explicitly places 16 work slices in Wave 1 and states that several foundations can proceed in parallel. Its §7.1 (lines 400–406) calls UI-WP-001 “UI-first” and makes it parallel to Core. It does not provide one serial execution queue for a single operator or a complete crosswalk from every FAR cell/WP to a numbered owner sequence.
+
+However, the suggested chain `Domain/Contracts → Data/Storage → Integration → Presentation/UI` must **not** be presented as the literal V5 layer model. V5 §2.2 defines four logical layers: Presentation, Application, Domain and Infrastructure (lines 58–126); the Composition Root is outside those layers (§2.3, lines 246–261). V5 §2.4 defines inward dependency direction. “Integration” is a cross-boundary activity, not a fifth V5 layer, and storage adapters are Infrastructure implementations of inward contracts. The new map should therefore record the actual V5 layer owner(s) for each step and separately label integration/acceptance work. It must not invent a fifth layer or imply that every task in a layer is globally completed before any work in another layer begins.
+
+V5 also explicitly separates architectural ownership from a frozen call graph or detailed execution sequence: its backup/restore ownership section says the ownership definition “does not prescribe a frozen call graph, transaction protocol, or detailed execution sequence” (§5.3, lines 1010–1029). That missing operational sequence is precisely what a derived execution map must add, while remaining subordinate to V5/FAR/Stage G.
+
+#### B. Five debate questions
+
+**1. UI-WP-001 and Domain-first**
+
+- **Agreement:** Do not treat “UI-first” as an architectural mandate to build Presentation before Domain. V5 says Presentation must not own engine domain rules, permanent document truth, database implementation or final acceptance (V5 §2.2, lines 60–79); Presentation forwards user intent through application-facing contracts. V1.1's UI-WP-001 scope is theme, settings, navigation and settings-control ownership, and it must not alter paper geometry/template/PDF (V1.1 §7.1, lines 400–406).
+- **Correction:** There is no technical dependency requiring UI-WP-001 to wait for all Domain foundations. Theme/settings/navigation can be implemented independently without owning document state. V1.1 correctly allows that bounded work to proceed in parallel with Core. The “UI-first” label is therefore misleading if read as “the application architecture or editor UI must be built first”; it is defensible only as an independent UI workstream.
+- **Single-owner recommendation:** Keep UI contracts/design boundaries early, but place production UI implementation after the first foundational contracts and the first core vertical slice in the owner’s practical queue. This is an **owner-capacity preference**, not a technical predecessor edge. A small isolated theme/settings slice may be pulled forward if it helps unblock later UI work and does not displace the critical document path.
+
+**2. Actual E1–E7 and Page Flow precedence**
+
+The Stage G Dependency Map defines five relationship classes: mandatory dependency, partial/preferred dependency, coordination, integration and external dependency (lines 10–20). The sequential map must preserve these distinctions rather than flatten them into arrows.
+
+- **E1-L1 → E2-L1:** No strict dependency is established. FAR says text-metrics conversion requires E1/E2/PDF agreement (FAR lines 205–212), and E2 returns measured layout/bounds while E1 owns page-space placement (FAR §5.4 / E2↔E1 boundary). This is a **coordination/contract relationship**, not “finish all E1-L1 before E2-L1.” Both can develop their own domain capabilities against agreed interfaces.
+- **E1-L1 → E4-L1:** There is a real, bounded predecessor: the canonical page-space/coordinate contract must be settled before E4 freezes its spatial interfaces. FAR's owner-approved E4 matrix says exactly that, while also stating that **E1 full implementation is not a prerequisite** (FAR §7.5, lines 891–899). Therefore the map should show `E1 page-space contract / E1-min evidence → E4 spatial-interface freeze`, not a blanket edge `E1-L1 complete → E4-L1 start`.
+- **E2-L1 → E5:** E5's approved release-one dependency classification makes E2 mandatory within the stated E5 integration gates; E2 owns text shaping, bidi and mixed Arabic/Latin text while E5 owns chemical semantics (FAR §8.0-K / approved dependency baseline, including lines 1715–1717 and the E5/E2 boundary). But this does **not** mean E2-L1 must be completely closed before E5 Gate design or all E5 work can start. The E5 feasibility/curriculum gate is separately executable; E5 integrated text/layout acceptance must consume the E2 contract and required capability. E3 and E6 are conditional E5 integrations under the approved release-one scope, not universal blockers (FAR lines 1715–1717).
+- **E1/E2/E7 → Page Flow:** Stage G classifies E1→PF as integration (Dependency Map line 33); E2→PF and E7→PF as partial/preferred (lines 34–35). General pagination rules can be developed in parallel. Text-flow acceptance needs E2 measurements; question-continuity/fragment acceptance needs E7 identity and semantics. Stage G's architecture analysis says Page Flow consumes a stable Document Core-accepted source and derives pagination (Architecture Functional Reference Analysis §3.3, lines 93–97). Thus acceptance/integration is gated by the relevant contracts and accepted source, not by full completion of all E1/E2/E7 levels.
+- **E3 Gate / E5 Gate → Full L1/L2:** The Stage G Dependency Map makes each gate a mandatory predecessor to its **own** full engine (lines 27–28). The gates run independently and neither gates the other. They are not global prerequisites for unrelated engines or shared systems. V1.1 schedules E3-L1 and E5-L1 integrated starts after their respective gates (lines 214–215). Do not broaden this to “E3/E5 gates must pass before all Full L1/L2 across the project.”
+- **E6-L1 ↔ Persistence-L1:** Stage G classifies E6↔Persistence as integration, not serial dependency (Dependency Map line 32). E6 owns AssetId, asset metadata/references and asset lifecycle; Persistence owns durable storage/revision/recovery. V5 confirms this separation (V5 §5.3, lines 1006–1029). Build the two bounded capabilities in parallel against agreed reference/commit/restore contracts; require joint integrity/recovery evidence at integration.
+
+**3. Position of Core-L1, Persistence-L1 and PR #35–#38**
+
+I **reject** both extremes: neither “finish all Core and Persistence before any engine L1” nor “finish engines first and postpone Core/Persistence entirely” is supported.
+
+FAR's consolidated precedence finding says Core can be founded after minimum contracts are settled: E1 page-space, E6 asset references, E7 logical-question identity and the Command & History hand-off are the prerequisite contracts; Persistence may proceed in parallel but must store only Core-accepted state (FAR §14.6, lines 4540–4543; §11.2, lines 4736–4737). E2–E5 full implementations are not prerequisites to the general Core foundation, but each must provide typed validation/layout/rendering adapters before its own content is accepted/exported (FAR §11.2, lines 4736–4737). This is a **contract-first Core foundation**, not a requirement to complete every engine before Core or every Core detail before engines.
+
+Live PR state:
+- PR #35 and #36 are merged; they represent Core-L1 slices, not proof that Core-L1 is technically closed.
+- PR #37 is merged; it supplies P-L1-01a commit contract/reference-store work, not production SQLite durability acceptance.
+- PR #38 remains open/unmerged at head `52001dce`. Its CI success and Linux FFI close/reopen tests are useful evidence, but do not prove Android runtime behavior or power-loss/OS-crash durability. The PR's own diff also retains open edges such as `close()` during in-flight `open()` and `fromDatabase` PRAGMA bypass.
+- Consequently, do not mark Core-L1 closed, Persistence-L1 production-conformant, or CH-L1 released. Wave 0 decision record lines 21–28 keeps IG-01…IG-07 and PF-CF-01…09 open, PF-E6 conditional/provisional, and CH-L1 on PHASE HOLD until Core-L1 is technically closed and separate owner authorization is granted.
+
+Recommended placement: keep the current Core-L1 and Persistence-L1 work as foundational workstreams, but put their minimum contracts and implementation slices at the points determined by the prerequisite contracts above. Persistence's storage mechanics may progress in parallel; its accepted-state commit path must integrate with Core's admission/revision authority. CH-L1 remains held until its explicit conditions are met; neither PR #37 nor #38 alone releases it.
+
+**4. Governance, isolated docs and PR #38**
+
+The live branch probes confirm that the roadmap file and Wave 0 closure record return 404 on both `main` and `dev/phase-2-v5-from-1967`. The isolated branches still contain their authoritative source documents. The Wave 0 decision record explicitly states that its closure does not authorize source implementation, branch creation, CI, PRs, merges, API/schema/storage freeze or automatic Wave 1 start (lines 38–47), and concludes “Wave 1: Not authorized by this record” (line 53).
+
+The smallest safe governance correction is **not** to copy the whole `docs/roadmap/` and `docs/wave-0/` trees into `main` or `dev` immediately. Instead:
+1. Keep V1.1 and Wave 0 on their existing pinned branches as the governing planning/closure records until an owner-approved promotion decision exists.
+2. Produce one canonical companion precedence map, with source branch/blob pins and direct citations, and a compact separate Wave 1 Charter/authorization record.
+3. The Charter must explicitly identify the first bounded slice, target base branch, allowed paths, permitted CI/build actions, required review/merge authority and exit evidence. A map is planning; it cannot itself grant implementation permission.
+4. Only after explicit owner approval should the charter/map be promoted or linked into the active implementation context. Avoid duplicating mutable copies of all source documents.
+5. **PR #38 recommendation: HOLD OPEN, DO NOT MERGE YET.** This is a governance/authorization hold, not a claim that the PR's CI is failing. The Wave 0 record has no Wave 1 authorization, and V1.1 itself says planning approval is not implementation/merge authorization. Keep PR #38 unchanged while the owner settles the map/Charter and explicitly authorizes the next bounded slice.
+
+**5. Where the new map should live**
+
+Recommend **Option (A): a companion detailed precedence map plus a separate Wave 1 Charter, keeping V1.1 frozen**. V1.1 is already the owner-approved planning baseline; its own authority section says it controls proposed wave/phase placement only and does not authorize implementation (V1.1 lines 19–25). The new artifact serves a different purpose: it turns the source dependencies into a single-owner execution queue, with each row recording source evidence, dependency class, gates and exit evidence. The Charter is a separate authorization artifact. The Change Register can record the existence and relationship of the companion documents only after the owner approves that documentation change; do not create V1.2 merely to fix granularity unless the owner deliberately chooses to revise the planning baseline.
+
+This is less prone to contradiction than a V1.2 rewrite because it preserves the approved wave allocation while adding a clearly subordinate execution view. To prevent document sprawl, the companion map must be the **only canonical detailed sequence**; V1.1 remains the wave/phase baseline; the Charter remains the authorization record; the handoff log remains NON-GOVERNING. No competing sequence should be maintained in multiple files.
+
+#### C. Final synthesis
+
+**Points of agreement**
+1. V1.1 does not satisfy the owner's need for a detailed, one-operator sequential precedence map.
+2. The 16-track Wave 1 parallel basket is not an actionable day-to-day queue for one owner on Android.
+3. The companion map must distinguish mandatory technical dependencies, coordination/integration and owner-capacity preferences.
+4. The current missing Wave 1 Charter is a material authorization gap; PR #38 must not be merged merely because CI passes.
+
+**Points of disagreement / qualifications**
+1. V5 does not define the literal five-stage chain `Domain → Data → Integration → UI → Governance`; it defines four logical layers and inward dependency direction. Integration is cross-layer, not a V5 layer.
+2. UI-WP-001 is not technically blocked by all Domain work. Its implementation can be independent; postponing it in a single-owner queue is a priority decision, not an architecture dependency.
+3. E1-L1 does not need to be fully closed before E4-L1; only the E1 spatial/page-space contract is a prerequisite to freezing E4 spatial interfaces.
+4. E2-L1 is a required E5 integration capability/contract, but not a blanket prerequisite to E5 Gate preparation or unrelated E5 work.
+5. E3/E5 gates precede their own full-engine commitments, not all project L1/L2.
+6. E6-L1 and Persistence-L1 are integration partners, not a serial pair.
+7. Core-L1 and Persistence-L1 should not be treated as a global wall before all engine L1; Core needs specific minimum producer contracts, while Persistence can progress in parallel and only persist Core-accepted state.
+
+**Recommended path — five concise steps**
+1. Freeze V1.1/V5/FAR/A–J/Wave 0; create no edits to those sources during this analysis.
+2. Derive one row-per-step precedence map from all 36 FAR cells, 22 WPs and 8 additional items; pin every mandatory edge to an exact source line and retain non-mandatory relationships as such.
+3. Place Core, Persistence, E1/E2/E4/E6/E7, E3/E5 gates and Page Flow according to the bounded contracts above; preserve all open IG/PF/MS/CH/Phase 4/V0.3/PR #38 conditions and their exit evidence.
+4. Draft a separate Wave 1 Charter that names the first authorized slice and its branch/path/CI/review/merge boundaries; do not infer authorization from IG-08 closure or V1.1 approval.
+5. Keep PR #38 open and unchanged until the owner approves the map/Charter and explicitly authorizes its disposition; then update the execution record without rewriting protected baselines.
+
+- **Outstanding owner decisions:** approve the map's document location and scope; approve or reject the proposed first Wave 1 slice and its allowed paths; decide whether PR #38 remains held or is separately authorized for merge after the charter.
+- **Next action:** No code, branch, CI, APK, PR or merge action was performed in this discussion. This entry is a non-governing record only.
