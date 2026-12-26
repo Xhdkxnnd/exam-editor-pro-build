@@ -1827,3 +1827,109 @@ Until the Owner separately authorizes a bounded task, the following remain **NOT
 - Entries 001–018 are preserved verbatim; no prior entry is edited or reformatted.
 - This update is limited to `docs/review-handoff/NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md` on `docs/review-handoff-log`.
 - The resulting commit and blob SHA, branch HEAD, and Entry 019 presence must be verified before reporting the append as complete.
+
+
+## Entry 020 — 2026-12-27 — Owner-directed record: contents of cancelled Phase 2.5 redistributed across Phases 2 and 3
+
+### A. Owner clarification
+
+The Project Owner clarified that **Phase 2.5 is cancelled** and that its contents are to be distributed between **Phase 2 and Phase 3**. Phase 2.5 must not be represented as a separate active project phase, nor should its former contents be silently discarded.
+
+This entry records the contents identified in the two architecture decision records below. It does not independently establish the complete four-phase project structure, approve a new roadmap, or authorize implementation.
+
+### B. Source documents inspected
+
+1. `Xhdkxnnd/exam-editor-pro`, branch `phase-2-engine-map`, `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md`, blob SHA `29817c84416251667c69089caaf0b9084a70500a`.
+2. `Xhdkxnnd/exam-editor-pro`, branch `phase-2-engine-map`, `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md`, blob SHA `7343cb346377b30058b7a37e5d52c7c8098efb28`.
+
+The ADRs describe Phase 2.5 as an application feature-consolidation/scope-review step and place a monetization-ready architecture checkpoint immediately before Phase 3. Their historical wording refers to three numbered phases plus a separate 2.5; it is not treated here as the authority for the Owner's four-phase project structure.
+
+### C. Former Phase 2.5 contents — recorded as a standalone scope inventory
+
+#### 1. Application Feature Consolidation & Scope Review
+
+- Consolidate application features into a coherent scope and roadmap view.
+- Review the outputs and boundaries of all seven engines and shared systems.
+- Resolve architectural placement, contracts, and dependencies before broad functional implementation.
+- Incorporate licensing and release/commercial architecture decisions into the consolidated project plan.
+- Define a review/exit assessment confirming that the prerequisites for the next implementation phase are explicit.
+
+#### 2. Monetization-Ready Architecture checkpoint
+
+Review the proposed commercial architecture against:
+
+- All seven engines and shared systems.
+- Identity, permissions, user and device management.
+- Storage, backup, restore, and migration.
+- Offline operation and expiry/grace policies.
+- Advertising boundaries, ensuring no ad dependency enters core editing or saving.
+- Exam-data protection when a license expires or a service becomes unavailable.
+- Versioned license/entitlement schemas and API contracts.
+- Code redemption, device binding/transfer, revocation, and audit semantics.
+- Signing keys, secrets management, administrator roles, and security controls.
+- The proposed zero-cost initial operating model, free-tier constraints, and billing guardrails.
+
+The former checkpoint required formal sign-off before Phase 3. Its review content is retained as work to be allocated; the cancelled Phase 2.5 gate itself is not retained as a separate phase gate.
+
+#### 3. License Center and entitlement architecture
+
+ADR-001 records the following product and system scope:
+
+- **Trial:** administrator-issued, one-time activation code; duration and device limit set at issuance; trial clock starts on successful redemption; expired trial enters read-only mode without deleting exam data.
+- **Base:** one-time purchase and permanent, non-expiring base-use license; controlled suspension/revocation remains possible under audited policy without destroying user data.
+- **Pro:** optional monthly or annual entitlement layered on top of Base; Pro expiry returns the user to Base and does not cancel the permanent Base license.
+- Configurable active-device limits and controlled device transfer/replacement, with audit records.
+- Direct APK distribution and initially manual/local payment confirmation followed by administrator-issued activation or Pro grant; no payment gateway required for the initial release.
+- Central entitlement authority consumed by the engines/shared systems rather than duplicating payment and subscription logic in each engine.
+- A mobile-first Arabic RTL web administration dashboard plus server API; no separate Android admin app.
+- Administrative functions: issue Trial/Base codes, set Base price and device limits, grant/renew Pro, view devices and license history, transfer/revoke bindings, suspend/replace codes, manage administrator roles, and view operational/sales summaries.
+- Security: high-entropy codes, secure code hashing, atomic redemption, server-side Ed25519 signing key, Android Keystore device key, HTTPS, secret isolation, and auditable administrative actions.
+- Offline/data protection: first activation requires connectivity; local certificate verification after activation; bounded offline grace (30 days was a proposal, not a final operational setting); exam data remains independent of license state and readable/exportable under the defined read-only policy.
+
+#### 4. Release-control and in-app update principle
+
+ADR-002 establishes a permanent release invariant: no distributable version may be released without a tested owner-controlled remote release-control and update mechanism.
+
+Minimum capability required before the first public APK:
+
+- Stable owner-controlled HTTPS policy endpoint.
+- Version policy covering latest/minimum supported version, mandatory/optional mode, release message/notes, APK URI, and expected artifact digest.
+- Startup/resume policy check with bounded caching and malformed/stale-response protection.
+- Mandatory-update blocking path and optional-update deferral path.
+- In-app APK download with progress and safe retry/cancellation.
+- SHA-256 artifact integrity verification, plus package identity and signing-certificate continuity checks.
+- Handoff to Android's official installer; no promise of silent installation on ordinary devices.
+- Post-install/relaunch version verification.
+- Tests for online/offline, timeout, malformed policy, failed download, digest mismatch, low storage, installer cancellation, and policy transitions.
+- Stable Android applicationId and release signing identity, backed up securely.
+- Failure/offline behavior that preserves local exam data and the currently installed application.
+
+The full release-management interface is intended to be integrated into the later administration dashboard; the minimum remote release gate is a prerequisite to the first public APK.
+
+### D. Initial distribution of the former 2.5 contents
+
+This is a content-based allocation for planning discussion, not an approved station map:
+
+**Phase 2 — architecture, contracts, and minimum release readiness**
+- Complete the feature-consolidation analysis and scope/dependency review for the seven engines and shared systems.
+- Define the licensing/entitlement model, schemas, API boundaries, security requirements, offline policy, and data-protection contracts.
+- Perform the Monetization-Ready Architecture analysis as part of Phase 2 closure/readiness work; do not preserve a separate Phase 2.5 checkpoint.
+- Design and deliver the minimum Remote Release & Update Gate, including its client contract, owner-controlled policy path, and release tests, before the first public APK.
+- Define the architecture and integration boundary for the future License Center/dashboard without implementing the full commercial system in Phase 2.
+
+**Phase 3 — functional implementation, integration, and commercial readiness**
+- Build the full mobile-first Arabic RTL administration dashboard and License Center.
+- Implement Trial, permanent Base, Pro, device management, code redemption, entitlements, audit, and reporting.
+- Integrate release management into the administration dashboard.
+- Complete required legacy parity, teacher-workflow acceptance, migration, backup/recovery, privacy, and security acceptance.
+- Complete the commercial-readiness acceptance before enabling paid access.
+
+The allocation above follows the ADRs' distinction between Phase 2 architecture/minimum release gate and Phase 3 full dashboard/licensing implementation. Any item whose placement is not explicit in the source remains subject to the Owner's four-phase governing plan and later detailed planning.
+
+### E. Status and boundaries
+
+- Phase 2.5: **CANCELLED** as a separate phase.
+- Former Phase 2.5 contents: **PRESERVED** in this inventory; not discarded.
+- Distribution between Phases 2 and 3: **INITIAL PLANNING ALLOCATION**, subject to reconciliation with the authoritative four-phase project structure.
+- No implementation, code changes, deployment, payment activation, public release, CI/build/APK operation, or phase transition is authorized by this entry.
+- This entry is append-only. Entries 001–019 remain unchanged.
