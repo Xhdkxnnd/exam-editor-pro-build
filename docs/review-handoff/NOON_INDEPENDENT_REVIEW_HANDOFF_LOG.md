@@ -2072,3 +2072,190 @@ This section records Phase 2 scope only. It does **not** set the number of stati
 - Entries 001–020 remain unchanged.
 - The only intended target is this discussion log on `docs/review-handoff-log`.
 - The resulting commit SHA, blob SHA, branch HEAD, and Entry 021 presence must be verified before this update is reported as complete.
+
+
+## Entry 022 — 2026-12-27 — Owner-directed standalone section: Phase 3 scope inventory
+
+### A. Purpose and source
+
+At the Owner's direction, this section records the contents of **Phase 3** as a standalone section in this discussion document. It consolidates the single Phase 3 roadmap in the original project repository. This is a scope inventory for review; it is not a station map, execution order, phase-opening decision, or implementation authorization.
+
+**Primary source:** `Xhdkxnnd/exam-editor-pro`, branch `phase-2-engine-map`, `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md`, blob SHA `a39e263e9e4f3cd5bfc557c72c774690cb9f3c11`.
+
+**Direct reference to the Phase 3 roadmap:**  
+https://github.com/Xhdkxnnd/exam-editor-pro/blob/phase-2-engine-map/docs/architecture/PHASE-3_EXECUTION_ROADMAP.md
+
+### B. Phase 3 — consolidated scope
+
+#### 1. Production completion of the seven engines
+
+- **E1 — Page & Canvas:** complete the remaining production scope from the accepted Phase 2 minimum implementation; do not restart E1 or misrepresent the Phase 2 minimum as full production completion.
+- **E2 — Text:** full production text engine implementation.
+- **E3 — Mathematics & Matrix:** full production mathematics and matrix implementation.
+- **E4 — Geometry:** full production geometry implementation.
+- **E5 — Chemistry:** full production chemistry implementation.
+- **E6 — Assets:** full production asset implementation and lifecycle.
+- **E7 — Exam & Question:** full production exam/question implementation and canonical question behavior.
+
+Implementation is incremental and dependency-driven. Flutter-native work proceeds as its responsible contracts stabilize; specialist Math and Chemistry/WebView implementation is confined to E3 and E5 and begins only when their contracts are stable. Shared integration and regression checks continue throughout.
+
+#### 2. Level 2 — legacy functional implementation, parity, and acceptance
+
+For each legacy feature identified by the Phase 2 Level 1 architectural-impact audit:
+
+- Refresh feature-level inventory where necessary without restarting Level 1.
+- Implement it in its responsible engine/shared system, or provide an explicitly approved equivalent/improvement.
+- Preserve legacy behavior, content, formatting, relationships, assets, and data as applicable.
+- Compare old and new workflows feature by feature, including edge cases and cross-engine interactions.
+- Maintain traceability from legacy evidence to Level 1 review, implementation package, and acceptance evidence.
+- Distinguish implemented-but-untested, tested, handset-confirmed, PDF/print-verified, and unresolved status.
+- Do not treat the presence of a button or UI element as proof of parity.
+
+Closure requires every legacy feature to be traced to implementation or an approved equivalent, applicable save/reopen and persistence checks, assets, pagination, preview/PDF/print and integration/regression checks, and explicit recording of remaining user/device acceptance gaps. Level 2 is a Phase 3 workstream, not a separate project phase.
+
+#### 3. Three teacher-requested features
+
+These features receive architectural/contracts preparation in Phase 2 and functional implementation in early Phase 3 after the responsible contracts stabilize:
+
+1. **Image editing inside a question:** dedicated image-edit mode for resizing/repositioning; explicit confirmation/exit returns to text-edit mode and prevents accidental image movement; acceptance covers bounds, cancel/confirm, interaction-state separation, save/reopen, and output.
+2. **Move/swap complete questions:** move or swap complete question entities while preserving text, formatting, images/assets, math/matrix, chemistry, geometry, child parts, options, marks, answer-key links, and other relationships; renumber from canonical order and synchronize question/mark capsules and score-grid entries; test multipage boundaries, recovery/undo where supported, persistence, and output.
+3. **Enlarge a character or text span:** independently enlarge a selected character/span without resizing surrounding text; preserve Arabic RTL/Bidi, mixed content, wrapping, selection, formatting, persistence, and reopen fidelity. This is a text-run/model capability, not a fragile visual overlay.
+
+#### 4. YouTube Source 01 — eight implementation work packages
+
+1. **Question Builder (E7/shared contracts):** question types, structure, options, subquestions, marks, and components.
+2. **RTL Math Editor (E3):** specialist equation/notation editing with bounded WebView integration where required.
+3. **Matrix Generator (E3):** create/edit matrices and insert them into questions; canonical model remains Flutter-owned.
+4. **Chemistry Editor (E5):** chemical notation, formulas, and structure editing with bounded WebView integration where required.
+5. **Geometry Canvas (E4 coordinated with E1):** geometric objects, construction, measurement, and interactive editing while preserving engine ownership boundaries.
+6. **Multi-Version Exams (E7/shared document model):** alternate exam forms and controlled question variation while preserving content, relationships, marks, and answer-key integrity.
+7. **Header & Layout (E1/E7):** integrate with the approved protected template only. No redesign or geometry, typography, color, or placement changes without explicit approval.
+8. **A4 PDF Export & Print (shared system):** page mapping, A4 output, print fidelity, and output acceptance.
+
+Each package requires explicit ownership, dependencies, acceptance criteria, and evidence. Phase 2 architectural preparation does not count as Phase 3 implementation completion.
+
+#### 5. WebView and technology boundaries
+
+- Flutter remains the application foundation and owns canonical exam data, state, persistence, assets, page composition, and PDF/print orchestration.
+- WebView is permitted only within E3 Math & Matrix and E5 Chemistry, when needed.
+- Local/offline assets and bounded specialist-editor integration are required; JavaScript must not become the canonical application/data owner.
+- The Phase 2 E3/E5 technology gate must be completed, documented, and dispositioned before Phase 2 closes. Its evaluation is not blanket production approval for any candidate library or WebView dependency.
+- WebView must not be expanded to other engines.
+
+#### 6. Protected template and multi-page total behavior
+
+The approved header and grade template remain protected. Header & Layout means integration with the existing approved template, not redesign. No unapproved geometry, font, color, typography, or placement changes are permitted.
+
+The roadmap records the following multi-page total behavior:
+
+- One-page exams retain the existing template and all seven question slots unchanged.
+- Two-page exams: on the final page, replace Q14's final question slot with the overall-exam-total area.
+- Three-page exams: on the final page, replace Q21's final question slot with the overall-exam-total area.
+- The penultimate score-grid cell on the final page is labeled **«المجموع»**; the final cell displays the overall exam total value.
+- The exact Arabic wording for the overall-total value label remains undecided and requires approval.
+- No extra circle/line beneath the grid and no unrelated template redesign.
+
+**Existing owner hold remains controlling:** `GRADING_AND_MULTI_PAGE_TOTAL` is not to be scheduled or implemented until the Owner reports that the relevant build has been installed and tested on the handset. Its appearance in the Phase 3 roadmap does not cancel that hold or authorize work before the Owner's trigger. The roadmap's historical timing reference to Issue #22 must be reconciled with that hold during later planning.
+
+#### 7. YouTube Source 02 — table editor and editing workflow
+
+**Dedicated table object/editor**
+- Create tables with chosen row/column counts; add/remove rows and columns.
+- Insert a column before a selected column; delete, copy, and replace selected columns using structured clipboard content.
+- Edit individual cells with explicit confirm/cancel.
+- Apply verified numeric aggregation behavior only; do not infer undocumented rules.
+- Configure borders, color/thickness, corner rounding, background, cell typography, alignment, spacing/padding, and placement relative to surrounding content.
+- Provide table/object tools, page preview, zoom, first/second-page preview, and preserve RTL, document coordinates, editability, save/reopen, pagination, and PDF/print output.
+
+**Column-level operations**
+- Select and visibly identify a specific column.
+- Insert before or delete the selected column.
+- Copy the complete selected column as a reusable structured unit.
+- Replace a target column with structured clipboard content.
+- Preserve row/cell alignment and data; test invalid/empty clipboard handling, save/reopen, RTL, recovery/undo where supported, pagination, and output.
+
+**Shared edit-confirmation interaction**
+- A single tap selects an object and does not enter edit mode.
+- Selection reveals the pencil/edit affordance; pressing it explicitly enters edit mode.
+- Apply this consistently to every supported question type and to text, images, tables, and question objects, with content-specific controls.
+
+**Matching-question and table workflows**
+- Create matching questions («صل»), insert a two-column matching table, set row/column counts, and add rows through the verified table controls.
+- Support verified insertion/deletion and placement of question content/elements; confirm/cancel edits.
+- Provide verified table/row/column formatting: background, borders, rounding, text direction, font family/size/weight/color, dimensions, and per-side/all-side spacing.
+- Provide table-editor controls and page navigation/preview only where their behavior is verified. Unclear options remain unimplemented until semantics are confirmed.
+
+#### 8. YouTube Source 03 — common editor controls and page workflow
+
+- Add a new independent question from the bottom floating action control; distinguish this from adding a paragraph/element to an existing question.
+- Add a paragraph/element to an existing question using the verified long-press and relative-insertion workflow.
+- Open a PDF, select a page, open it in supported external apps (including Drive), print, and share through system targets such as WhatsApp.
+- Adjust page/display scale for different phone screens without changing actual document/page dimensions; keep display scale distinct from document geometry.
+- Zoom in the editor and preview the exam inside the application.
+- Provide predefined backgrounds and a blank/white background option.
+- Navigate pages using controls and swipe gestures.
+- Page settings include show/hide controls for header, question box, seat number, decorative frame, header decoration, and background decoration, with optional light ruling; the specified settings apply across all pages.
+- Support verified header editing, including text, font family, and font size.
+
+Acceptance covers target selection and explicit edit entry, insertion placement, all-page settings propagation, display scale/zoom, navigation, PDF open/print/share, backgrounds, header editing, persistence/reopen, preview, and PDF/print fidelity. Do not infer undocumented functionality from icons alone.
+
+#### 9. Commercialization — License Center and administration dashboard
+
+This is a Phase 3 implementation work package, after core editor contracts and data-protection behavior are stable and before paid public launch. It must not displace legacy parity or teacher-workflow acceptance.
+
+Deliverables:
+- Mobile-first Arabic RTL web administration dashboard usable from the Owner's phone.
+- License API and database for Trial codes, permanent Base licenses, Pro monthly/annual entitlements, customers, devices, and audit events.
+- Administrator-issued one-time Trial codes with configurable duration/device limit and server-started expiry.
+- One-time paid Base activation codes creating permanent, non-expiring Base licenses.
+- Pro grant/renewal/expiry controls; expiry returns the customer to Base.
+- Configurable device limits and controlled transfer/revocation.
+- Flutter integration for first activation, local certificate verification, entitlement checks, and Trial-expired read-only behavior.
+- Direct APK distribution support and documented release/update integrity.
+- Security, offline, backup/restore, data recovery, and regression acceptance evidence.
+
+Commercial and data rules:
+- Initial payment is manual/local; an administrator confirms receipt before issuing Base or granting Pro.
+- Base is paid once and does not expire by time.
+- Pro is optional, initially monthly or annual.
+- Trial is administrator-code-only; expiry switches to read-only while preserving exam reading, export, and recovery access.
+- Pro expiry removes Pro-only entitlements only.
+- User exam data is never deleted because Trial or Pro expires.
+- No payment gateway, in-app checkout, advertising SDK, or separate Android admin app is required for the first MVP.
+
+The roadmap gives an initial 7–10 working-day MVP estimate after prerequisites, repository access, and service accounts are ready; this is a planning estimate, not a guaranteed delivery date. Its no-cost pilot stack candidates (GitHub, Cloudflare Pages/Workers, Supabase PostgreSQL/Auth, Ed25519 certificates, Android Keystore device keys) require current quota/availability verification; permanent free production availability is not guaranteed.
+
+#### 10. Cross-work-package integration, acceptance, and evidence
+
+For each package, verify as applicable:
+- correct engine/shared ownership and dependency integration;
+- content, formatting, relationships, assets, and data integrity;
+- save/reopen, persistence, offline behavior, and recovery;
+- pagination, preview, PDF/print output and fidelity;
+- cross-engine interactions, regression, and handset confirmation where required.
+
+Record evidence and status per package. No package is complete without acceptance evidence.
+
+### C. Reconciliation with the Owner's cancellation of Phase 2.5
+
+The source roadmap contains historical references to a Phase 2.5 entry/exit gate. The Owner subsequently cancelled Phase 2.5 as a separate phase and directed that its contents be distributed between Phases 2 and 3 (Entry 020). Therefore:
+
+- Phase 2.5 is **not** an active or required separate phase.
+- Phase 2 architecture/contracts, feature-consolidation analysis, monetization-ready architecture analysis, and the minimum Remote Release & Update Gate are recorded under Phase 2 as allocated in Entry 020 and Entry 021.
+- Full License Center/dashboard, functional Trial/Base/Pro licensing, device administration, audit/reporting, release-management dashboard integration, and commercial operational implementation belong to Phase 3.
+- Historical references in the Phase 3 source to a Phase 2.5 gate are superseded by the Owner's cancellation decision; they must not be used to recreate Phase 2.5 or block the project on a cancelled phase.
+- Phase 3 still depends on valid Phase 2 closure and any separately applicable Owner-approved prerequisites. This entry does not redefine the project's four-phase governing structure.
+
+### D. Exclusions, holds, and authorization boundary
+
+- Future school-management modules remain outside the Exam Editor Pro scope.
+- The protected official template cannot be redesigned without prior explicit Owner approval.
+- `GRADING_AND_MULTI_PAGE_TOTAL` remains on Owner hold pending the specified handset-test trigger.
+- This entry records Phase 3 scope only. It does not open Phase 3, set station count/order/assignments, authorize implementation, or authorize code changes, tests, PoCs, CI/build/APK operations, deployment, payment activation, public release, or changes to the original project repository.
+
+### E. Append-only integrity
+
+- Entry 022 is appended after Entry 021.
+- Entries 001–021 remain unchanged.
+- The only intended target is this discussion log on `docs/review-handoff-log`.
+- The resulting commit SHA, blob SHA, branch HEAD, and Entry 022 presence must be verified before reporting completion.
