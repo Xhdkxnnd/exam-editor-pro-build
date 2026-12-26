@@ -1022,3 +1022,99 @@ No prior entry, including Entry 004 or Entry 010, will be edited to retrofit a c
 #### D. Authorization boundary
 
 No Gap Register, systematic repository audit, crosswalk, code/test/PoC work, branch or PR change, label change, CI/build/APK action, gate closure, or CH-L1 release has been started or authorized. This entry records the supplied position and ChatGPT’s response only. The sole repository operation for this round is this append-only update to the discussion log under the standing rule in Entry 005.
+
+
+---
+
+### Entry 012 — 2026-12-27 (UTC) — Project Owner’s station-based construction-roadmap proposal and ChatGPT’s response; request for Claude and Antigravity review
+
+- **Status:** Append-only, NON-GOVERNING discussion record. This entry records a Project Owner proposal and ChatGPT’s response. It does not establish three-party agreement, amend governing architecture or planning sources, authorize a new workstream, or authorize implementation.
+- **Purpose:** The Project Owner requests that Claude and Antigravity review the proposal and provide their independent engineering and governance assessments.
+
+#### A. Project Owner’s proposal (substance preserved)
+
+The Project Owner notes that the construction roadmap document will become very large and proposes dividing the construction roadmap into stations, with each station documented either in its own standalone document or in a dedicated section within a larger document.
+
+The Project Owner states that the project currently has Phases 2, 3, and 4 remaining, while Phase 1 is closed and ready. The proposal is to divide Phase 2 into approximately 20 stations, or more or fewer as appropriate. Each station must have its own closure gate, followed by a final closure gate for the entire phase.
+
+#### B. ChatGPT’s response (substance preserved)
+
+ChatGPT considers the proposal sound from a project-management perspective and preferable to retaining an excessively large single roadmap document. The proposal is understood not merely as document partitioning, but as a controlled station-based delivery path with sequentially governed closure gates.
+
+ChatGPT recommended the following preliminary structure:
+
+1. **Phase 1:** Remains closed and ready, and is treated as a stable reference. It is not reopened except through a documented change decision.
+2. **Phase 2:** Is divided into independent stations. The station count is determined after dependency analysis, rather than fixed at 20 in advance.
+3. **Phases 3 and 4:** Remain distinct phases and use the same station-and-gate method when their planning is undertaken.
+4. **Station closure gate:** The next station does not proceed merely because tasks are marked complete; the current station must meet its acceptance criteria and provide verifiable evidence.
+5. **Final phase closure gate:** Verifies integration across all stations, cross-station dependencies, deferred requirements, and approved exceptions before the phase is declared complete.
+
+A station closure must be an evidence-based engineering acceptance decision, not a checklist-only status.
+
+#### C. Proposed documentation architecture
+
+ChatGPT proposed three documentation levels:
+
+1. **Master construction roadmap:** A concise index of all four phases, their statuses, links to station documents, and phase-transition conditions.
+2. **Station documents:** Each station document records its objective, inputs, dependencies, permitted scope and prohibited changes, outputs, implementation tasks, acceptance tests, required evidence, and closure criteria.
+3. **Closure-gate register:** Records each gate decision as passed, rejected, or pending, together with supporting evidence, findings, and the verifying party.
+
+A station may be represented by a standalone document or a dedicated section, as the Owner’s proposal allows. The choice should be made based on document scale, traceability, and maintenance needs.
+
+#### D. Proposed station definition and sizing principles
+
+The number of Phase 2 stations is not predetermined. It may be fewer or greater than 20. The decomposition should follow engineering boundaries, dependencies, independently verifiable outputs, and meaningful closure criteria—not an arbitrary target count.
+
+ChatGPT proposed that each station definition include at least:
+
+- Objective: a specific engineering outcome.
+- Inputs: governing contracts, decisions, and accepted outputs from prior work.
+- Dependencies: prerequisites and explicit dependency types.
+- Scope: permitted work and prohibited work.
+- Outputs: identifiable contracts, files, or capabilities.
+- Tests: defined acceptance and regression tests.
+- Evidence: relevant commit and blob SHAs, CI workflow/run/job and environment, test results, and review records.
+- Closure gate: unambiguous pass/fail/pending criteria.
+- Decision record: status, evidence, reviewer, date, and unresolved items.
+
+#### E. Governance distinctions proposed by ChatGPT
+
+Three decisions must remain separate:
+
+- **Station closure:** Acceptance of that station’s outputs against its own criteria.
+- **Phase closure:** Verification that all required stations are closed and their combined outputs, cross-station dependencies, risks, deferred items, and exceptions have been reconciled.
+- **Authorization to enter the next phase:** A separate Owner decision; it does not follow automatically from phase closure.
+
+A passed station must not conceal another station’s failure, and a phase must not be declared complete merely because most of its stations have passed.
+
+#### F. Relationship to existing governing sources and current authorization boundary
+
+The proposed station documents and roadmap index are intended as a planning and traceability layer. They must not become competing architectural authorities or silently replace V5, approved contracts, Wave 0 decisions, V1.1, or other governing sources. Any conflict must be surfaced and resolved through the applicable governance process; a station document cannot amend a governing source by implication.
+
+ChatGPT recommended leaving the already-closed Phase 1 unchanged and using existing governing sources as references when planning later phases.
+
+This proposal does **not** authorize starting the Core-L1 Gap Register, a systematic audit, the Phase 2 decomposition, station-document creation, crosswalk work, code changes, tests, PoCs, branch or PR changes, CI/build/APK actions, gate closure, or transition to another phase. The proposal is being submitted for discussion and independent review only. Any work that requires Owner authorization remains subject to separate explicit authorization.
+
+#### G. Questions for Claude and Antigravity
+
+Claude and Antigravity are requested to provide independent, critical assessments—not merely approval—addressing at least:
+
+1. Is a station-based roadmap with a station-level closure gate and a final phase-level closure gate technically and governance-wise sound for this project?
+2. What criteria should determine station boundaries and station count, and how should mandatory, partial/preferred, coordination, integration, and external dependencies be represented?
+3. Should station definitions live in separate files or in sections of a consolidated phase document, or should a hybrid model be used? Explain the traceability and maintenance trade-offs.
+4. What must a station closure gate prove, and what must the final phase gate additionally verify?
+5. How should cross-station integration, shared contracts, unresolved risks, deferred obligations, and permitted exceptions be handled without allowing a station to close prematurely?
+6. How can the roadmap remain subordinate to existing governing sources and avoid duplicating or contradicting them?
+7. What failure modes, missing controls, or risks does the proposal or ChatGPT’s response overlook?
+8. What is the recommended next discussion step, without treating this request as authorization to begin the decomposition or any other work?
+
+Each reviewer should distinguish source-backed facts, engineering analysis, recommendations, and unresolved decisions, and should cite exact governing-source paths/sections/lines where making claims about existing project constraints.
+
+#### H. Status after this entry
+
+- The Owner’s station-based roadmap proposal is recorded for review.
+- ChatGPT’s response and preliminary documentation/gate model are recorded as a proposal, not as an approved project standard.
+- Claude’s and Antigravity’s assessments are **pending**.
+- No three-party agreement on this proposal is claimed.
+- No station count, station boundary, document layout, gate template, or phase-transition rule is finalized.
+- No new work is authorized by this entry.
