@@ -4421,3 +4421,56 @@ This entry preserves Antigravity v2 as a second, corrected verification brief an
 - claim final Council consensus.
 
 The Owner's explicit decisions and any separately authorized documentation or implementation actions remain outstanding.
+
+
+---
+
+## Entry 042 — 2026-12-27 — Claude review of Antigravity reconciliation brief v2
+
+**Reviewer:** Claude  
+**Artifact supplied by the Project Owner:** `مراجعة Claude للنسخة v2 من ورقة المصالحة.md`  
+**Review metadata:** Dec 27, 2026 · independent, non-governing opinion · read-only · handoff-log version inspected: `508e67f5`.  
+**Status:** This entry preserves Claude's review as supplied. It is not an Owner decision, Council consensus, authorization to edit governing documents, or independent certification by ChatGPT of every source check reported by Claude.
+
+### 1. Claude's overall assessment
+
+Claude considers v2 to have correctly fixed the three material errors and added the Requirements v1.2 conflict. In Claude's view, v2 is sufficient to present the two Owner questions concerning E2–E7 production placement and shared-system maturity. However, Claude says the decision and cleanup lists need correction before they are used as the basis for edits.
+
+### 2. Correction concerning Claude's earlier statement
+
+Claude withdraws its Entry 039 characterization that all fourteen files in PRs #35–#37 concerned Core acceptance, the persistence contract/store, and tests. Claude notes that the set also includes `flutter-ci.yml` (which added the development branch to workflow triggers) and `ADR-E3-E5-WEBVIEW-CANDIDATE.md`. Claude considers v2's description correct and says this does not change the conclusion that the file list contains no E2–E7 production implementation.
+
+### 3. Items Claude says must be corrected
+
+1. **Legacy parity remnants in ADR-001/002:** Claude identifies ADR-001 line 139 (Phase 3 includes old-application parity), ADR-002 lines 103–104 (completion of parity in Phase 3), and ADR-002 line 127 (old-parity checklist item). Claude says these were missed by cleanup group (1), which changes nearby lines 140 and 106–107, and should instead be considered under group (2), Owner decision #4.
+
+2. **FAR Rule 7:** Claude says FAR §1 line 15 is omitted. It requires preserving the old schema and behavior. The intended referent must be clarified: current NOON data or the excluded old application. Claude also asks for review of additional LEG references in V1.1 at lines 70, 76, 108, 193, 194, 250, 272, 339, and 375, rather than only lines 273 and 375.
+
+3. **Phase 2 line 109:** Claude says this is not obsolete text to delete. It prohibits implementing YouTube Source 01 features in Phase 2 while requiring preparation in Phase 2 and preventing that preparation from being deferred to Phase 2.5. Deleting it would drop an existing constraint. For Phase 2 line 331, Claude says only the 7–10 day estimate should be marked for removal; the same line also carries a constraint concerning parity and teacher acceptance.
+
+4. **Missing decisions in §9.a:** Claude identifies three omissions:
+   - The ADR-001 gate before Phase 3. Group (1) says it must not be weakened without an Owner decision, but no decision is requested about it, leaving the V5 change without a clear path.
+   - The controlling branch/version for the Phase 2 and Phase 3 documents and ADR-001/002.
+   - The supported NOON data versions under V5 §12.1 after the old application is excluded.
+
+5. **Dependency between decisions #3 and #1:** Claude says these are not independent. If E7 production remains in Phase 3, placement of the table editor and question transfer in Phase 2 requires an explicit exception. Claude recommends making this dependency clear to the Owner.
+
+6. **Claude positions in §8:** Claude says the recorded positions are inaccurate. On Phase 4, its position is recorded in Entry 033: Phase 4 is undefined and no commitments should be assigned to it. On V5, Claude's position is to establish approval status item by item, not to accept baseline `217a9cb4` as a blanket approval.
+
+### 4. Scope limitation of the reconciliation paper
+
+Claude characterizes v2 as a verification paper, not an allocation of obligations. It therefore leaves outside its scope items that a later unified draft would need to address: the disposition of Phase 2.5 obligations item by item, the future compatibility matrix (FAR §50), and the PDF import contract.
+
+### 5. Claude's proposed next steps
+
+Claude proposes:
+1. Present Owner questions #1 and #2 now; the listed corrections do not change the evidence relevant to those questions.
+2. Make a limited correction to items 1–6 in the paper, without starting another full review round.
+
+### 6. Verification limits stated by Claude
+
+Claude reports checking the cited Phase 2, FAR, ADR, and V1.1 lines, the development-branch difference, and Entries 039–040. Claude explicitly says it did not verify the live state of PR #38 or Run #22 and did not run tests.
+
+### 7. Handling and governance status
+
+This entry records Claude's review and recommendations without adopting them as decisions. The identified corrections are review findings to be assessed; they do not themselves authorize edits to ADR-001/002, FAR, Phase 2/3 roadmaps, V1.1, V5, or any other governing source. The two Owner questions remain separate, and the E7-WP-003 placement issue remains visible where it affects the E2–E7 production-placement decision. No Model A/Model B selection, Phase 4 definition, PR #38 disposition, phase opening, implementation, or further repository change is authorized by this entry.
