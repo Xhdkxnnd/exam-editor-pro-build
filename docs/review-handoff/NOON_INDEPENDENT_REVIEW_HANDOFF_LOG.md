@@ -4121,3 +4121,171 @@ Gemini also cautions that PF-CF-01…PF-CF-09 and the seven Stage G §3 question
 
 This entry preserves Gemini's report and its stated evidence limitations. It does not endorse the report's findings as verified facts, adopt its recommendations, declare a Council consensus, or record an Owner decision. The two unread documents remain outstanding for Gemini's review. No source document, roadmap, branch, or implementation state is changed by this entry.
 
+
+
+---
+
+## Entry 038 — 2026-12-27 — Antigravity unified verification and reconciliation brief
+
+**Reviewer:** Antigravity  
+**Document:** `noon_council_verification_reconciliation_brief.md`  
+**Status:** Read-only verification and reconciliation brief; non-governing. Preserved for Council review. Not an Owner decision, not a final phase roadmap, and not Council consensus.  
+**Repository inspected:** `mmnmmn3232-stack/exam-editor-pro-build`  
+**Review mode:** Read-only. Antigravity states that no repository file, branch, label, or PR was modified.
+
+### 1. Purpose and evidence boundaries
+
+The brief was prepared to close verification and reconciliation gaps before the Owner decides between Model A and Model B. It expressly does not authorize repository edits, PR merges, API/schema/storage freeze, or opening Phase 3.
+
+Antigravity reports direct checks against the following pinned sources and scopes:
+- V5 architecture on `fix/v5-master-architecture-review`, blob `cabce9176060b4799c65f2238844fc544d2251cb`, including selected sections on result/error contracts, architecture, backup/recovery, dependency classification, open design items, and Appendix E.
+- FAR on `phase-2-engine-map`, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`, including §§1–3, E4 update, §§14.7–14.11, and IG-08/G6 references.
+- V1.1 roadmap on `docs/noon-roadmap-v1`, comparing the current planning version `a043016927b355751b1af51f8fa7ee6907977ba6` with planning-approved blob `3265e615579c91f611a79ea1aa3dc94fb65ce768`.
+- Change Register, Work Package Register, Master Scope Register, review handoff log, reconciliation draft, IG-08 Wave 0 documents, Phase 2 progress audit, Phase 3 roadmap, ADR-001/002 on both relevant branches, Run #1967 and PR metadata #33/#35–#38.
+- PR #38 code at `52001dce80412d7d49afd2cd32ed465b0d2ed7ab`, including the SQLite persistence implementation and related tests.
+
+Antigravity explicitly disclosed that it had not read all of V5 §12.3 or all of FAR; had not read Requirements v1.2 or the historical repository; had not fully read several Phase 2.5, A–J, V0.3, and IG-01…07 materials; had not line-reviewed PRs #35–#37; and had not run tests, builds, Android-device checks, PDF comparisons, or physical-print checks. These limitations remain part of the report and must not be silently upgraded into completed verification.
+
+### 2. Corrections recorded by Antigravity
+
+The brief retracts or corrects several earlier claims:
+1. It withdraws the previous conditional preference for Model B pending the Owner's decision.
+2. V5 Appendix E lines 4063 and 4078 do not name Phase 2.5; they preserve a mandatory pre-Phase-3 gate for ADR-001. V5 line 4056 classifies the Phase 2.5 document as historical evidence. Other Phase 2.5 remnants are identified in FAR line 10044, main-branch ADR-001/002, and the Phase 3 roadmap.
+3. Commit `217a9cb4169d6d64522e8ecfdbcd16417408a039` is the Run #1967 commit itself, not an older V5 baseline.
+4. The IG-08 Wave 0 branch contains an explicit contractual closure decision, `PASSED — Contractual Reconciliation Baseline (Wave 0 Closed)`, while operational tests remain open.
+5. The 7–10 working-day estimate was expressly withdrawn by an Owner decision; surviving references are stale documentation, not an unresolved estimate.
+6. MS-021 / REQ-TEXT-005 is Phase 3 implementation in both A and B; the difference is its ordering within Phase 3, while its contract preparation is in Wave 0.
+
+### 3. Model A / Model B comparison as recorded by Antigravity
+
+- **Model A:** Based on the 2026-11-24 Phase 2 progress baseline and the 2026-11-29 E4 update. The brief characterizes Phase 2 as E1-min plus research, contracts, PoCs, and test matrices for E2–E7 and shared systems, with broader production implementation deferred.
+- **Model B:** Based on V1.1's planning allocation, with Waves 1–4 assigned to Phase 2 and Wave 5 to Phase 3. It includes broader L1/L2 implementation across engines and shared systems, PDF import/output, UI-WP-001, and associated evidence gates.
+- The brief compares teacher features, UI-WP-001, Command & History, evidence requirements, risks, and the documentary changes each model would require.
+- It concludes that A/B is an Owner decision about Phase 2 closure timing and integration risk, not merely a naming choice, and does not recommend either model.
+
+### 4. ADR-001 / ADR-002 reconciliation
+
+Antigravity reports that neither branch version fully matches the Owner's prior decisions:
+- The main versions retain Phase 2.5 and a separate Monetization-Ready gate, conflicting with Entry 020.
+- The phase-2-engine-map versions remove Phase 2.5 but assign seven-engine integration to Phase 4, conflicting with Entry 024.
+
+The proposed future reconciliation, subject to Owner authorization, is to preserve the abolition of Phase 2.5 and withdrawal of the 7–10 day estimate, remove the unapproved Phase 4 assignment, and retain the distinction between minimum update/release control (ADR-002) and License Center/monetization (ADR-001).
+
+### 5. IG-08 and PR #35–#38
+
+The brief separates IG-08 into three states:
+1. Wave 0 contractual reconciliation is closed, with 14 engineering contract decisions pending tests/gates and 16 items still open and mapped to tests. This does not authorize schema freeze or Wave 1 automatically.
+2. Cross-branch documentary reconciliation remains open.
+3. Operational and test closure remains open/not executed, including IG-01…IG-07 and PF-CF-01…PF-CF-09; Document Core L1/L2 is not technically met and CH-L1 remains on Phase Hold.
+
+For PRs:
+- #35–#37 are merged and have owner-scope labels, Approved-Paths, and successful Flutter CI verification (after earlier failed/cancelled attempts).
+- #38 remains open and lacks the owner-approved-scope label and Approved-Paths; its verify run succeeded, but Change Control failed because the owner-applied scope label was missing.
+
+Antigravity's read-only code review of PR #38 identifies sound elements (pre-commit validation, operation identity checks, a transaction for documents and operations, database constraints, and PRAGMA use) but also records risks:
+- Raw DatabaseException leakage from read methods.
+- Broad mapping of DatabaseException to COMMIT_INDETERMINATE.
+- WAL result not verified and busy_timeout placement.
+- Initialization/close lifecycle edge cases.
+- Schema concerns: repeated accepted-state BLOBs, integer-only revision instead of the V5 generation/sequence model, and update SQL without a revision predicate.
+- Missing Android sqflite, fault-injection, concurrency, and exception-leakage tests.
+
+The report does not recommend automatic merge or schema freeze.
+
+### 6. Legacy, baseline separation, and V5 cross-cutting controls
+
+Antigravity classifies MS-018 (including duplicate MS-043) as fully cancelled because its rationale is exclusively the old application. MS-042 is mixed: old-app feature parity is cancelled, while teacher acceptance and NOON's independent data integrity, backup/recovery, assets, numbering, PDF, print, and device requirements remain. It proposes moving the independent obligations to their actual owners and removing the obsolete parity condition from GOV-WP-001 after Owner approval.
+
+The brief separates four baselines: Run #1967 as historical operational code evidence; the active integration branch; V5/FAR as architecture/functional references; and V1.1/Wave 0 as planning/contractual references.
+
+It also highlights V5 controls that remain relevant across phases, including result/error contracts, data-access boundaries, TextPainter isolation, backup/recovery ownership, preliminary dependency classification, and 27 open design items in V5 §23.2.
+
+### 7. Decisions and follow-up items identified by Antigravity
+
+The brief lists Owner decisions still required:
+1. Model A or Model B, including the corresponding documentary changes.
+2. Placement of MS-019 and MS-020, subject to the selected model or an explicit exception.
+3. Scope of V5 approval.
+4. Disposition of PR #38: technical corrections first, or an explicitly isolated experimental slice without schema freeze.
+5. Formal decomposition of LEG-WP-001 and its independent surviving requirements.
+
+It separately lists documentary cleanups that require Owner authorization, plus technical/operational work that cannot be closed by documentation alone (Android persistence/reopen, lifecycle, update/install, PDF comparison, physical printing, IG/PF tests, and pending design decisions).
+
+**Preservation note:** This entry records Antigravity's report and its stated limitations. It does not endorse every finding as independently verified by the Council, does not create consensus, and does not record an Owner decision.
+
+---
+
+## Entry 039 — 2026-12-27 — Claude independent response to Antigravity's verification brief
+
+**Reviewer:** Claude (temporary substitute for Gemini)  
+**Review artifact:** [مراجعة Claude لورقة التحقق والمصالحة](https://claude.ai/artifact/G6j1nLRt4PQniuzXANDvDD)  
+**Status:** Independent, non-governing review; read-only. No repository changes reported. Claude states that it checked central claims against original sources, while disclosing specific access and execution limitations.
+
+### 1. Executive assessment
+
+Claude considers Antigravity's brief a useful verification record, but not yet a sufficient basis for deciding Model A versus Model B. Claude identifies three material errors/weaknesses in the model comparison and several omissions. Claude withdraws its earlier leaning toward Model A and recommends presenting two separate Owner questions rather than one binary choice.
+
+### 2. Three material objections
+
+**2.1 Model A is described more broadly than its source supports.**
+- The 2026-11-24 Phase 2 progress document §3 defers production implementation of E2–E7 to Phase 3.
+- Its §1 keeps Document Core, Command & History, Persistence, and backup/recovery in scope as defined by the roadmap, but does not specify their implementation maturity level.
+- PDF & Print in Phase 2 is described in terms of research, contracts, and PoCs.
+- Therefore, the source does not establish that all five shared systems' complete production implementation belongs in Phase 3. Their maturity level is unresolved in the source and must not be filled in by inference.
+
+**2.2 PRs #35–#37 do not establish deviation from Model A.**
+- Claude says the changes from commit `217a9cb4` to the development branch concern Core admission, the persistence contract, an in-memory store, and tests.
+- It found no production implementation of E2–E7 in those PRs.
+- It notes that the E1-min definition in the 2026-11-24 document already requires persistence, reopen, and connection to document state.
+- The question of whether the work was authorized is separate; the PRs alone do not prove a scope deviation from Model A.
+
+**2.3 The effect of FAR rule 5 (line 13) is reversed in Antigravity's comparison.**
+Claude reads the rule as placing L1 and L2 within Phase 2, which supports B rather than requiring a change to adopt B.
+It also says FAR is internally mixed:
+- §1 rule 5 (line 13): supports B.
+- E1 proposed L1/L2 targets in Phase 2 (lines 88 and 123): supports B.
+- E3 places L2 production in Phase 3 (line 592): supports A.
+- E2 scope notes (lines 428 and 509): support A.
+Claude's conclusion is that the FAR evidence is divided; under B, the E3-related statements and other conflicting placements need reconciliation, not rule 5 itself.
+
+### 3. Omissions identified by Claude
+
+1. **Requirements v1.2:** Antigravity disclosed that it had not read it. Claude says §1.1 and REQ-LEGACY-001/002/004 still require old-application functions. This is a material conflict with the later Owner decision to exclude Legacy Feature Parity and must be explicitly reconciled.
+2. **Legacy cleanup scope:** The brief does not include the Phase 3 roadmap title, §§1–2, the Phase 2 Legacy Level 1 section (lines 78–89), or its closure-list item. These also need review after the Owner's legacy decision.
+3. **Model A omissions:** The eight YouTube capabilities' preparation in Phase 2 (Phase 2 lines 104–124) and the Phase 2 closure list (§5, lines 126–139), including license audit, test groups, and migration/recovery planning, are not represented.
+4. **Model B omissions:** YouTube Sources 02 and 03 are placed in early Phase 3 by Phase 3 roadmap §10.4 and should be represented.
+5. **Unsupported inference:** The statement that UI-WP-001 would “probably” be fully implemented in Phase 3 under A is not supported by a cited source.
+6. **Incomplete Council-position map:** Entries 033, 034, and 035 are omitted; Entry 031, the proposal under discussion, was not included in the listed reading scope. Therefore the claimed three-way convergence does not represent the current review history.
+
+### 4. Findings Claude says it verified and findings it did not
+
+Claude reports checking and agreeing with these items:
+- `217a9cb4` is the Run #1967 commit and is also the baseline identified in V5's header.
+- The V1.1 versions differ in five places; V1.1 line 53 describes the phase allocation as proposed rather than final.
+- The cited V1.1, ADR-001, V5 Appendix E, and FAR references listed in its review match the source text.
+- The 7–10 day estimate was expressly withdrawn, with stale references remaining in the Phase 2 and Phase 3 documents.
+- V5 §23.2 contains 27 open items.
+- Claude independently inspected the cited PR #38 code concerns: raw database exception leakage, broad COMMIT_INDETERMINATE mapping, unverified WAL result, busy_timeout placement, update without revision predicate, and repeated accepted-state bytes.
+
+Claude explicitly says it did **not** verify:
+- Live PR #38 status, labels, checks, or the Run #22 record because GitHub API access was unavailable in that session.
+- Run #1967 Actions data.
+- The cited MSR and WPR lines.
+- Any test or build execution.
+
+These limitations must remain attached to Claude's findings.
+
+### 5. Claude's proposed Owner decision structure
+
+Claude recommends not presenting the matter as one binary A/B question. It proposes two separate questions:
+
+1. **Where should production implementation of E2–E7 occur: Phase 2 or Phase 3?**
+2. **What implementation maturity is required for Document Core, Command & History, Persistence, Page Flow, and PDF & Print before Phase 2 can close?**
+
+Claude's rationale is that the 2026-11-24 source does not settle the maturity level of most shared systems, so the timing of E2–E7 production work should not automatically determine the Core/shared-system maturity target.
+
+Claude withdraws its earlier leaning toward Model A and does not endorse either model as a final decision.
+
+### 6. Handling status
+
+This entry preserves Claude's independent objections and its stated evidence limitations. It does not adopt Claude's conclusions as Council consensus, does not supersede Antigravity's brief, and does not constitute an Owner decision. The disagreements between the two reports remain visible for subsequent reconciliation. No implementation, merge, phase opening, or repository-wide policy change is authorized by this entry.
