@@ -3079,3 +3079,81 @@ The following manifest covers all 99 tree entries returned by the recursive Git 
 - No changes are made to the original `Xhdkxnnd/exam-editor-pro` repository, the Run #1967 commit, the source files, the roadmaps, V5, FAR, ADRs, or any other document.
 - No stations, execution precedence, implementation, PoC, CI/build/APK run, or phase-boundary update is authorized.
 
+
+
+---
+
+## Entry 030 — 2026-12-27 — Owner clarification: identity and repository nature of the legacy application referenced by Phase 2 Level 1 and Phase 3 Level 2
+
+### 1. Owner clarification and exact identity
+
+The Owner clarified that the expression “legacy application” in the previously discussed scope refers specifically to the separate repository:
+
+- Repository: [Xhdkxnnd/exam-editor-25](https://github.com/Xhdkxnnd/exam-editor-25)
+- Repository name: `exam-editor-25`
+- Default branch reported by the Owner: `main`
+- Visibility reported by the Owner: Public
+- The Owner identifies this repository as a disassembly/recovery project for the prior application, not as a copy or version of the current Exam Editor Pro repository.
+
+This clarification resolves the ambiguity raised in the independent review about whether “legacy application” might refer to current-project database structures or another application.
+
+### 2. Repository contents as reported by the Owner
+
+The Owner inspected the repository's visible GitHub contents and reported four principal areas:
+
+| Path | Reported content |
+|---|---|
+| `original/` | Original APK file |
+| `reports/` | Initial inspection report |
+| `.github/workflows/` | Automated disassembly workflows |
+| `README.md` | Project explanation and status |
+
+The reported disassembly toolchain includes APKTool and JADX.
+
+The Owner further reported that the README describes the following status:
+
+- The original APK has not been modified.
+- No rebuilt APK has been produced.
+- An automated disassembly path has been prepared through GitHub Actions.
+- Further analysis of the recovered database and code remains future work.
+
+The Owner also highlighted a preliminary inspection warning concerning `DROP TABLE IF EXISTS nabeel_table` in a database-upgrade path. This is recorded as a reported historical inspection finding only; it is not a verified defect in Exam Editor Pro and does not authorize importing the legacy schema, migration behavior, or implementation into the current project.
+
+**Evidence qualification:** The repository identity and the contents/status above are recorded from the Owner's explicit clarification and inspection summary in this conversation. This entry does not claim that the current recorder independently re-fetched every file or re-ran the disassembly workflow.
+
+### 3. Mapping to the former phase-level obligations
+
+The Owner explicitly confirms the intended mapping:
+
+- **Phase 2 — Level 1:** audit/analysis of the legacy application and its architectural impact.
+- **Phase 3 — Level 2:** legacy functional implementation, parity, and related acceptance.
+
+These are the two legacy-related levels addressed by the Owner's prior scope decision in Entry 027.
+
+### 4. Effect of the existing Owner decision in Entry 027
+
+Entry 027 remains the governing Owner decision: the legacy application is abandoned, and its features, functions, workflows, design, behavior, and parity obligations are excluded from the current Exam Editor Pro scope.
+
+Accordingly:
+
+1. Phase 2 Level 1 legacy-app audit obligations are excluded.
+2. Phase 3 Level 2 legacy functional implementation/parity/acceptance obligations are excluded.
+3. The `exam-editor-25` repository is retained only as historical/disassembly context; it is not an approved architecture, design, implementation, data-model, or compatibility reference for Exam Editor Pro.
+4. The reported database-drop warning is not a reason to transfer the old database design or migration path into the current project.
+5. Current-project requirements such as data integrity, backup, recovery, and corruption handling must be assessed independently against the current Exam Editor Pro architecture and requirements. They must not be removed merely because similar concepts existed in the legacy application, nor retained merely to reproduce legacy behavior.
+6. The presence of a similarly named table, field, or data structure in the current repository does not, by itself, establish that it belongs to the legacy scope or should be deleted. Any such determination requires independent current-project justification and the applicable change-control process.
+
+### 5. Reconciliation impact on the independent reviews
+
+- The identity ambiguity raised in Claude's review is resolved by this Owner clarification.
+- The exclusion direction in Entry 027 is reinforced and its Phase 2 / Phase 3 mapping is made explicit.
+- This clarification does not, by itself, resolve the other source-version, V5 approval, phase-boundary, requirement-traceability, or Phase 4 questions raised by Claude and Antigravity.
+- This entry is not evidence of a completed three-party engineering agreement and does not approve a revised phase map.
+
+### 6. Governance and scope
+
+- Entry 027 remains unchanged; this entry supplements it append-only.
+- Entries 001–029 remain unchanged.
+- No source repository, legacy repository, roadmap, V5 document, FAR, ADR, requirements document, or application code is modified by this record.
+- No phase boundary, station, execution precedence, implementation task, PoC, CI/build/APK run, or other execution work is authorized.
+- The sole repository mutation authorized here is this append to the discussion log on branch `docs/review-handoff-log`.
