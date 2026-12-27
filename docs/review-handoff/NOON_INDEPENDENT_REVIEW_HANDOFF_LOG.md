@@ -3157,3 +3157,172 @@ Accordingly:
 - No source repository, legacy repository, roadmap, V5 document, FAR, ADR, requirements document, or application code is modified by this record.
 - No phase boundary, station, execution precedence, implementation task, PoC, CI/build/APK run, or other execution work is authorized.
 - The sole repository mutation authorized here is this append to the discussion log on branch `docs/review-handoff-log`.
+
+---
+### Entry 031 — 2026-12-27 — ChatGPT proposal: provisional allocation of V5 architectural obligations across Phases 2, 3, and 4
+
+- **Author / status:** This entry records ChatGPT's complete proposed allocation of V5 across the existing four-phase project structure, specifically Phases 2, 3, and 4. It is a discussion proposal only. It is **not** an Owner decision, an approved phase-boundary revision, a three-party agreement, an execution roadmap, station plan, or authorization to implement.
+- **Purpose:** Reconcile V5's architectural obligations with the historical phase inventories while preserving the distinction between architectural foundations, production implementation, and whole-product verification. V5 is treated as a later architectural source/reference, not as a replacement for the original four-phase plan.
+
+## 1. Governing allocation principle
+
+The proposed allocation follows this pattern where it fits the nature of an obligation:
+
+1. **Phase 2 — Establish and prove the foundations:** define ownership, boundaries, contracts, architecture, data identities, and minimum technical proofs.
+2. **Phase 3 — Implement and complete the product:** turn accepted contracts and designs into production engines, shared systems, and user-facing features; perform implementation-level integration and testing.
+3. **Phase 4 — Whole-product verification and acceptance (proposed only):** verify end-to-end behavior and product-level readiness across the completed product, without repeating implementation or treating seven-engine integration as an already approved Phase 4 scope.
+
+This is a planning distinction, not a rule that all testing must wait until Phase 4. Each phase retains its own tests and closure evidence.
+
+## 2. Proposed Phase 2 — Architectural and engineering foundations
+
+**Proposed objective:** Convert V5's architecture into explicit responsibilities, boundaries, contracts, and testable foundations, while establishing the genuine minimum integrated capability required from E1.
+
+| V5 area | Proposed Phase 2 allocation |
+|---|---|
+| Four architectural layers (§2) | Define Presentation, Application, Domain, and Infrastructure responsibilities and dependency direction. |
+| Composition Root (§2.3) | Define composition, dependency wiring, and lifecycle boundaries. |
+| Repository contracts (§2.5) | Define ownership of repository contracts, data-access boundaries, and prohibited infrastructure leakage. |
+| Shared presentation foundations (§§2.6–2.8) | Define ownership and contracts for the Central Design & Theme System and Responsive & Adaptive Layout Framework, including the separation of UI appearance from document geometry. |
+| Four functional features (§3) | Define boundaries of Home, Exam Management, Editor, and Settings and their relationships to engines and shared systems. |
+| Engines E1–E7 (§4) | Establish the minimum genuinely integrated, testable E1 capability; define contracts, research, and technical proofs for E2–E7. |
+| Five shared systems (§5) | Define responsibilities, contracts, and boundaries for Document Core, Command & History, Persistence, Page Flow, and PDF & Print. |
+| Integration rules (§§6–7) | Define change flow, validation boundaries, engine coordination, and final document-acceptance authority. |
+| Identity and data model (§11) | Define document, page, question, grade, and asset identities and their relationships. |
+| Persistence and recovery (§12) | Design saving, restore, backup, current-project schema compatibility, corruption handling, and conflict policies. |
+| Testing strategy (§17) | Establish requirements/contract/evidence traceability and identify which claims require automated tests, physical devices, or printers. |
+| Evolution strategy (§18) | Inventory existing implementation and decide what to preserve, extend, or replace based on evidence; no blanket rewrite. |
+
+### 2.1 Proposed transfer of surviving former Phase 2.5 obligations into Phase 2
+
+Subject to reconciliation against the authoritative ADR versions and the original Phase 2.5 scope:
+
+- Architectural analysis of licensing, entitlements, security, and offline operation.
+- Review of commercial-readiness foundations without assuming that the complete license center must be implemented in Phase 2.
+- Definition of the minimum release-control and remote-update capability required before the first public APK, including its required proof and tests.
+- Review of packages, dependencies, licenses, performance, and Android impact.
+
+### 2.2 Proposed Phase 2 closure evidence
+
+A defined architecture and contracts; demonstrated minimum E1 capability; research and technical proofs for the other engines; explicit shared-system boundaries; and a traceable evidence package that Phase 3 can implement against.
+
+### 2.3 Explicit Phase 2 exclusion
+
+Legacy-application audit, feature inventory, parity, migration, compatibility, and reproduction work are excluded under Owner decision Entry 027. This exclusion does not remove independently justified current-project data integrity, backup, recovery, or corruption-handling requirements.
+
+## 3. Proposed Phase 3 — Production implementation and product completion
+
+**Proposed objective:** Convert the accepted foundations and contracts into functioning production engines, shared systems, and product features.
+
+| V5 area | Proposed Phase 3 allocation |
+|---|---|
+| Four architectural layers (§2) | Implement the architectural boundaries and contracts in code and verify that dependencies respect them. |
+| Composition Root | Implement dependency composition and lifecycle management. |
+| Repository contracts | Implement repositories and adapters while enforcing permitted data-access boundaries. |
+| Design & Theme (§2.7) | Implement the design and theme system and connect appearance preferences to Settings, without coupling document geometry to UI appearance. |
+| Responsive Framework (§2.8) | Implement responsive/adaptive interfaces without changing paper dimensions or document coordinates. |
+| Four functional features (§3) | Complete Home, Exam Management, Editor, and Settings and connect them through their contracts and shared systems. |
+| E1–E7 (§4) | Complete E1 and implement E2–E7 in production, each within its defined ownership and contracts. |
+| Document Core (§5.1) | Implement document validation and final-state acceptance authority without duplicating engine rules. |
+| Command & History (§5.2) | Implement commands, undo/redo, operation grouping, and history publication lifecycle according to their gates. |
+| Persistence (§5.3) | Implement saving, restore, backup, database/file consistency, and technical recovery. |
+| Page Flow (§5.4) | Implement content distribution, pagination, overflow, continuation, and recalculation. |
+| PDF & Print (§5.5) | Implement final PDF generation and printing from accepted document data and prove output fidelity. |
+| Identity model (§11) | Implement identities and relationships and validate them in real product flows. |
+| Recovery and concurrency (§12) | Implement recovery, conflict handling, concurrent-edit behavior, and data-loss protections. |
+| Testing (§17) | Perform contract, integration, regression, device, PDF, printing, and recovery tests appropriate to each requirement. |
+| Evolution (§18) | Apply changes incrementally, preserve working implementation, and avoid unjustified blanket replacement. |
+
+### 3.1 User-facing feature work proposed for Phase 3
+
+The following feature work packages belong to product implementation, not to new engine definitions:
+
+- The three teacher-requested capabilities: editing images inside a question, moving/swapping questions, and enlarging a character or selected text segment.
+- YouTube Source 01 work packages: question builder, mathematics, matrices, chemistry, geometry, multiple exam models, header/formatting, and A4 export.
+- Source 02: table editor, row/column operations, and editing confirmation.
+- Source 03: editor tools, page navigation, preview, zoom, backgrounds, paper settings, and header settings.
+
+These are feature-level deliverables implemented through the engines and shared systems that own their underlying behavior. The exact source-package version and individual work-package boundaries still require reconciliation before these are treated as final commitments.
+
+### 3.2 Proposed transfer of surviving former Phase 2.5 implementation obligations into Phase 3
+
+Subject to resolving the conflicting ADR-001 versions and confirming the active scope:
+
+- Full functional implementation of the licensing and entitlements center and administration panel, if this scope remains approved.
+- Completion of release/version management in the administration panel, beyond the minimum release-control capability required for the first public APK.
+- Acceptance tests for security, licensing, device behavior, offline operation, and protection of exam data.
+
+## 4. Proposed Phase 4 — Whole-product verification and acceptance (UNAPPROVED PROPOSAL)
+
+**Important Owner constraint:** Entry 024 explicitly records that seven-engine integration and joint operation were discussed but not approved. Therefore this proposal does not treat “integrate the seven engines” as an already approved Phase 4 definition.
+
+**Candidate objective:** Final verification of product readiness and acceptance across the application as a whole.
+
+| V5 area | Candidate Phase 4 responsibility |
+|---|---|
+| Four functional features | Verify complete end-to-end user journeys across Home, Exam Management, Editor, and Settings. |
+| Seven engines | Verify their behavior together in complete product scenarios, without redoing implementation completed in Phase 3. |
+| Five shared systems | Verify the coherent document lifecycle across acceptance, persistence, history, pagination, PDF, and printing. |
+| Layer integration | Verify that the complete application respects architectural contracts and ownership boundaries. |
+| Data integrity (§12) | Run whole-product recovery, corruption, conflict, and compound-scenario tests. |
+| PDF & Print | Final acceptance of PDF fidelity and printing on the target devices/printers. |
+| Shared presentation foundations | Verify themes, responsive/adaptive behavior, accessibility, and independence from paper/document geometry. |
+| Governance (§§19–24) | Review architectural compliance, documentation, decisions, exceptions, and release requirements. |
+| Risk register (§22) | Close risks that block product acceptance or record remaining risks through explicit decisions. |
+
+This is a candidate acceptance-oriented scope only. Phase 4 remains OPEN / UNDEFINED / UNAPPROVED until the Owner explicitly defines and approves its boundaries, deliverables, and closure criteria. It must not become a catch-all for unfinished Phase 2 or Phase 3 work.
+
+## 5. Cross-phase rules proposed to prevent duplication and omissions
+
+1. Define contracts and ownership in Phase 2, implement them in Phase 3, and perform whole-product acceptance in Phase 4 where applicable. Do not defer phase-specific testing and closure evidence to Phase 4.
+2. The five shared systems are not five phases; the seven engines are not seven phases.
+3. The four functional features are not engines and must not acquire ownership of engine rules.
+4. PDF & Print remains one shared system. Its appearance in a feature work package does not create a duplicate owner for the system itself.
+5. Current-project data protection, backup, restore, and corruption handling remain eligible requirements on their own merits; they are not legacy-app parity obligations.
+6. Do not move an open obligation to Phase 4 merely because it was not completed in Phase 2 or Phase 3.
+7. An open item in V5 does not become an approved decision merely because it is documented there.
+8. Every surviving obligation should have one accountable closure phase, while dependencies and cross-phase evidence remain traceable.
+9. Distinguish architectural definition, technical proof, production implementation, integration verification, and final product acceptance; do not count one evidence class as proof of another.
+10. Keep the distinction between a shared-system contract and a feature's user-facing implementation explicit.
+
+## 6. Items that remain unresolved after this proposed allocation
+
+The allocation does not settle the following matters:
+
+- V5 proposed governing decisions whose final Owner approval remains pending.
+- Detailed contracts and acceptance gates for the five shared systems, including Document Core, Command & History, Persistence, Page Flow, and PDF & Print.
+- Open decisions concerning grade, page, and asset identities and details of recovery/concurrency.
+- Licensing-center scope and timing because ADR-001 source versions reportedly differ.
+- The exact minimum release-control/update requirements and the first-public-release gate.
+- The authoritative versions of the Phase 2 and Phase 3 source documents and their differences.
+- The exact boundaries and approval status of Phase 4.
+- The complete reconciliation of the cancelled Phase 2.5 obligations, including YouTube Source 02/03 preparation and any commercial/release obligations.
+- Traceability and closure ownership for all surviving V5/FAR requirements, open decisions, risks, and feature work packages.
+
+No unresolved item is silently treated as approved by this proposal.
+
+## 7. Sources used as the basis for this proposal
+
+1. V5 master architecture, reviewed source blob cabce9176060b4799c65f2238844fc544d2251cb:
+   https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/fix/v5-master-architecture-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md
+2. Phase 2 inventory, Entry 021, and its referenced Phase 2 audit:
+   https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/docs/review-handoff-log/docs/review-handoff/NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md
+   https://github.com/Xhdkxnnd/exam-editor-pro/blob/phase-2-engine-map/docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md
+3. Phase 3 inventory, Entry 022, and its referenced Phase 3 roadmap:
+   https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/docs/review-handoff-log/docs/review-handoff/NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md
+   https://github.com/Xhdkxnnd/exam-editor-pro/blob/phase-2-engine-map/docs/architecture/PHASE-3_EXECUTION_ROADMAP.md
+4. Cancelled Phase 2.5 initial redistribution, Entry 020, and its historical scope document:
+   https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/docs/review-handoff-log/docs/review-handoff/NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md
+   https://github.com/Xhdkxnnd/exam-editor-pro/blob/main/docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md
+5. Owner clarification that the discussed seven-engine Phase 4 direction was not approved, Entry 024:
+   https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/docs/review-handoff-log/docs/review-handoff/NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md
+6. Owner decision excluding the legacy application and its feature/parity obligations, Entry 027, in the same discussion log.
+
+## 8. Governance and change-control status
+
+- This entry is an analytical proposal authored by ChatGPT and awaits Owner review.
+- It does not amend or supersede Entries 001–030.
+- It does not modify V5, FAR, the Phase 2 audit, the Phase 3 roadmap, ADR-001/002, requirements, or application code.
+- It does not approve a revised four-phase roadmap, settle source-version conflicts, or approve Phase 4.
+- It does not define stations, station counts, execution precedence, implementation tasks, PoCs, CI/build/APK activity, or authorize execution.
+- Any later revision should preserve the proposal's history and be recorded as a separate append-only entry or under a separately authorized document-change process.
