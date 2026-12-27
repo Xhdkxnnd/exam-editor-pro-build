@@ -4354,3 +4354,70 @@ Before presenting a phase decision to the Owner, conduct a second read-only reco
 ### 6. Governance status
 
 No Model A/Model B decision is made by this entry. No Council consensus is claimed. No phase boundary is approved, no Phase 3 gate is opened, and no implementation, merge, or documentation cleanup is authorized. This entry records ChatGPT's independent assessment only.
+
+---
+
+## Entry 041 — 2026-12-27 — Antigravity verification & reconciliation brief v2
+
+**Reviewer:** Antigravity  
+**Artifact supplied to the Council:** `noon_council_verification_reconciliation_brief_v2.md` (2026-12-27).  
+**Status:** Read-only verification and reconciliation brief; `NON-GOVERNING`. This entry records the contents and claims of the v2 artifact as supplied by the Project Owner. It does not independently certify every source check reported by Antigravity, does not establish Council consensus, and does not constitute an Owner decision.
+
+### 1. Purpose and scope of v2
+
+Antigravity presents v2 as an update to its first verification brief following ChatGPT's assessment and Claude's independent review (Entry 039). Its stated purpose is to verify the objections against original sources and close review gaps before decisions on Phase 2–3 boundaries. The artifact expressly states that it is not a final Phase 2–4 roadmap, an Owner decision, or final three-reviewer consensus. Antigravity reports that it made no repository, branch, commit, label, or PR changes.
+
+### 2. Material corrections made from v1
+
+The v2 brief records the following corrections:
+
+1. **Model A scope:** It removes the unsupported claim that all five shared systems are wholly deferred to Phase 3. The 2026-11-24 Phase 2 source defers full production implementation of E2–E7 to Phase 3, but leaves the maturity level of most shared systems unspecified; PDF & Print has Phase 2 research, contracts, and PoC obligations.
+2. **PRs #35–#37:** It withdraws the claim that these PRs prove practical drift from Model A. The reported 14-file comparison contains no production implementation of E2–E7. Whether the work had documented authorization remains a separate governance question.
+3. **FAR rule 5:** It corrects the earlier reversed reading. FAR line 13's “within Phase 2” wording supports Phase 2 placement for L1/L2, while other FAR passages are mixed: E1 supports Phase 2, E2 scope notes caution against exceeding Phase 2 research scope, and E3 places L2 production in Phase 3.
+4. **Requirements v1.2:** It adds direct examination of the main-branch requirements document and identifies the conflict between the later Owner decision excluding old-application feature parity and the still-approved REQ-LEGACY-001/002/004 language. It distinguishes REQ-LEGACY-003 as proposed, and flags the need to protect the separate requirement concerning reading stored exam data.
+5. **Legacy documentation:** It adds Phase 2 and Phase 3 roadmap references and closure criteria that still depend on old-application parity, while treating their revision as conditional on the Owner's requirements/legacy decision.
+6. **YouTube and Model A completeness:** It adds the Phase 2 preparation obligations for the eight YouTube 01 capabilities, including the E3/E5 WebView gate, and the Phase 2 §5 closure list.
+7. **YouTube 02/03 and E7-WP-003:** It distinguishes the original Phase 3 roadmap from V1.1. The brief reports that V1.1 places E7-WP-003 (the table editor, described as the core of Source 02) in Wave 3/4 within Phase 2, while the original Phase 3 roadmap places the related YouTube material in early Phase 3. It notes that the remaining Source 02/03 details are not individually allocated by name in V1.1; exact functional equivalence between a work package and an entire YouTube source should not be assumed.
+8. **UI-WP-001:** It withdraws the unsupported inference that this work package would probably be implemented in Phase 3 under Model A. Its placement is unspecified in the 2026-11-24 baseline and is assigned to Wave 1 in V1.1.
+9. **Council history:** It updates the review map to include Entries 031–039, including the historical Meta AI review and Claude's withdrawal of its earlier leaning toward Model A.
+
+### 3. Expanded comparison and additional Owner decisions identified
+
+The v2 comparison retains Model A and Model B without recommending either. It separates:
+- production placement of E2–E7;
+- required exit maturity for the five shared systems;
+- placement of TCH-WP-001 (MS-019/MS-020) and YouTube 02/03, particularly E7-WP-003;
+- reconciliation of REQUIREMENTS_SPEC_v1.2 and LEG-WP-001, including the distinction between old-app feature parity and reading existing exam data;
+- V5 approval scope; and
+- PR #38 disposition and the documented authorization basis for PRs #35–#37.
+
+The brief also distinguishes documentary cleanup that it classifies as independent of unresolved phase decisions from cleanup conditional on Owner decisions. It states that all such changes still require Owner authorization.
+
+### 4. Other findings retained or expanded
+
+- **ADR-001 / ADR-002:** The brief maintains that neither branch version fully reflects the Owner's prior decisions: main retains Phase 2.5 (contrary to Entry 020), while phase-2-engine-map assigns seven-engine integration to Phase 4 (contrary to Entry 024). It proposes a later, authorized reconciliation while preserving the distinct responsibilities of ADR-001 and ADR-002.
+- **IG-08:** It distinguishes Wave 0 contractual closure from cross-branch documentary reconciliation and from operational/test completion. Contractual closure does not itself authorize schema freeze or Wave 1.
+- **PR #38:** It preserves the reported live PR/CI state and the static code-review concerns, while explicitly stating that ChatGPT has not independently verified the line-level code findings and that Android runtime tests have not been executed. No automatic merge recommendation is made.
+- **Legacy work packages:** MS-018 is classified as cancelled because its rationale is old-app parity; MS-042 is treated as mixed, with old-app parity cancelled but NOON's independent teacher acceptance, data integrity, backup/recovery, assets, numbering, PDF, print, and device requirements retained under their actual owners.
+- **V5 cross-cutting controls:** The brief keeps the identified result/error contracts, data-access boundaries, TextPainter adapter boundary, backup/recovery ownership, preliminary dependency classification, and 27 open design items visible rather than assigning them wholesale to Phase 4.
+- **Technical proof still outstanding:** Android sqflite/WAL/reopen and lifecycle checks, update/install behavior, PDF comparison, physical printing, IG/PF test execution, and pending design items cannot be closed by documentation alone.
+
+### 5. Evidence limits stated by Antigravity
+
+The v2 artifact provides a detailed list of the source ranges and repository objects Antigravity says it inspected directly, including V5, FAR, V1.1, Requirements v1.2, the handoff log, Phase 2/3 roadmaps, ADR-001/002, Wave 0 records, Actions/PR metadata, and selected PR #38 code. It also expressly discloses material limits: it did not read all of V5 §12.3 or all of FAR, did not inspect the historical repository, did not download the Run #1967 APK or full raw Actions log, did not inspect every Dart line in PRs #35–#37, did not read several full supporting documents, and did not run tests, builds, Android-device checks, PDF validation, or physical printing.
+
+These are Antigravity's reported inspection boundaries, not checks independently repeated by this Entry.
+
+### 6. Handling and governance status
+
+This entry preserves Antigravity v2 as a second, corrected verification brief and records the changes it reports in response to Claude and ChatGPT. It does **not**:
+- select Model A or Model B;
+- settle the maturity level of the five shared systems;
+- decide placement of TCH-WP-001 or E7-WP-003 / YouTube 02/03;
+- approve a Requirements v1.3 or any legacy cleanup;
+- approve V5 beyond previously authorized bounded decisions;
+- authorize PR #38 merge, schema/API freeze, Wave 1, or opening Phase 3;
+- approve or define Phase 4; or
+- claim final Council consensus.
+
+The Owner's explicit decisions and any separately authorized documentation or implementation actions remain outstanding.
