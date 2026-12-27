@@ -3326,3 +3326,253 @@ No unresolved item is silently treated as approved by this proposal.
 - It does not approve a revised four-phase roadmap, settle source-version conflicts, or approve Phase 4.
 - It does not define stations, station counts, execution precedence, implementation tasks, PoCs, CI/build/APK activity, or authorize execution.
 - Any later revision should preserve the proposal's history and be recorded as a separate append-only entry or under a separately authorized document-change process.
+
+
+
+---
+
+### Entry 032 — 2026-12-27 — Antigravity independent critical review of ChatGPT's Entry 031 proposal
+
+**Review status:** Independent reviewer analysis. This entry records Antigravity's review as submitted; it is not an Owner decision, a three-party agreement, or authorization to revise project sources or execute work.
+
+**Reviewed references identified by Antigravity:**
+- Entry 031, lines 3162–3328, in this discussion log.
+- V5 master architecture, blob \`cabce9176060b4799c65f2238844fc544d2251cb\`.
+- FAR, blob \`9b03b6507059254298ce3b4666e7192ed2a541d5\`.
+- V1.1 roadmap, blob \`a0430169...\`.
+- Phase 2 and Phase 3 documents and ADR-001/002 versions, including versions on \`phase-2-engine-map\`.
+- Discussion log Entries 020–030, including Entry 029 (Run #1967 baseline) and Entry 030 (legacy application identity).
+
+#### 1. Overall assessment
+
+Antigravity's conclusion is that Entry 031 is **not suitable for approval in its current form and requires substantive reconstruction rather than cosmetic editing**. It considers the general direction—retaining the four-phase structure and updating it using V5—correct, but identifies nine material defects:
+
+1. Omission of governing or materially relevant sources, including FAR, Entry 029, Entry 030, v1.2, and V1.1.
+2. Placement of governance and risk obligations in an unapproved Phase 4 rather than treating them as governing obligations during Phases 2 and 3.
+3. Omission or inadequate treatment of multiple V5 sections and appendices.
+4. Failure to reconcile Phase 1 requirements and the conflicting Phase 2/3 allocation models in V1.1 and Entries 021/022.
+5. Overlap between Phase 3 and the proposed Phase 4 scope.
+6. Omission of FAR gates, dependency constraints, and engine-specific scope limits.
+7. Insufficient preparation for the teacher-requested features and YouTube Sources 01/02/03, and incomplete treatment of cancelled Phase 2.5 obligations.
+8. Incomplete application of the Owner's legacy-application exclusion decision across both Phases 2 and 3.
+9. Insufficient differentiation between V5 proposals pending approval and decisions or policies approved within limited scopes.
+
+These are Antigravity's findings and must be checked against the referenced source versions before being treated as established facts.
+
+#### 2. Material objections, ordered by impact
+
+**Objection 1 — Critical: omission of governing sources and use of older document versions**
+
+Antigravity states that Entry 031's source list does not adequately include:
+- FAR (\`9b03b650...\`), despite the direction in Entries 025/026 to use it alongside V5.
+- Entry 029 and Run #1967 (\`217a9cb4...\`) as the documented operational baseline.
+- Entry 030, which clarifies the identity and exclusion of the legacy application.
+- Entry 023 and \`REQUIREMENTS_SPEC_v1.2.md\`.
+- V1.1, Wave 0/IG-08, and PRs #35–#38.
+
+It also disputes the Phase 2 and Phase 3 source versions cited in Entry 031, claiming that newer versions exist in \`mmnmmn3232-stack/exam-editor-pro-build\` on \`phase-2-engine-map\` (Phase 2 SHA \`72104d7d...\`; Phase 3 SHA \`2a072981...\`) rather than the older \`Xhdkxnnd/exam-editor-pro\` versions.
+
+Antigravity argues that the omission risks treating the project as a greenfield implementation instead of reconciling the proposed allocation against Run #1967. It also argues that FAR specifications already marked ready or closed at specification level should be consumed rather than redundantly re-researched. It specifically calls out the FAR status of E1–E4 and E5–E7, the E5 C1–C4/F1–F4 scope excluding JSME and molecular structures from the first release, the 2D-only E4 scope, and the licensing timeline change it attributes to a later ADR-001 version.
+
+**Objection 2 — Critical: governance and risk obligations deferred to unapproved Phase 4**
+
+Antigravity points to Entry 031's placement of V5 governance (§§19–24) and the risk register (§22) under Phase 4. It argues that repository rulesets, CODEOWNERS, CI architecture checks, ADR and exception policy, acceptance criteria, risk management, and change control must govern Phases 2 and 3 as work proceeds. They cannot be left solely to a Phase 4 that remains unapproved and undefined.
+
+**Objection 3 — Critical: incomplete coverage of V5**
+
+Antigravity identifies the following omissions or insufficiently represented obligations:
+
+1. **V5 §8 — State management and DI strategy:** View/ViewModel as the default for non-trivial views; Provider evaluated as a DI candidate rather than a global state store; prohibition of a Global App Store; and gradual adoption.
+2. **V5 §2.2 — Cross-layer result and error contracts:** separation of domain rejection, technical failure, and indeterminate state, without leaking Infrastructure exceptions.
+3. **V5 §4.2 amendment A5 — E2 text-measurement isolation:** TextPainter remains a replaceable technical adapter outside Domain, behind a technology-neutral E2 contract and managed through Composition Root.
+4. **V5 §2.5.8 — Data-access boundaries:** the narrow read-only ViewModel-to-Repository exception and prohibition on direct Infrastructure access from features.
+5. **V5 §5.3 — Six-part backup and recovery ownership:** Application orchestration; Command & History operation lifecycle; Persistence external container/storage/retrieval; E6 asset identity, manifest, and semantics; engines' payload validity; and Document Core's final acceptance. Antigravity says Entry 031 compresses this into Persistence ownership and thereby risks incorrect or duplicated ownership.
+6. **V5 §16 — External dependencies:** explicit package responsibility and dependency review, rather than a passing reference under Phase 2.5 leftovers.
+7. **V5 §§9–10 and §§13–15:** baseline diagnosis and gaps, Command & History, Page Flow, and PDF & Print detail.
+8. **Appendix F:** the gap register, including F-07, F-21, F-22, F-24, and F-26 through F-29, among the items Antigravity specifically names.
+
+**Objection 4 — Critical: Phase 1 reconciliation omitted and Phase 2/3 allocation models conflict**
+
+Antigravity argues that Entry 031 does not provide a reconciliation matrix for the approved v1.2 requirements. It names REQ-UI, REQ-PAGE, REQ-LAYOUT, REQ-MATH, REQ-Q, REQ-IMG, REQ-TEXT, REQ-PDF, REQ-NFR, GH-022, and OPEN-001…012; it also calls for separating legacy requirements excluded by Entry 027 from the unresolved grading/multi-page-total matter.
+
+It further identifies a conflict between:
+- Entries 021/022, which describe Phase 2 as research/contracts/PoCs/E1-min and Phase 3 as production implementation; and
+- V1.1 §§8.1–8.2, which Antigravity reads as Phase 2 covering Waves 1–4, including foundational L2 and integration, and Phase 3 covering Wave 5 (L3, REQ-TEXT-005, and License Center).
+
+It says Entry 031 adopts one model without explicitly reconciling the other or explaining the relationship between phases and waves.
+
+**Objection 5 — High: Phase 4 scope overlaps Phase 3**
+
+Although Entry 031 correctly says that seven-engine integration in Phase 4 was not approved, Antigravity argues that its proposed Phase 4 complete-product scenarios still repeat integration and verification work already assigned to Phase 3. It highlights the overlap between Phase 3's contract, integration, regression, device, PDF, printing, and recovery tests and Phase 4's proposed complete-product verification of features, shared systems, recovery, PDF/Print, and presentation foundations.
+
+It recommends removing duplicated tests and leaving Phase 4 open until a distinct, non-overlapping scope is established or the Owner explicitly reallocates a defined acceptance responsibility.
+
+**Objection 6 — High: FAR dependency constraints and gates omitted**
+
+Antigravity says Entry 031 does not identify:
+- IG-01…IG-08, including its interpretation that IG-08 is contractual closure only and does not open Wave 1, while IG-01…07 remain open and non-bypassable.
+- CH-L1 PHASE HOLD, which it says requires technical closure of Core-L1 and separate Owner permission to release.
+- PF-CF-01…PF-CF-09 and PF-E6 status/conditions.
+- FAR §50, Future Expansion Without Core Rebuild, and its cross-engine compatibility constraint.
+- L1/L2/L3 distinctions and engine-specific limits, including E4 2D-only, E5 C1–C4/F1–F4 without JSME, and E6 AssetId.
+
+It identifies dependency relationships that should be explicitly represented, including E1 page-space contract to E4, E2 to E5 integration, E6 with Persistence, and Core/Persistence/Command & History hand-offs.
+
+**Objection 7 — High: insufficient preparation for teacher features, YouTube sources, and Phase 2.5 obligations**
+
+Antigravity says Entry 031 places the three teacher-requested features and YouTube Sources 01/02/03 into Phase 3 implementation without enough Phase 2 preparation or contracts. It specifically names YouTube Source 01's eight packages; Source 02's table editor, column operations, merge action, and editing pen; and Source 03's toolbar, page settings, and first-create screen.
+
+For Phase 2.5 redistribution, it raises:
+- The unresolved Monetization-Ready Architecture checkpoint and its relationship to Entry 020, ADR-001/002, and Phase 3 sources.
+- The need to distinguish ADR-002's minimum first-public-APK requirement from a condition for closing Phase 2 or opening Phase 3.
+- Separation of exam-document data protection from licensing/server security.
+- MS-068's proposed (not approved) 30-day period, MS-069 offline-cancellation constraints, and the 7–10 day target that Antigravity says was withdrawn in a later ADR-001 version.
+
+**Objection 8 — Medium/High: incomplete application of Entry 027/030**
+
+Antigravity says the legacy-app exclusion is explicit in Entry 031's Phase 2 discussion but not repeated clearly for Phase 3's legacy parity level. It asks for an explicit distinction between excluded legacy parity/import obligations (including exam-editor-25, Tuall/save.xml, old LegacyImportService, and historical samples) and any independently justified migration/versioning needs for current Exam Editor Pro data.
+
+It also points to legacy-related remnants identified in Entry 029, including \`legacy_import_service.dart\`, \`docs/legacy-app-recovery/README.md\`, and a reference in \`question_template_picker_test.dart\`, as items whose disposition should be decided rather than silently deleted or treated as approved scope.
+
+**Objection 9 — Medium: insufficiently precise V5 approval status**
+
+Antigravity notes that V5 itself describes the integrated document as pending final approval, while certain inherited V4.9.2 approvals and specific policies remain limited in scope. It argues that Entry 031 should distinguish approved limited-scope policies from proposed ADR-NOON-001…017 decisions and other pending matters, rather than treating all V5 content as approved authority.
+
+#### 3. Entry 031 elements Antigravity recommends retaining
+
+Antigravity supports retaining these parts, subject to the corrections above:
+
+1. Keep the four-phase structure and use V5 as the newer architectural source for updating it, not as a replacement for the phases.
+2. Retain the broad distinction between Phase 2 architectural/contracts/evidence foundations and Phase 3 production implementation, but reconcile it with V1.1 and Run #1967 first.
+3. Retain the methodological rules in Entry 031 §5:
+   - The five shared systems, seven engines, and four features are not themselves phases.
+   - PDF & Print remains one shared system with one accountable owner.
+   - Do not move an unfinished obligation to Phase 4 merely to make Phase 2 or 3 appear closed.
+   - Do not promote an open V5 proposal into an approved decision merely because it appears in V5.
+   - Give each obligation one accountable closure phase while tracking cross-phase dependencies and evidence.
+   - Keep architectural definition, technical proof, implementation, integration, and product acceptance distinct.
+4. Retain both shared Presentation foundations—Central Design & Theme System and Responsive & Adaptive Layout Framework—and protect document geometry/A4 from them.
+5. Retain V5 §18's gradual migration approach: inventory before replacement and no unjustified wholesale rewrite.
+6. Retain current-product data integrity, backup, recovery, corruption handling, and concurrency needs independently of the legacy-app exclusion.
+7. Keep Phase 4 explicitly open/undefined/unapproved and do not treat seven-engine integration as approved.
+
+#### 4. Antigravity's proposed phase-boundary corrections
+
+**Phase 1 — frozen historical requirements baseline, reconciled and cleaned**
+
+Antigravity recommends showing Phase 1 explicitly in the consolidated coverage view as a historical, frozen requirements baseline rather than omitting it. It proposes retaining the applicable v1.2 requirements and GH-022, excluding REQ-LEGACY-001…004 in accordance with the Owner's decision, and preserving the grading/multi-page-total issue as unresolved pending the Owner's trigger or decision. This presentation must not be mistaken for reopening Phase 1.
+
+**Phase 2 — architecture, contracts, minimum proofs, and baseline reconciliation**
+
+Antigravity proposes starting with a gap assessment against Run #1967 and the relevant PR #35–#38 history, rather than treating the codebase as empty. It recommends:
+- Consuming existing FAR specifications and their current statuses rather than redoing closed specification work.
+- Recording E5's C1–C4/F1–F4 scope without imposing JSME, E4's 2D limit, and E6 AssetId contracts.
+- Establishing the five shared-system contracts and relevant gates, including IG-01…08, CH-L1 PHASE HOLD, PF-CF-01…09, and PF-E6.
+- Adding the omitted V5 concerns: §2.2 result/error contracts; §2.5.8 data access; §4.2 A5 TextPainter isolation; §5.3 six-part backup/recovery ownership; §8 state management/DI; §§9–10 baseline reconciliation; relevant portions of §§12.1–12.3 for current-project data; §16 dependency review; FAR §50; and governance/change-control/risk obligations.
+- Preparing architecture/contracts for the three teacher features and YouTube Sources 01/02/03, including table operations and the first-create screen.
+- Reviewing the architectural obligations inherited from cancelled Phase 2.5, without reinstating Phase 2.5 as a separate phase.
+- Explicitly excluding Phase 2 Level 1 legacy-app parity obligations.
+- Treating ADR-002's first-public-APK condition as a separately tracked release gate, not automatically as a Phase 2/3 engineering dependency, subject to Owner confirmation.
+- Resolving the L2 allocation conflict between V1.1 and Entries 021/022 before finalizing the boundary.
+
+**Phase 3 — production implementation, integration, and requirement-level acceptance**
+
+Antigravity proposes that Phase 3 implement and verify the contracts and foundations established in Phase 2:
+- The four layers, Composition Root, repositories/adapters, View/ViewModel approach, and gradual state/DI adoption.
+- Shared Presentation foundations and the four functional features.
+- E1–E7 within their documented scope and constraints.
+- The five shared systems, with Command & History remaining on hold until its prerequisite closure and separate Owner permission are satisfied.
+- The six-part backup/recovery ownership model.
+- The three teacher features and YouTube Sources 01/02/03, with source-specific decisions and package scopes reconciled.
+- Contract, integration, regression, device, PDF, printing, and recovery tests tied to each requirement/package, without duplicating a separate Phase 4 test scope.
+- Continuing governance, risk management, ADR control, and change control throughout Phase 3.
+- Explicit exclusion of Phase 3 Level 2 legacy parity obligations.
+
+It proposes keeping the commercial/licensing path distinct from document security and core editor completion. If a full License Center/admin console is approved for Phase 3, it should be separately gated as a paid-launch workstream rather than allowed to block completion of the editor by default.
+
+**Phase 4 — remains open, undefined, and unapproved**
+
+Antigravity recommends removing any Phase 4 scope that duplicates Phase 3 integration or testing. It presents three possible future directions, none of which is an approved decision:
+- Option A: leave Phase 4 undefined until Phases 2 and 3 produce enough evidence to define a distinct need.
+- Option B: assign it post-first-release hardening or future expansion, if explicitly approved.
+- Option C: define a formal operational release/UAT/release-candidate gate, but only after moving the corresponding acceptance responsibility out of Phase 3 to avoid duplication.
+
+#### 5. Coverage and allocation matrix proposed by Antigravity
+
+The following is Antigravity's proposed allocation, not an approved roadmap:
+
+| Obligation | Sources cited by Antigravity | Proposed accountable closure / treatment |
+|---|---|---|
+| Approved non-legacy product requirements and protected template | v1.2; Entry 023 | Phase 1 frozen historical baseline; consumed by Phases 2 and 3 |
+| GH-022, grading, multi-page total | v1.2 §21; Phase 3 roadmap; Entries 021/022 | Pending Owner trigger/decision; not silently assigned |
+| Legacy requirements and legacy parity levels | v1.2; Phase 2/3 docs; Entries 027/030 | Excluded from scope by Owner decision |
+| Four layers, dependency direction, result/error contracts | V5 §§2.2, 2.4 | Phase 2 define/contracts; Phase 3 implement and verify |
+| Composition Root, Repository contracts, data-access boundaries | V5 §§2.3, 2.5, 2.5.8; F-03/F-20 | Phase 2 boundaries/contracts; Phase 3 implementation/integration |
+| State management and DI | V5 §8 | Phase 2 decision/compatibility assessment; Phase 3 gradual adoption |
+| Shared Presentation foundations | V5 §§2.6–2.8; F-25…F-35 | Phase 2 contracts and document-geometry boundary; Phase 3 implementation |
+| Four functional features | V5 §3; Entry 029 | Phase 2 baseline gap assessment; Phase 3 completion |
+| E1 Page & Canvas | V5 §4.1; FAR §4/§54; Entry 021 | Phase 2 E1-min and spatial contract; Phase 3 production completion |
+| E2 Text and TextPainter isolation | V5 §4.2/A5; FAR §5/§54 | Phase 2 neutral contract/PoC; Phase 3 production implementation |
+| E3 Math & Matrix | V5 §4.3; FAR §6/§54; MS-062 | Phase 2 contract/technical gate; Phase 3 implementation, with CAS scope unresolved |
+| E4 Geometry (2D only) | V5 §4.4; FAR §7/§54 | Phase 2 contracts after E1 spatial contract; Phase 3 2D production |
+| E5 Chemistry (C1–C4/F1–F4) | V5 §4.5; FAR §8/§54; Phase 3 roadmap | Phase 2 technical gate without imposing JSME; Phase 3 agreed production scope |
+| E6 Assets / AssetId | V5 §4.6; FAR §9/§54 | Phase 2 integration contracts with Core/Persistence; Phase 3 implementation and migration |
+| E7 Exam & Question | V5 §4.7; FAR §15/§54–55 | Phase 2 identity/grade/part contracts; Phase 3 production implementation |
+| Five shared systems and their gates | V5 §§5, 13–15; FAR §§14, 56; IG/PF gates | Phase 2 contracts and boundaries; Phase 3 implementation/evidence, subject to holds |
+| Six-part backup/recovery ownership | V5 §5.3 | Phase 2 ownership/contracts; Phase 3 integrated implementation |
+| Future expansion without Core rebuild | FAR §50 | Cross-cutting Phase 2 architectural constraint; respected in Phase 3 |
+| Identities, revisions, corruption recovery, restore conflicts | V5 §§11, 12.1–12.3 | Phase 2 policy/contracts; Phase 3 implementation and fault testing |
+| Teacher features and YouTube Sources 01/02/03 | Entries 021/022; Phase 2.5 and Phase 3 docs | Phase 2 preparation/contracts; Phase 3 implementation |
+| ADR-002 minimum first-public-APK release/update gate | ADR-002; V1.1 §7.2 | Separate public-release gate, subject to Owner confirmation |
+| ADR-001 licensing center/admin console/paid launch | ADR-001; Phase 3 roadmap; v1.2 | Phase 2 contracts and unresolved checkpoint; separate Phase 3 workstream only if approved |
+| External packages and licenses | V5 §16; F-23; Entry 029 | Phase 2 audit; Phase 3 continuous dependency governance |
+| Governance, ADRs, risk, acceptance criteria, change control | V5 §§17, 19–22, 24; F-21/F-22/F-24 | Continuous obligations across Phases 2 and 3 |
+| OPEN-001…OPEN-012, including OCR | v1.2 §16 | Resolve/classify in Phase 2 or defer explicitly by Owner decision |
+| Phase 4 and MS-062/064/065 candidates | Entry 024; V1.1 §8.3 | Remain open pending a distinct scope and explicit Owner decision |
+
+Antigravity explicitly notes that if the Owner selects V1.1's allocation model rather than the Entries 021/022 model, some L2 and integration obligations would move from Phase 3 into Phase 2. This conflict must be resolved before the matrix is frozen.
+
+#### 6. Overlaps, gaps, and unresolved dependencies identified
+
+Antigravity lists the following as requiring source reconciliation or explicit treatment:
+
+1. **Document-version drift:** multiple versions of Phase 2, Phase 3, ADR-001, and ADR-002; an internal FAR status discrepancy between its early summary and later sections; README claims that may conflict with code present in Run #1967; a three-page limit in editor/import paths linked to MS-072; and differing V5 approval descriptions in historical records.
+2. **ADR-001/002 architecture integration:** V5 may list these in Appendix E without defining a corresponding service, layer, Composition Root ownership, or contract for licensing and remote updates. Antigravity also flags a feedback service mentioned in FAR.
+3. **Dependency classification:** dependencies should be classified as Mandatory, Partial/Preferred, Coordination, Integration, or External, rather than represented as a falsely linear chain. Relationships named include:
+   - Core-L1 with E1 page-space, E6 AssetId, E7 identity, and Command & History hand-off.
+   - CH-L1 PHASE HOLD, requiring Core-L1 technical closure and separate Owner permission.
+   - E1 page-space contract before E4 spatial-interface freeze.
+   - E2 dependency for E5 text integration, without necessarily blocking E5 preparation.
+   - E6/Persistence coordination and integration.
+   - Page Flow dependencies on E1, E2/E7, and accepted Core state.
+   - PDF & Print consuming accepted Core state and engine adapters, not merely the current screenshot-based PDF path.
+   - External dependencies such as physical Android devices, physical printers, signing-key custody, and hosting providers.
+4. **Legacy remnants in current repository:** the listed import service, legacy recovery documentation, import entry point, and related test need an explicit disposition; their presence does not by itself authorize restoring legacy parity.
+5. **WebView conflict:** Antigravity identifies a disagreement between FAR's stated status and a candidate referenced in Entry 003.
+
+#### 7. Decisions Antigravity says must remain with the Owner
+
+Antigravity identifies six decision groups:
+
+1. **Governing versions:** select authoritative refs/SHAs for Phase 2, Phase 3, ADR-001, and ADR-002; decide whether V5 remains pending final approval or is formally adopted as comprehensive architecture authority.
+2. **Phase 2/3 boundary model:** decide how V1.1's Waves 1–4/Wave 5 allocation relates to Entries 021/022 and the four phases.
+3. **Phase 4 scope:** leave it open, define post-release hardening/future expansion, or define a release/UAT gate with non-duplicated responsibilities.
+4. **Phase 2.5 and commercial obligations:** decide the Monetization-Ready checkpoint status, License Center placement, ADR-002 release-gate independence, and MS-068's proposed duration.
+5. **Entry 027/030 consequences:** confirm legacy exclusions and current-project-only data migration/recovery scope, and decide the disposition of remaining legacy-import artifacts without silently deleting them.
+6. **Pending product/technical matters:** MS-040, MS-046, MS-071, MS-072 (three-page/21-question limits), MS-073, OPEN-005 OCR, WebView status, and whether ADR-001/002 and feedback-service obligations need explicit V5 architecture integration.
+
+These are requests for Owner decisions, not decisions made by Antigravity.
+
+#### 8. Antigravity's final conclusion
+
+Antigravity believes a coherent four-phase update based on V5 is achievable, but not by approving or cosmetically patching Entry 031. It recommends rebuilding the proposal around six conditions:
+
+1. Reconcile authoritative source versions and include FAR, Entry 029/Run #1967, Entry 030, Entry 023/v1.2, and V1.1.
+2. Show Phase 1 as a frozen, reconciled historical requirements baseline.
+3. Cover omitted V5 obligations and keep governance, risks, and change control active across Phases 2 and 3.
+4. Include FAR gates, dependency constraints, engine scope limits, and Phase 2 preparation for teacher features and YouTube Sources 01/02/03.
+5. Remove Phase 3/4 duplication, separate ADR-002 release gating from engineering phase boundaries, distinguish document-data security from commercial licensing/server security, and apply the legacy exclusion explicitly in both Phases 2 and 3.
+6. Present unresolved Owner decisions separately before freezing a unified proposal or moving on to station planning.
+
+**Execution and governance note:** Antigravity states that it did not modify GitHub files or the local repository. This entry records its review only. It does not approve Entry 031, establish agreement among the reviewers, amend any governing source, authorize implementation, define stations, or replace the Owner's final approval.
+
