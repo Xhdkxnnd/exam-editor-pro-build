@@ -4023,3 +4023,101 @@ The early release/update gate before any public APK remains distinct from the fu
 Do not approve or write a final four-phase boundary document yet. First present the Owner with a concise decision sheet for A/B, V5 approval scope, Entry 027's effect on V1.2, Phase 4, and the disputed feature allocations. Then prepare the four-phase reconciliation draft from a traceable obligation matrix. No milestones, execution sequence, implementation, or repository changes to governing sources are authorized by this entry.
 
 **Preservation / correction note:** This entry records ChatGPT's analytical response, not Gemini's independent review and not a Council consensus. The report's conclusions remain subject to the source/version and evidence checks listed above. No earlier entry is edited. No Owner decision is inferred.
+
+
+---
+
+## Entry 037 — 2026-12-27 — Gemini independent review: seven of nine source documents
+
+**Reviewer:** Gemini (independent third reviewer)  
+**Status:** Independent review submitted; not an Owner decision and not Council consensus.  
+**Scope limitation:** Gemini reports direct, full reading of seven documents. The FAR register and the review handoff log were not read in full in that review session. No claim below should be treated as a direct finding from those two unread documents.
+
+### 1. Review scope and evidence limits
+
+**Documents Gemini reports reading and analyzing directly:**
+- `NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE_2.TXT`
+- `NOON_EXECUTION_ROADMAP_PHASES_2_4_V1.TXT` (V1.1 — Owner Approved Planning Baseline)
+- `PHASE-2_ROADMAP_PROGRESS_AUDIT.TXT`
+- `PHASE-3_EXECUTION_ROADMAP.TXT`
+- `REQUIREMENTS_SPEC_v1.2.TXT`
+- `PHASE-2.5_SCOPE_AND_EXIT_GATE.TXT`
+- `NOON_ROADMAP_PREPARATION.TXT`
+
+**Documents not read in full in that session:**
+- `PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER_2.TXT` (reported size approximately 1.29 MB)
+- `NOON_INDEPENDENT_REVIEW_HANDOFF_LOG_2.TXT` (reported size approximately 383 KB)
+
+Gemini states that references to the two unread documents are based only on quotations appearing in the seven documents it read, not on direct full reading of those documents.
+
+### 2. Executive assessment
+
+Gemini assesses that the documents show substantial architectural and governance maturity, particularly in separation of layers, ownership, dependencies, and evidence controls. It identifies the main current risk as fragmentation of governing documents and conflicting decisions between older and newer documents, potentially causing rework or violations if implementation begins prematurely.
+
+**Gemini's classification:** ready for governance cleanup and resolution of pending decisions; not ready for software implementation (NO-GO) before resolving the six conflicts it identifies and passing IG-08.
+
+This is Gemini's assessment, not an independently verified project status or an Owner-approved implementation gate.
+
+### 3. V5 architecture review
+
+**Strengths identified by Gemini:**
+- Four logical layers: Presentation, Application, Domain, Infrastructure; Composition Root outside those layers; seven specialized engines E1–E7; and five shared systems: Document Core, Command & History, Persistence, Page Flow, and PDF & Print.
+- Document Core as the single acceptance authority; engines and shared systems must not bypass it to introduce an unacceptable document state.
+- Distinction among ACCEPTED (in memory), COMMITTED (durably saved), NOT_COMMITTED (non-commit established), COMMIT_INDETERMINATE (requires reconciliation), and REVISION_CONFLICT.
+- Restore and concurrency policy in §12.3, including DocumentRevision = (generationId, sequence), `exam-document-c14n-v1` (RFC 8785 + SHA-256), prohibition on reusing an Operation ID with a different candidate, and asset protection before cleanup.
+- Protection of reference-page geometry (595×842 / A4) from application Theme and Viewport changes, with references to REQ-PAGE-004..006 and REQ-LAYOUT-013.
+
+**Open issues identified by Gemini:**
+- The complete V5 document remains pending final approval, despite references to partially approved additions in V4.9.2 and V5. Gemini considers this relevant to treating V1.1 as an absolute governing architectural reference.
+- Open contract questions in V5 §12.3 and §23.2:
+  1. Restart behavior before Commit: discard, resume, or re-admit the candidate or receipt.
+  2. Export/print eligibility while COMMIT_INDETERMINATE or a History Publication barrier is active.
+  3. Preventing generationId reuse after hard deletion.
+  4. Compatibility between §13's session-only Undo/Redo stack and §12.3.7's durable publication/acknowledgment record.
+
+### 4. Six cross-document conflicts reported by Gemini
+
+| # | Conflict | Document statements as reported by Gemini | Resolution proposed by Gemini |
+|---|---|---|---|
+| 1 | Phase 2.5 and Monetization-Ready gate | `PHASE-2.5_SCOPE_AND_EXIT_GATE.TXT` and `PHASE-2_ROADMAP_PROGRESS_AUDIT.TXT` reportedly impose it as a mandatory pre-Phase-3 gate requiring ADR-001/ADR-002 review; `PHASE-3_EXECUTION_ROADMAP.TXT` reportedly says Phase 2.5 is abolished and no standalone Monetization-Ready checkpoint is a Phase 3 entry gate. | Mark the Phase 2.5 document formally superseded/abolished and update the progress audit to remove gate ambiguity. |
+| 2 | Timing of REQ-TEXT-005 | Phase 3 roadmap §3.3 reportedly places it among three teacher features for early Phase 3; V1.1 §§3.1 and 4.4–4.5 reportedly contracts it in Wave 0 and schedules implementation only in Wave 5 (E2-L3), excluding Waves 2/3. | Confirm early contracting and Wave 5 implementation, or amend V1.1 by explicit Owner decision. |
+| 3 | License Center 7–10 working-day target | Phase 3 roadmap §11.2 reportedly retains a 7–10 working-day MVP estimate; Phase 2 progress audit reportedly withdraws the previous target. | Remove the withdrawn estimate from the Phase 3 roadmap. |
+| 4 | Legacy Feature Parity and Dynamic Grade Grid | V1.1 §2 reportedly retains LEG-WP-001 (LEG-L1/L2) and includes Grade Grid under E7-WP-002; a V0.3 draft documented within V1.1 reportedly cancels Legacy Feature Parity and Dynamic Grade Grid. | Obtain a separate written Owner decision defining the scope of each before implementation in E7-WP-002 or LEG-WP-001. |
+| 5 | Multi-page totals and GH-022 grading | V1.2 reportedly adopts GH-022, integer-only values (no fractions), and fixed school name/instruction bar; Phase 3 roadmap §6 and progress audit reportedly defer GRADING_AND_MULTI_PAGE_TOTAL until the Owner's first phone build, while Arabic wording for the final total remains unresolved. | Keep implementation on hold pending Owner notice and resolve the Arabic wording before a build. |
+| 6 | Phase 2 implementation boundary | Progress audit (update 2026-11-24) reportedly says only E1 has real minimum implementation in Phase 2, while E2–E7 are research, contracts, and PoCs; V1.1's proposed Waves 1–4 reportedly include E3-L1/L2, E5-L1/L2 integration, and E7-WP-003 table editor in Phase 2 Waves 2–3. | Explicitly reconcile V1.1's Phase 2 boundary with the Owner decision dated 2026-11-24. |
+
+**Evidence caveat:** The six conflicts are recorded as Gemini's reported readings. They have not been independently rechecked against the source files in this entry.
+
+### 5. V1.1 waves and verification gates
+
+Gemini considers the Waves 0–5 dependency ordering logically sound, highlighting:
+- IG-08 as a mandatory Wave 0 exit gate before API, schema, or storage freeze.
+- CH-L1 (Command & History) remaining on PHASE HOLD until Core-L1 technical closure.
+- Separation of PoC/CI evidence from real Android-device evidence and PDF/physical-print comparison.
+- Isolation of six pending decisions (MS-040, MS-046, MS-068/069, MS-071, MS-072, MS-073), so they block only their affected slices rather than E1–E6, UI-WP-001, or INF-REL-WP-001.
+
+Gemini also cautions that PF-CF-01…PF-CF-09 and the seven Stage G §3 questions remain OPEN, and that V1.1's Owner Approved Planning Baseline status does not close them or authorize implementation.
+
+### 6. Gemini's recommendations
+
+**Documentary/governance cleanup:**
+- Mark `PHASE-2.5_SCOPE_AND_EXIT_GATE.TXT` as superseded/historical.
+- Remove the withdrawn 7–10 working-day estimate from `PHASE-3_EXECUTION_ROADMAP.TXT` and align REQ-TEXT-005 with V1.1.
+- Update V5's reference/approval matrix to clarify whether the complete document is approved as the final governing architecture.
+
+**Owner decisions before Wave 0:**
+- Resolve the two V0.3-related disputes: Legacy Feature Parity and Dynamic Grade Grid.
+- Resolve pending UI/layout decisions MS-040, MS-046, MS-071, MS-072, MS-073, and set Offline Grace duration (MS-068).
+- Resolve open V5 §12.3 questions concerning pre-Commit restart, export during COMMIT_INDETERMINATE, and generationId reuse prevention.
+
+**IG-08:**
+- Do not begin implementation merges for Waves 1/2 or freeze SQLite/JSON schema before documenting IG-08 reconciliation among Core, Persistence, E6, and the engines.
+- Treat INF-REL-WP-001 as a separate required path before the first public APK.
+
+**Remaining review:**
+- Conduct a focused review of FAR sections §14.7–§14.11 and IG-01…IG-08, and of the handoff log, to check for further conflicts not visible in the seven documents Gemini read.
+
+### 7. Status and handling
+
+This entry preserves Gemini's report and its stated evidence limitations. It does not endorse the report's findings as verified facts, adopt its recommendations, declare a Council consensus, or record an Owner decision. The two unread documents remain outstanding for Gemini's review. No source document, roadmap, branch, or implementation state is changed by this entry.
+
