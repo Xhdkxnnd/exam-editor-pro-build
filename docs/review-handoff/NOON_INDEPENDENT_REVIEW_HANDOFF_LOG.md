@@ -3750,3 +3750,65 @@ Claude states:
 - Historical-repository links in Entry 031 were intentionally not opened.
 
 **Governance note:** Entry 033 records Claude's independent assessment only. It does not amend earlier entries, settle owner decisions, establish agreement among the reviewers, approve V5 in full, redefine the four phases, or authorize implementation.
+
+
+### Entry 034 — 2026-12-27 — Antigravity's follow-up review of Claude Entry 033
+
+**Reviewer:** Antigravity  
+**Basis:** User-provided full review text in this conversation.  
+**Status:** Independent follow-up review; appended verbatim as supplied by the Project Owner. This entry does not amend Entry 032 or Entry 033, resolve Owner decisions, approve Entry 031, or authorize implementation.
+
+اطّلعتُ على ردّ كلود كاملاً في **`Entry 033`** (الأسطر 3581–3752) من [NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/docs/review-handoff-log/docs/review-handoff/NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md)، كما تحققتُ مباشرةً من استشهاداته الرئيسية في [V1.1](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/docs/noon-roadmap-v1/docs/roadmap/NOON_EXECUTION_ROADMAP_PHASES_2_4_V1.md) و[FAR](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/phase-2-engine-map/docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md) و[V5](https://github.com/mmnmmn3232-stack/exam-editor-pro-build/blob/fix/v5-master-architecture-review/docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md) و[PHASE-2_ROADMAP_PROGRESS_AUDIT.md](file:///home/antigravity/mmnmmn3232-stack/exam-editor-pro-build/docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md).
+
+### الخلاصة السريعة
+**اتفاق شبه تام على الحكم الجوهري:** كلود (`Entry 033`) وأنا (`Entry 032`) نرفض اعتماد **`Entry 031`** بصورتها الحالية، ونتفق على الأسباب الكبرى نفسها: غياب `FAR` و`V1.1` و`v1.2`، انجراف النسخ بين المستودع التاريخي و`phase-2-engine-map`، دفع الحوكمة والمخاطر إلى المرحلة 4 غير المعتمدة، غياب قيود `IG-01…08` و`PF-CF-01…09` و`CH-L1 PHASE HOLD` و`FAR §50`، والتصادم الحقيقي بين **نموذج `2026-11-24` (المعروض في `Entry 021/022`)** و**نموذج `V1.1` (`Waves 1–4 / Wave 5`)**.
+
+---
+
+### 1. إضافات قوية التقطها كلود (`Entry 033`) ولم نفصّلها في `Entry 032` *(تحققتُ منها حياً)*
+1. **استقلالية عقد استيراد PDF (`PDF Import`) عن التوليد والطباعة** — مؤكد في `V5 Appendix F` (`F-13`, السطر 4102).
+2. **إثبات مبكر محدود لفصل الاستحقاق/الترخيص عن استمرارية البيانات** — مؤكد في `V1.1 §6` (السطر 377: في `W2/W3`) قبل بناء مركز التراخيص الكامل في `W5`.
+3. **تفصيل الصدام الفعلي داخل `V1.1` حول ميزات المعلم والجدول والطباعة** — مؤكد في `V1.1`:
+   - تحرير الصورة ونقل الأسئلة (`TCH-WP-001`) ومحرر الجداول (`E7-WP-003`) موضوعة داخل **المرحلة 2 (`Waves 2–3`)** (الأسطر 221، 248، 251، 331–332)؛
+   - تكبير الحرف/النص (`REQ-TEXT-005`) مصنَّف **`L3` في `Wave 5` فقط** (السطران 114 و292)؛
+   - الطباعة الفيزيائية ومقارنتها مطلوبة كشرط **خروج المرحلة 2 (`Wave 4`)** (السطر 284).
+4. **معالجة `REQ-LEGACY-004` عبر إصدار مقترح `v1.3` (`v1.2 §17`)**: بدلاً من إسقاطه كلياً، اقترح كلود إعادة صياغته ليحمي **وظائف المشروع الحالي من التراجع** لا التطبيق القديم — صياغة دقيقة جداً تستحق التبني في طلب القرار للمالك.
+5. **نواقص إضافية دقيقة من `Phase 2.5`**: سجل المؤجَّلات، خطة الأدلة، خريطة المرحلة 3 كمُخرَج لإغلاق المرحلة 2، هوية حزمة Android ومفاتيح التوقيع، تجميد `Schema v1` دون إعادة تفسير صامتة، وفصل فترة التجربة المجانية (~30 يوماً) كمسار إطلاق مستقل.
+6. **توثيق أساس التفويض للكود المدمج في `dev/phase-2-v5-from-1967` (`3cdc7c56`, `PR #35–#37`)** — لأنه رغم الدمج، لا يظهر ميثاق `Wave 1` صريح بعد `IG-08`.
+7. **عدم حسم مجلدات تخزين بيانات المستخدم (`FAR §9.11`, الأسطر 3898–3926)** — مؤكَّد أنها مقترح تنظيمي أولي فقط (`Exams/`, `Question_Images/`, إلخ).
+8. **نقد شكل جدول المرحلة 3 في `Entry 031`**: تكرار صفوف المرحلة 2 بعبارة «نفّذ» دون تحديد حزم عمل لها مالك وشرط دخول وشرط خروج.
+
+---
+
+### 2. نقاط التقطناها في `Entry 032` ولم يغطّها كلود
+1. **خط الأساس البرمجي `Run #1967` (`Entry 029`)**: كلود لم يدمج حقائق `#1967` الفعلية (ما هو منفذ فعلاً، تناقض `README` مع الكود، سقف الـ3 صفحات المرتبط بـ`MS-072`، وبقايا `legacy_import_service.dart` و`question_template_picker_test.dart`).
+2. **أقسام `V5` المحددة التي أسقطها `Entry 031`**: `V5 §8` (استراتيجية `View/ViewModel` و`Provider` كمرشح DI لا متجر حالة)، `§2.5.8` (عقود الوصول للبيانات)، `§4.2 A5` (عزل `TextPainter`)، `§5.3` (الملكية السداسية للنسخ والاستعادة لا `Persistence` وحدها)، `§16` (تدقيق التبعيات الخارجية)، وتفاصيل `Appendix F` (`F-07`, `F-21`, `F-22`, `F-24`, `F-26…F-29`).
+3. **بوابة التحقق من `FAR §3` مقابل `§56` (`3/2`)** — كلود ذكر بصراحة أنه لم يتحقق منها بعد ولم يعدّها توافقاً.
+4. **ملاحظة سحب هدف `7–10` أيام في `ADR-001` (`817ab461...`)** مقابل بقائه في نص `PHASE-3 §11.2`.
+5. **أدلة `E5 C1–C4/F1–F4` بلا `JSME`، و`E4 2D-only`، وإغلاق مواصفة `E6/E7`** بصورة صريحة داخل مصفوفة المرحلة 2.
+
+---
+
+### 3. ملاحظتان نقديتان دقيقتان على نص `Entry 033` (لتصحيحهما عند دمج المسودة الموحدة)
+1. **تعارض داخلي صغير في `Entry 033 §5` (السطر 3664):**  
+   بعد أن أبدى كلود ميله إلى **النموذج `(A)` (`2026-11-24`)**، كتب في توزيع المرحلة 3: *"Complete E1 and **L3** for all engines and systems."*  
+   - **التصحيح الواجب:** هذه الصياغة تصف **النموذج `(B)` (`V1.1`)** حيث تُنجَز `L1/L2` في المرحلة 2! أما تحت النموذج `(A)` فلا بد أن تشمل المرحلة 3 أيضاً **`E2–E7 L1/L2` والتنفيذ الإنتاجي للأنظمة المشتركة الخمسة**.
+2. **إحالة قسم بسيطة في `Entry 033` (السطر 3712):**  
+   أشار إلى `V1.1 §2` كمصدر يصف `V5` بأنها معتمدة؛ والموضع الدقيق في `V1.1` هو **`§1.1`** (السطر 21: `V5 architecture is the architectural authority`)، بينما `§2` مخصص لمصالحة `V0.3`.
+3. **تنبيه إضافي:** إصدار `v1.3` وتعديل `REQ-LEGACY-004` فكرة ممتازة، لكنها تبقى **مقترح طلب تغيير للمالك** (`v1.2 §17`) وليست قراراً جاهزاً. كما أن تفضيل كلود المبدئي لـ`(A)` يقابله عدم ترجيحي لأحدهما قبل قرار المالك (علماً أن `V1.1` أحدث وتُغلق `L2` في المرحلة 2، بينما `(A)` أوسع مرجعيةً كوثيقة المرحلة الأصلية).
+
+---
+
+### 4. الخلاصة والخطوة الأنسب الآن
+المراجعتان **`Entry 032`** و**`Entry 033`** **متكاملتان بنسبة عالية جداً ولا يوجد بينهما خلاف بنيوي حقيقي** — كل منهما سدت ثغرات لم تغطّها الأخرى.
+
+**التوصية المباشرة قبل صياغة أي مسودة مراحل موحدة:** رفع **ورقة قرارات موحدة وموجزة للمالك** تدمج قائمة `Entry 032` و`Entry 033` لحسم **5–6 قرارات قافلة** أولاً، على رأسها:
+1. النموذج المعتمد لحدود المرحلتين 2 و3: **`(A)` `2026-11-24`** أم **`(B)` `V1.1`**؟
+2. النسخ الحاكمة المعتمدة (`phase-2-engine-map` لـ`P2/P3/ADR-001/002`) وحالة اعتماد **`V5`** بنداً بنداً.
+3. إصدار **`v1.3`** لمعالجة أثر `Entry 027/030` (بما فيه إعادة صياغة `REQ-LEGACY-004` لحماية الوظائف الحالية و`REQ-DATA-005`، ومصير `LegacyImportService`).
+4. مصير **المرحلة 4**، ووضع بوابة **`Monetization-Ready`** قبل المرحلة 3، واستقلالية **`ADR-002`**، وأساس تفويض **`PR #35–#37`** ومصير **`PR #38`**.
+5. القرارات الموضعية المعلّقة (`MS-040/046/068/071/072/073`، `OPEN-005`، تعارض `WebView`، ومجلدات بيانات المستخدم `FAR §9.11`).
+
+*(لم يُجرَ أي تعديل على GitHub أو المستودع المحلي.)*
+
+**Preservation note:** The review text above is recorded as supplied. Its statements about live verification are the reviewer's claims and are not independently re-verified by this append operation.
