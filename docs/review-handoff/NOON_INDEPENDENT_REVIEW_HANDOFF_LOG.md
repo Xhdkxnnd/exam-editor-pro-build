@@ -2713,3 +2713,369 @@ https://github.com/Xhdkxnnd/exam-editor-pro/blob/c19c812240860829660ee26c32b1469
 - **ChatGPT handling note:** This entry records the reviewer response faithfully as a separate position. The source-version findings and substantive recommendations remain subject to independent checking and comparison with Claude's review. No item in this entry is elevated to an Owner decision or a three-party agreement merely by being recorded.
 - **Governance and scope limits:** This entry does not approve any source version, settle V5's approval status, revise the four phases, define Phase 4, redistribute obligations, create a traceability matrix, create stations, establish execution precedence, or authorize implementation, PoCs, CI/build/APK, or changes to the original `Xhdkxnnd/exam-editor-pro` repository.
 - **Append-only integrity:** Entries 001–027 are preserved unchanged. This entry is appended only to this discussion log on `docs/review-handoff-log`.
+
+
+---
+
+## Entry 029 — 2026-12-27 — Owner-directed complete baseline inventory for successful Actions Run #1967
+
+### 1. Owner direction and purpose
+
+- The Owner explicitly directed that successful GitHub Actions workflow run **#1967** is the starting point for reconstructing what the project had actually implemented/accepted in code, and instructed that its code be reviewed rather than relying only on roadmap prose.
+- This entry records the complete repository-tree inventory at the exact commit used by Run #1967, the executable feature map established by source inspection, the CI evidence, and the documentary state co-located with that commit.
+- Run #1967 is treated as the **operational code baseline / starting reference** for subsequent reconciliation. A green CI run proves the checks that ran against that commit; it does not, by itself, prove every product requirement was owner-approved, functionally complete, or verified on a physical Android device.
+- This entry does not redefine the four phases, approve V5, approve any later roadmap, establish station boundaries or execution precedence, or authorize implementation.
+
+### 2. Exact workflow and commit identity [verified]
+
+| Field | Verified value |
+|---|---|
+| Repository | `mmnmmn3232-stack/exam-editor-pro-build` |
+| Workflow | Flutter CI |
+| Run number | `1967` |
+| Run ID | `49396762311` |
+| Run URL | https://github.com/mmnmmn3232-stack/exam-editor-pro-build/actions/runs/49396762311 |
+| Branch | `feature/purple-template-programmatic` |
+| Head commit | `217a9cb4169d6d64522e8ecfdbcd16417408a039` |
+| Commit URL | https://github.com/mmnmmn3232-stack/exam-editor-pro-build/commit/217a9cb4169d6d64522e8ecfdbcd16417408a039 |
+| Commit message | `Disable snapshotting on editor entry routes` |
+| Run created | `2026-12-14T21:25:53Z` |
+| Conclusion | `success` |
+| Repository tree | 125 entries; recursive tree response was not truncated |
+
+The commit diff contains one source-file change: `lib/features/exams/exam_home_page.dart`. It adds `allowSnapshotting: false` to the three Material routes used to open the editor: the normal create route, the PDF-import route, and the open-existing-document route. No other file was changed by this commit itself.
+
+### 3. CI evidence [verified from the run and job log]
+
+The workflow executed the following sequence:
+
+1. Checkout the exact commit.
+2. Generate the Android platform scaffold with `flutter create --platforms=android .`.
+3. Configure the Google-hosted Maven Central mirror for Android build plugins.
+4. Set Android compile SDK to API 36.
+5. Set the Android display label to `محرر الامتحانات`.
+6. Resolve Flutter dependencies.
+7. Run `flutter analyze`.
+8. Run `flutter test`.
+9. Run `flutter build apk --release`.
+10. Upload the release APK artifact.
+
+Observed results:
+
+- Analyzer: `No issues found`.
+- Flutter tests: **73 tests passed**.
+- Release APK: build succeeded; log reports `build/app/outputs/flutter-apk/app-release.apk` at **74.4 MB**.
+- Artifact: `noon-release-apk`, artifact ID `16812807089`, uploaded successfully; the run log reports a ZIP digest of `4936d1d4b674d0c66aea0791304af5c087e24a7b9f8c3efcb495bc6b3121f6b8`.
+- Workflow definition blob: `fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386`.
+
+Evidence limitations:
+- This run establishes Linux-hosted Flutter analysis, automated tests, Android APK compilation, and artifact upload.
+- It does not establish successful installation or runtime behavior on a physical Android handset, printer output, real-world PDF fidelity, power-loss recovery, or any other test not shown in the workflow log.
+- The APK artifact is evidence that an APK was produced; it is not by itself a separate owner acceptance record.
+
+### 4. Executable product capability inventory at the baseline [source inspection]
+
+The following is the functional map visible in the Dart source at the pinned commit. “Present in source” is intentionally distinct from “fully accepted”, “production-complete”, or “included in a later approved phase”.
+
+#### 4.1 Application shell, home, navigation, and settings
+
+- Flutter application entry point and app shell: `lib/main.dart`, `lib/app/exam_editor_app.dart`.
+- Theme persistence and Light/Dark/System handling: `lib/app/app_theme.dart`.
+- Home experience and navigation cards: `lib/features/home/noon_home_page.dart`.
+- Exam/test document workspace, document listing, opening and metadata editing: `lib/features/exams/exam_home_page.dart`.
+- Settings screen and theme/settings presentation: `lib/features/settings/settings_page.dart`.
+- Home artwork assets include light/dark variants and the background artwork.
+- Android app label is set by the CI workflow at build time, not by a checked-in Android scaffold in this repository tree.
+
+#### 4.2 Exam and test creation / management
+
+- Separate exam and test document types are represented in the model and creation UI.
+- Creation flow includes language selection and document-type selection; the home feature also contains grade-to-subject option data, existing-document selection/overwrite handling, metadata editing, opening, and reload flows.
+- Local document listing and title uniqueness checks are implemented through the database service.
+- A legacy-import entry point is present in the exam home feature and delegates to `LegacyImportService`; its presence is recorded as a historical code fact, not renewed approval of legacy-app scope.
+
+#### 4.3 Exam editor and document model
+
+- A4 page editing with a rendered paper preview.
+- Editable page elements including question and non-question elements, with position, size, text, alignment, and related metadata represented in the document model.
+- Multi-page document model and page navigation.
+- Add/edit/delete question flows, question grouping, reflow/rebuild logic, question management screen, and logical-question reordering.
+- Page creation and deletion logic; the inspected editor code enforces a maximum of **three pages** and retains a page rather than allowing the document to become page-less.
+- Zoom-mode entry/exit and zoom/pan state synchronization.
+- Sheet settings are persisted into the document, including header labels/lines, exam title, semester, academic year, instruction text, exam time/date, lower-strip labels, grade-grid labels and values, student-name label, teacher/principal names, logo settings, and watermark settings.
+- The editor exposes separate Arabic/English document-language behavior, including alignment choices in question editing.
+
+#### 4.4 Paper template, grading grid, side panels, and visual layout
+
+- Programmatic paper template rendering: `lib/widgets/exam_paper_template.dart`.
+- Purple template painter: `lib/widgets/purple_exam_template_painter.dart`.
+- Grade-grid layout and drawing: `lib/widgets/exam_grade_grid.dart`.
+- Question side panels/capsules and their painter: `lib/features/editor/question_side_panels.dart`.
+- Question layout constants: `lib/features/editor/question_layout.dart`.
+- Yemen emblem painter/widget: `lib/features/editor/yemen_emblem.dart`.
+- The editor passes editable sheet settings to the paper template and uses page/document data to render the exam sheet.
+- The grade-grid widget includes explicit physical column coordinates and row positions; the side-panel painter includes fixed A4 coordinate dimensions and capsule/divider geometry.
+- The presence of these components is a source fact. Their pixel-level acceptance must be tied to the corresponding test/device evidence, not inferred from class existence alone.
+
+#### 4.5 Question editing and templates
+
+- Question editor route and editing result model are implemented inside `exam_editor_page.dart`.
+- Question management UI supports editing, deletion confirmation, and reordering.
+- A question-template picker and math-symbol picker are present.
+- Question side panels are rendered separately from the main question content.
+- The question-template picker test confirms legacy question templates are selectable; that test does not make unrelated legacy-application functionality part of the current product scope.
+
+#### 4.6 Scientific and visual authoring tools
+
+- `ExamToolsPage` provides separate authoring paths for mathematics, chemistry, matrices, and geometry.
+- The source includes capture/insertion helpers and finish actions for the math, chemistry, matrix, and geometry flows.
+- Geometry drawing uses a custom painter.
+- Math-symbol picker and question-template picker are separate components.
+- This records the existence of the implemented UI/code paths; the exact mathematical/chemical/geometry feature coverage and production acceptance require their own evidence.
+
+#### 4.7 PDF import, export, printing, and portable project restoration
+
+- PDF export iterates over all current pages, captures the rendered paper through a `RenderRepaintBoundary`, and computes a pixel ratio targeting approximately 2480 pixels in width (commented as approximately 300 DPI).
+- The captured page images are placed into an A4 PDF with zero page margins and contain-fit behavior. Therefore, at this baseline the visual PDF page is rasterized from the rendered page; it is not a fully vector/text-preserving PDF export.
+- Before saving, the exporter builds an embedded project payload containing the document map and referenced image/PDF-background assets encoded as base64. The custom school logo is embedded separately because it is stored in sheet settings rather than as a page element.
+- The PDF receives an attachment named `exam_editor_project.json`, with format `exam-editor-project` and payload version `1`.
+- Import first preserves an app-owned copy of the original PDF. It then attempts to restore the embedded Exam Editor project and assets; if that path is unavailable, it continues through the generic third-party PDF extraction path.
+- The embedded-project restore path checks the project format/version and restores page assets into app-managed storage.
+- Printing is exposed through the PDF export path via the `printAfter` option.
+- The embedded-project import path enforces the same three-page ceiling.
+- This is a significant distinction for later architecture reconciliation: editable recovery of app-generated PDFs is implemented through an embedded project attachment, while the rendered visual pages are raster captures. It must not be described as native preservation of all third-party PDF text/vector structure.
+
+#### 4.8 Local data, files, and backup
+
+- SQLite persistence is implemented by `ExamDatabase`, including database access, title uniqueness, save, list, and delete operations.
+- `ExamDocument`, `ExamSheetSettings`, `ExamPage`, and `ExamElement` provide the serializable document model.
+- `AppStorage` creates app-private directories for branding, imported PDF originals, imported PDF page images, restored assets, image assets, and backup assets.
+- `BackupService` exposes backup export and import.
+- `LegacyImportService` is present as a distinct importer. Entry 027 remains the governing Owner decision that legacy-app feature/parity scope is abandoned; no scope is revived by documenting this baseline.
+
+#### 4.9 Dependencies and runtime package profile
+
+- The package is a standalone Flutter/Dart Android-oriented application described in `pubspec.yaml` as offline-first.
+- Declared major dependencies include Flutter localization, Material UI, Phosphor icons, SQLite, path/UUID/storage helpers, image/file pickers, sharing, PDF creation/parsing/printing, Syncfusion PDF, image processing, Flutter Math, and XML.
+- Package manifest blob: `2772b2d8fa2477fc210d3de1f637dfd93c0a60a1`.
+- Dependency lockfile is present in the baseline tree; its exact blob is recorded in the complete manifest below.
+
+### 5. Automated test coverage present at the baseline [source inventory + run evidence]
+
+The repository tree contains the following test files:
+
+- `test/app_storage_test.dart`
+- `test/bilingual_exam_test.dart`
+- `test/dark_mode_icon_visibility_diagnostic_test.dart`
+- `test/exam_document_test.dart`
+- `test/exam_grade_grid_test.dart`
+- `test/exam_loading_transition_diagnostic_test.dart`
+- `test/exam_tools_page_test.dart`
+- `test/math_symbol_picker_test.dart`
+- `test/models/exam_document_test.dart`
+- `test/noon_home_page_test.dart`
+- `test/question_layout_test.dart`
+- `test/question_side_panels_test.dart`
+- `test/question_template_picker_test.dart`
+- `test/settings_navigation_test.dart`
+- `test/widget_test.dart`
+
+The test corpus covers, among other things, model serialization, storage, grade-grid layout, bilingual template labels, question side panels/layout, question templates, scientific tools, home artwork/responsive cards/theme behavior, settings navigation, editor/template rendering, footer behavior, date-picker safe-area behavior, and question-management labels. The exact run result is 73 tests passed. A passing test count must not be interpreted as proof of untested physical-device or printer criteria.
+
+### 6. Documentation and governance files present at this baseline
+
+The baseline commit contains these planning/governance sources (their historical presence does not establish that every statement remained current after later Owner decisions):
+
+- `REQUIREMENTS_SPEC_v1.2.md` — blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`.
+- `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` — blob `97bf95cf1b88a28fbef06c2214145a348a54e0e3`.
+- `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` — blob `53bedbf6406302a4fa174cde322acffeb730f389`.
+- `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md` — blob `7145ade7cd0d7c22c4ce3590bf0f33d756f108f0`.
+- `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` — blob `4bf3cd112abe0976d59217ce185380944d2da2f3`.
+- `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` — blob `7343cb346377b30058b7a37e5d52c7c8098efb28`.
+- `docs/project/PROJECT_AUDIT_REGISTER.md` — blob `6104428e828a60b179068edea7119b0209075478`.
+- `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` — blob `34298fd06a1526c123fdf5471769b525f0d0a5e4`.
+- `docs/governance/CHANGE_CONTROL_POLICY.md` — blob `7a7545eabff1e74405959a5bb34e459bc03736a3`.
+- `docs/legacy-app-recovery/README.md` — blob `4b2ebff68c8448b6a36815aa740543fb9c099255`.
+- The baseline also includes template measurement/rebuild docs, purple grade-grid handover/spec/progress docs, Material UI migration/target/tracker docs, technology foundation review, and project audit/progress notes; every file in the pinned tree is listed in §8 below.
+
+#### 6.1 Important version and authority qualification
+
+- Run #1967 used the older in-repository blobs for Phase 2, Phase 3, ADR-001, and ADR-002 listed above. These are not the later corrected blobs identified in Claude's review.
+- The baseline repository tree does **not** contain the V5 independent architecture document or the comprehensive FAR register under the paths reviewed later. Those sources belong to other refs/repository snapshots and must be reconciled separately; they must not be retroactively represented as files present in Run #1967.
+- The baseline README describes PDF export/printing and advanced tools as not yet complete, while the source tree at this commit contains PDF import/export/print code and scientific tool routes. This is a documentation/source discrepancy requiring reconciliation, not a reason to ignore the executable code or to assume every feature is production-accepted.
+- The source inventory proves that `LegacyImportService` and the legacy recovery documentation existed in this historical commit. Entry 027 later excludes legacy-app functionality, parity, migration/import, and compatibility obligations unless independently re-justified for the current project by the Owner. The existence of old code is not continuing authorization.
+- The exact contents of the run commit are fixed by the commit SHA and the full file/blob manifest; this entry does not copy source code verbatim into the discussion log.
+
+### 7. Reconciliation significance for the four-phase review
+
+The correct reading order from this point is:
+
+1. Establish Run #1967's pinned code baseline and its exact co-located documentation (this entry).
+2. Apply subsequent Owner decisions and later source changes chronologically, including Entry 027's abandonment of the legacy application and Entry 024's clarification that Phase 4 seven-engine integration was discussed but not approved.
+3. Distinguish code that existed at the baseline from requirements that were merely documented, features whose acceptance evidence was incomplete, and later architectural proposals.
+4. Compare the corrected later versions of P2/P3/ADR-001/ADR-002 and the separately located V5/FAR sources against this baseline without retroactively attributing those later documents to the run commit.
+5. Only after that historical and architectural reconciliation can the parties assess phase boundaries. No station planning or execution precedence is authorized by this entry.
+
+### 8. Complete repository tree manifest at Run #1967
+
+The following manifest covers all 99 tree entries returned by the recursive Git tree for commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Each SHA is the Git blob SHA for that exact path; binary assets are inventoried by blob SHA and byte size rather than decoded into this Markdown record. The tree response reported `truncated=false`.
+
+
+### `.github`
+- `.github/CODEOWNERS` — blob `86dc02720949d6dfd43a5467552cb1a5c48c0031` — 87 bytes
+- `.github/pull_request_template.md` — blob `818c62d42a77468697ad7f303cee5c66b1931f85` — 718 bytes
+
+### `.github/workflows`
+- `.github/workflows/artifact-audit.yml` — blob `216a8eb5208c5fbafe7f2dedee3800a3d1636076` — 7669 bytes
+- `.github/workflows/change-control.yml` — blob `845b964fdf723efecbd70c82632507f5f44a4997` — 884 bytes
+- `.github/workflows/controlled-apk-artifact-cleanup.yml` — blob `9e4d18bde87d6fcc8ad0cb886b47e4af84bd8a18` — 10257 bytes
+- `.github/workflows/flutter-ci.yml` — blob `fbbcef3b296ef3ce4fb205ba42b0819d5c3e0386` — 4448 bytes
+
+### `(root)`
+- `.gitignore` — blob `7af0f653145c944ebf5a5d50d22fcff80c89dd10` — 114 bytes
+- `FONT-INVENTORY.md` — blob `a81727fc1c0c0fbeb834708e10b6abf2986efa32` — 1320 bytes
+- `README.md` — blob `3c9b64acf3e9953e4d0fa7ec5a02790e48c4e514` — 6098 bytes
+- `REQUIREMENTS_SPEC_v1.2.md` — blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e` — 41359 bytes
+- `analysis_options.yaml` — blob `f9b303465f19b5fbf5ec669cd083c9cc38ecda9a` — 44 bytes
+- `pubspec.lock` — blob `43af45f422e572ec601671943a60b988bc193e2b` — 30171 bytes
+- `pubspec.yaml` — blob `2772b2d8fa2477fc210d3de1f637dfd93c0a60a1` — 1049 bytes
+
+### `assets/fonts`
+- `assets/fonts/aldewantom.ttf` — blob `2423dbdf1c9ee768f05c193fca38fbd115e48e47` — 59128 bytes
+- `assets/fonts/arial.ttf` — blob `3d6805dff02de4f12668b1733a6ca99e81b09e0c` — 774476 bytes
+- `assets/fonts/font.ttf` — blob `9fa22c9bb7d5a3633724c64d05e57c9e196f6a21` — 92448 bytes
+- `assets/fonts/font700.ttf` — blob `6e079475ba2022692d408f60d5d4897aeb8f372f` — 43852 bytes
+- `assets/fonts/g4_5899792387474983077.ttf` — blob `1c6dc85728453bc547766ae3882415c8c6e96ece` — 47736 bytes
+- `assets/fonts/nasa_n.ttf` — blob `d66b942647119cc201da63ed02f206ed91ac3b43` — 104608 bytes
+- `assets/fonts/nasa_soft154.ttf` — blob `66222d878bb88b5e2ad036498334d9f3a7230b8e` — 111748 bytes
+- `assets/fonts/nasa_soft160.ttf` — blob `f61bb5e6f3337a9ba36a50fea082e11b0186dac6` — 80048 bytes
+- `assets/fonts/nasa_soft44.ttf` — blob `9fa22c9bb7d5a3633724c64d05e57c9e196f6a21` — 92448 bytes
+- `assets/fonts/nasa_soft55.ttf` — blob `44ade9396589d95afb0e81fa11f2ccf30d573cfe` — 45448 bytes
+- `assets/fonts/s4_5904295987102353672.ttf` — blob `6233869d7678c603eb8f602100109ed57fc07221` — 48296 bytes
+- `assets/fonts/u4_5899792387474983078.ttf` — blob `52779af3322c35d8dfa5cdc828865b2e34c3637b` — 45200 bytes
+
+### `assets/images`
+- `assets/images/noon_home_background.png` — blob `70c471c7369fa15a5205333ed802f248c5de2b9c` — 1940404 bytes
+- `assets/images/noon_home_dark.png` — blob `1dd656b196278ab146b325f72deeb2b19b703136` — 147739 bytes
+- `assets/images/noon_home_light.png` — blob `9b198bb85427f31e47c0ceca4849d3684878fe05` — 1656257 bytes
+- `assets/images/school_logoV2.jpg` — blob `c480cfc2d7b9d0b46a774271a7b0c8701d694057` — 1973067 bytes
+- `assets/images/school_logo_noon.png` — blob `ccc004075452fc90913dcd318c56cdf657a4ad8d` — 2341712 bytes
+
+### `docs`
+- `docs/GRADES-ISSUE-1-PROGRESS.md` — blob `cbb29f319f1f6ff6b7dfb4a8b2094a94a09ff674` — 21835 bytes
+- `docs/UI-FOLLOWUP-PROGRESS.md` — blob `ff172f2f41f101af20f99fea329134b0f567d2a3` — 29314 bytes
+
+### `docs/architecture`
+- `docs/architecture/ADR-001-LICENSE-CENTER-AND-MONETIZATION.md` — blob `4bf3cd112abe0976d59217ce185380944d2da2f3` — 13414 bytes
+- `docs/architecture/ADR-002-PERMANENT-RELEASE-CONTROL-AND-IN-APP-UPDATES.md` — blob `7343cb346377b30058b7a37e5d52c7c8098efb28` — 10772 bytes
+- `docs/architecture/CUSTOMIZATION_AND_VISUAL_IDENTITY_REQUIREMENTS.md` — blob `41a04bcc7975a54509564bcfe2f32dd8d950d6c6` — 11626 bytes
+- `docs/architecture/MATERIAL_UI_MIGRATION_BATCH_PLAN.md` — blob `28b791b163478bb6a95e311a0bacea242dfd5b0f` — 39757 bytes
+- `docs/architecture/MATERIAL_UI_TARGET_ARCHITECTURE.md` — blob `66623a57d7fe894cda515193c80f2ed41fe7f7ff` — 21775 bytes
+- `docs/architecture/MATERIAL_UI_UNIFICATION_TRACKER.md` — blob `5a23f83ec280338da4651263d613e10eeae65394` — 120289 bytes
+- `docs/architecture/PHASE-2_5_SCOPE_AND_EXIT_GATE.md` — blob `7145ade7cd0d7c22c4ce3590bf0f33d756f108f0` — 7772 bytes
+- `docs/architecture/PHASE-2_ROADMAP_PROGRESS_AUDIT.md` — blob `97bf95cf1b88a28fbef06c2214145a348a54e0e3` — 41492 bytes
+- `docs/architecture/PHASE-3_EXECUTION_ROADMAP.md` — blob `53bedbf6406302a4fa174cde322acffeb730f389` — 16262 bytes
+- `docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_HANDOVER.md` — blob `9e63892d8d5ddabb4786fee48ea7bf72560034b5` — 8120 bytes
+- `docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_PROGRESS.md` — blob `9602eb878e69b7223115eccfc8f8f8ba737c9752` — 9461 bytes
+- `docs/architecture/PURPLE_GRADE_GRID_DYNAMIC_LAYOUT_SPEC_AND_EXECUTION_PLAN.md` — blob `55b73ba6dd50d67097d64bfe354ac18fa374d3e8` — 17100 bytes
+- `docs/architecture/TECHNOLOGY_FOUNDATION_REVIEW.md` — blob `aa691f79fa9b5a05621ed5ad79ebb952e69223ea` — 135926 bytes
+
+### `docs/architecture/reference`
+- `docs/architecture/reference/baseline_before_material_ui_migration.pdf` — blob `78ca299ee89c9550eb37f8e6e82606a82da33568` — 8461470 bytes
+
+### `docs/governance`
+- `docs/governance/CHANGE_CONTROL_POLICY.md` — blob `7a7545eabff1e74405959a5bb34e459bc03736a3` — 3125 bytes
+
+### `docs/legacy-app-recovery`
+- `docs/legacy-app-recovery/README.md` — blob `4b2ebff68c8448b6a36815aa740543fb9c099255` — 4528 bytes
+
+### `docs/plans`
+- `docs/plans/IMAGE_FEATURE_AND_REMOTE_UPDATE_FIVE_DAY_EXECUTION_PLAN.md` — blob `c05a5129ab5163f16c071d1872aa2141ae63845f` — 7916 bytes
+- `docs/plans/MATERIAL_UI_BATCH4_PROGRESS_AUDIT.md` — blob `56689bae4f17b5942fec8cc3d5d4dace8e374c9d` — 42203 bytes
+- `docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_INVESTIGATION.md` — blob `26e17f0589ee7dfa6a3dfe320182157167f0f339` — 83116 bytes
+- `docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_ROUND7_CI_EVIDENCE.md` — blob `99fa0a223923111b50f527e9c30b3d2af4227447` — 4024 bytes
+- `docs/plans/TEMP_DARK_MODE_ICON_VISIBILITY_ROUND8_RECOMMENDATION.md` — blob `ea2dc530c4ca2ba6eb480670f04e3863577fdf34` — 11189 bytes
+- `docs/plans/TEMP_PURPLE_TEMPLATE_FRAME_DELAY_INVESTIGATION.md` — blob `f2203a21aa56cd8baf123cc2b4ca9c6f77f13a29` — 45611 bytes
+
+### `docs/project`
+- `docs/project/PROJECT_AUDIT_REGISTER.md` — blob `6104428e828a60b179068edea7119b0209075478` — 167572 bytes
+- `docs/project/PROJECT_HANDOFF_AND_AUDIT_REGISTER.md` — blob `34298fd06a1526c123fdf5471769b525f0d0a5e4` — 131245 bytes
+- `docs/project/SESSION_HANDOFF_2026-12-06.md` — blob `d3a772fa4279e2ceac3bcd614e952c61bc69bea3` — 2863 bytes
+
+### `docs/rebuild`
+- `docs/rebuild/DYNAMIC_QUESTION_SIDE_PANELS.md` — blob `a08453f78089f31da8a1469a8f723e1654e4dcac` — 2536 bytes
+- `docs/rebuild/EXAM_TEMPLATE_MEASUREMENT_MAP.md` — blob `83c1de4ad9622eb5c24a9465edf118e863f3dc0f` — 5128 bytes
+- `docs/rebuild/PROGRAMMATIC_A4_TEMPLATE.md` — blob `d84984f8761b25dbd4b9025de1a0dee1436caa61` — 6133 bytes
+
+### `lib/app`
+- `lib/app/app_theme.dart` — blob `6d95a11c3f1e114e4af587ca9cc1b725d4521566` — 1566 bytes
+- `lib/app/exam_editor_app.dart` — blob `ac70dde116a81bd15bc9bffb263468a15268d569` — 3842 bytes
+
+### `lib/data`
+- `lib/data/app_storage.dart` — blob `7bc81537bbaf195dfb961be5c98804a76e846067` — 2477 bytes
+- `lib/data/backup_service.dart` — blob `227c4f6d00fc3c7586eace558c3a28719957f51f` — 6021 bytes
+- `lib/data/exam_database.dart` — blob `1180cb0ee79b938a7f6bf66c61654a8315cd906b` — 2942 bytes
+- `lib/data/legacy_import_service.dart` — blob `aff4d54e89d826a980d6fb562aacc8a5ca6cdde9` — 8572 bytes
+
+### `lib/features/editor`
+- `lib/features/editor/exam_editor_page.dart` — blob `11f1024b34ece9275b46ce5e03ee33458b8b3712` — 87731 bytes
+- `lib/features/editor/exam_management_pages.dart` — blob `015340275e663cecd9723f2a458abe394c846aa0` — 30761 bytes
+- `lib/features/editor/exam_tools_page.dart` — blob `eafd7d5423b21a0af49c2f69a4ff4ae6290aae9c` — 19823 bytes
+- `lib/features/editor/math_symbol_picker.dart` — blob `096f79dbe089b6e99aba25f0e9ee45fe1b446011` — 3339 bytes
+- `lib/features/editor/question_layout.dart` — blob `e99aa2f3d90f2556bcd69f4720fd48674fbdbf29` — 1845 bytes
+- `lib/features/editor/question_side_panels.dart` — blob `7679c0729f8c66fd841b4ad0cf7a6621118da616` — 13799 bytes
+- `lib/features/editor/question_template_picker.dart` — blob `6d3acff364c9da1854b0c71e39f0ee4b41ec1677` — 4618 bytes
+- `lib/features/editor/yemen_emblem.dart` — blob `7a4919c684447c1df0b518d7d4fd98668ffa752a` — 4646 bytes
+
+### `lib/features/exams`
+- `lib/features/exams/exam_home_page.dart` — blob `96ac3d113b2e975f2dd6fcf071e13aff91fab50d` — 37862 bytes
+
+### `lib/features/home`
+- `lib/features/home/noon_home_page.dart` — blob `9f4f2a2b5d5b29c0deb385cd119cf67e3cdd648d` — 26510 bytes
+
+### `lib/features/settings`
+- `lib/features/settings/settings_page.dart` — blob `f0cc7fff7754b268c23a77169961f169f1ff98a4` — 18344 bytes
+
+### `lib`
+- `lib/main.dart` — blob `8abf6762f5a2da4f517ce3f5cf7f2f575a214b6b` — 387 bytes
+
+### `lib/models`
+- `lib/models/exam_document.dart` — blob `c2de7278a9556f21ae9c5e9a781e0f1f266ea4ee` — 18186 bytes
+
+### `lib/widgets`
+- `lib/widgets/exam_grade_grid.dart` — blob `181b19f7653a36e173af2e459ecd80d3e9a0da96` — 9818 bytes
+- `lib/widgets/exam_paper_template.dart` — blob `eb5af2c2c85ef9e1044b8dbc1ce9ab31c5639df9` — 28962 bytes
+- `lib/widgets/purple_exam_template_painter.dart` — blob `63a410385c77a1abe4730fb570181e55241987fa` — 5569 bytes
+- `lib/widgets/samsung_style_date_picker.dart` — blob `5d891e289fe4485eb0f8acc48784759c3701fd8b` — 14193 bytes
+
+### `scripts`
+- `scripts/verify_change_scope.py` — blob `9f8de1a8a0875be9a755198b636ba0218448af35` — 2487 bytes
+
+### `test`
+- `test/app_storage_test.dart` — blob `101d8a01ddc2582dd9da39a369c47535210317de` — 2697 bytes
+- `test/bilingual_exam_test.dart` — blob `99d24f0298efc8041d610e4cc06a4bcae3d4e802` — 4827 bytes
+- `test/dark_mode_icon_visibility_diagnostic_test.dart` — blob `58e06eda2918743416173895b1eaabd982e67789` — 3413 bytes
+- `test/exam_document_test.dart` — blob `a54ba2e1063431e521309d4897a4c7edf8bcfbde` — 9308 bytes
+- `test/exam_grade_grid_test.dart` — blob `10a2a028231de861572ab2ae584b9b634deb6f99` — 5569 bytes
+- `test/exam_loading_transition_diagnostic_test.dart` — blob `666cd7b23facfc01efb1b8b392bf408f628affc8` — 7242 bytes
+- `test/exam_tools_page_test.dart` — blob `222c2f4415c990b19ce2dbed870265e6162bfab4` — 1363 bytes
+- `test/math_symbol_picker_test.dart` — blob `bf9ae9e3928da2cde6ff2105eb2466e7c82bec36` — 972 bytes
+- `test/noon_home_page_test.dart` — blob `81e3ed035630ca6dacd482f6b6a9104ae5b5b772` — 7432 bytes
+- `test/question_layout_test.dart` — blob `4ab67e1484a84154201c0a963b3ee0a33f7e680f` — 2607 bytes
+- `test/question_side_panels_test.dart` — blob `eb249757610e7a7072c9a758f1bfac77f184f869` — 9878 bytes
+- `test/question_template_picker_test.dart` — blob `750b14c026ad7d7ae049ab068765174183b697d4` — 1469 bytes
+- `test/settings_navigation_test.dart` — blob `430a80569023354eab24c6ed867f4dca67958d70` — 6480 bytes
+- `test/widget_test.dart` — blob `58fb0ec873f4543f162dc82c4ddcd6946da56c87` — 14550 bytes
+
+### `test/models`
+- `test/models/exam_document_test.dart` — blob `0c50f3c16539da2ac9ec081b8153742a4dbde599` — 5956 bytes
+
+
+### 9. Governance status
+
+- This entry records the Owner-directed baseline and verified evidence. It does not independently decide that every capability in §4 was fully accepted as a product requirement.
+- Entries 001–028 remain unchanged.
+- The only permitted mutation is this append to the discussion log on `docs/review-handoff-log`.
+- No changes are made to the original `Xhdkxnnd/exam-editor-pro` repository, the Run #1967 commit, the source files, the roadmaps, V5, FAR, ADRs, or any other document.
+- No stations, execution precedence, implementation, PoC, CI/build/APK run, or phase-boundary update is authorized.
+
