@@ -3576,3 +3576,177 @@ Antigravity believes a coherent four-phase update based on V5 is achievable, but
 
 **Execution and governance note:** Antigravity states that it did not modify GitHub files or the local repository. This entry records its review only. It does not approve Entry 031, establish agreement among the reviewers, amend any governing source, authorize implementation, define stations, or replace the Owner's final approval.
 
+
+
+### Entry 033 — 2026-12-27 — Claude independent review of Entry 031: V5 obligations across the four phases
+
+**Reviewer:** Claude  
+**Source:** User-provided file, `مراجعة مستقلة للمدخل 031 توزيع التزامات V5 على المراحل.txt`  
+**Review status:** Independent review; read-only; no GitHub or local repository modifications were performed by the reviewer.  
+**Scope note:** Claude states that it reviewed the V5 and FAR sections relevant to phase allocation, did not inspect code functionally or run tests, did not verify PR #38 status beyond its absence from the cited development branch, did not verify Antigravity's FAR §3/§56 discrepancy, and intentionally did not open links to the historical repository.
+
+#### 1. Overall conclusion
+
+Claude concludes that Entry 031 is useful as a framework of allocation principles but is not suitable for approval in its current form. Its general sequence—contracts and evidence, then implementation, then acceptance—is reasonable, but it omits documents that materially affect the allocation.
+
+The central unresolved owner decision is which production-allocation model governs Phases 2 and 3. Claude identifies a conflict between the Phase 2 basis approved on 2026-11-24 and V1.1, approved as a planning basis on 2026-12-26. Claude leans toward the 2026-11-24 Phase 2 basis because it is the text of the phase itself and requires explicit permission to change, while acknowledging that V1.1 is newer, owner-approved for planning, and consistent with FAR levels. Claude recommends that the owner resolve the conflict rather than silently preferring either model.
+
+#### 2. Source versions identified by Claude
+
+| Source | Branch | Blob |
+|---|---|---|
+| Review handoff log, Entries 020–031 | `docs/review-handoff-log` | `f66a7805` |
+| V5 | `fix/v5-master-architecture-review` | `cabce917` |
+| FAR | `phase-2-engine-map` | `9b03b650` |
+| V1.1 | `docs/noon-roadmap-v1` | `a0430169` |
+| Phase 2 roadmap/progress audit | `phase-2-engine-map` | `72104d7d` |
+| Phase 3 execution roadmap | `phase-2-engine-map` | `2a072981` |
+| Phase 2.5 scope and exit gate | `main` | `7145ade7` |
+| Requirements v1.2 | `main` | `f2111fc2` |
+
+Claude notes that Entry 031's Phase 2, Phase 3, and Phase 2.5 links point to the historical `Xhdkxnnd` repository, which the owner designated as historical rather than a replacement reference.
+
+Claude also identifies version drift:
+- Phase 2: Entry 021 cited `97bf95cf`; the later version is `72104d7d`.
+- Phase 3: Entry 022 cited `a39e263e`; later version `2a072981` (with another version `53bedbf6` on `main`).
+- ADR-001: Entry 020 cited `29817c84`; later version `817ab461` (and `4bf3cd11` on `main`).
+- ADR-002: Entry 020 cited `7343cb34`; later version `b8d868a5`.
+
+#### 3. Entry 031 review, item by item
+
+- **§1 — allocation pattern:** Accept with modification. It is a useful distinction between evidence types, not by itself a phase-allocation rule. V1.1 §4 and the 2026-11-24 Phase 2 basis both place actual production work in Phase 2.
+- **§2 — Phase 2 table:** Revise. The “E1 minimum plus contracts and evidence for E2–E7” model agrees with the 2026-11-24 Phase 2 basis but conflicts with V1.1 §§4.3–4.6 and §8.1; Entry 031 does not disclose this conflict.
+- **§2 — layers, contracts, systems, identity:** Accept with additions: cross-layer result/error contracts (V5 §2.2), PDF import as a distinct contract, IG-01…IG-08 and PF-CF-01…09/PF-E6 gates, and the CH-L1 hold (FAR §3 and IG-08 closure record).
+- **§2 — shared systems foundation:** The omission is problematic. FAR §3 says functional audit closure does not mean technical closure: Core has not met L1/L2 and PDF is not ready.
+- **§2.1 — Phase 2.5 obligations moved to Phase 2:** Incomplete. Missing unified traceability, deferred-items register, risk register, dependency map, evidence plan, Android package identity and signing keys (Phase 2.5 §§3.2, 3.4, 5).
+- **§2.2 — Phase 2 exit evidence:** Revise. It does not require on-device evidence for E1 or the exact CI commitment/operation required by the 2026-11-24 Phase 2 basis.
+- **§2.3 — legacy exclusion:** Accepts alignment with Entries 027 and 030, but notes that requirements v1.2 (§1.1, REQ-LEGACY-001/002/004), V1.1 (LEG-WP-001), and ADR-001/002 still conflict with that decision.
+- **§3 — Phase 3 table:** Objects to its form. It repeats Phase 2 rows in “implement” wording and does not define work packages with an owner, entry condition, and exit condition for each engine/system.
+- **§3.1 — teacher features:** Revise. Entries 021/022 place preparation in Phase 2 and implementation at the start of Phase 3. V1.1 §4.4 places image editing and question movement in Phase 2, while text enlargement (REQ-TEXT-005) is Phase 3 only.
+- **§3.1 — YouTube Sources 01/02/03:** Incomplete. Missing multi-page behavior, GRADING hold, protected template (TPL-WP-001), and the fact that preparation for Sources 02/03 has no place in Phase 2 under the cited model.
+- **§3.2 — license center:** Accept with addition: an early limited proof separating entitlement from data persistence (V1.1 §4.7, Waves 2 and 3).
+- **§4 — Phase 4:** Accepts its unapproved status, but not the proposed content. Final PDF/printing verification is a Phase 2 exit item in V1.1 §4.6; governance (V5 §19) and risk management (§22) are continuous obligations.
+- **§5 — ten rules:** Accepts them, especially rules 6, 8, and 9. Adds that audit or contract closure is not implementation closure, and implementation must not begin without authorization.
+- **§6 — unresolved issues:** Incomplete; omits the 2026-11-24/V1.1 conflict, the v1.2/Entry 027 conflict, and MS-040/046/068/071/072/073.
+- **§7 — sources:** Objects. Phase 2, Phase 3, and Phase 2.5 links point to the historical repository; FAR, V1.1, and requirements v1.2 are missing.
+
+#### 4. Three major omissions identified
+
+1. **V1.1:** It is absent from Entry 031. The owner approved it as a planning basis (§1.1, §8). Entry 026 warns that the wave plan is not the original four-phase plan; Claude says this justifies not following it automatically, but does not justify ignoring it.
+2. **Current implementation baseline:** Branch `dev/phase-2-v5-from-1967` at `3cdc7c56` contains acceptance contracts and a persistence commitment contract from PR #35–#37. PR #38 is not merged into that branch. The IG-08 record says it does not authorize Wave 1 start, and the log did not find a separate Wave 1 charter. Claude explicitly says this does not prove the work was unauthorized; the authorization basis needs documentation.
+3. **Future compatibility matrix:** FAR §50 is approved (2026-12-02); the matrix authored under it awaits owner review and is among Phase 2 obligations.
+
+#### 5. Proposed four-phase allocation
+
+**Phase 1 — Requirements (closed, frozen reference subject to change request)**
+- Keep requirements v1.2 as the requirements baseline.
+- Issue v1.3 to apply Entry 027 through the change procedure (§17).
+- Reword REQ-LEGACY-004 to protect current-project functions, not the old application.
+- Do not reopen the remaining requirements.
+
+**Phase 2 — Foundations, evidence, and first integrated product**
+- Four layers, Composition Root, repository contracts, and result/error contracts (V5 §2).
+- Central design/theme and responsive foundations (§§2.7–2.8), with contracts and a minimum implementation.
+- Boundaries of the four features (§3).
+- Genuine E1 minimum according to the 2026-11-24 Phase 2 basis.
+- E2–E7 contracts and proofs, including E3 and E5 gates.
+- Contracts for all five shared systems, and PDF import contract separate from generation and printing.
+- Identities (§11), current-project historical data, corruption, and restore concurrency (§12); owner to define supported data-version range.
+- FAR §50 future compatibility matrix.
+- Protected template and page geometry as contracts.
+- Governance from the start: ADR register, CI checks, CODEOWNERS (V5 §§19–20).
+- Unified traceability, dependency map, risk and deferred registers, and evidence plan.
+- Licensing, security, offline contracts, and proof separating entitlement from data.
+- Release/update control gate before the first public APK, as a separate evidence-backed path.
+- Phase exit with CI, Android-device, and PDF evidence; physical printing evidence wherever printing is claimed.
+
+**Phase 3 — Production completion and maturity**
+- Complete E1 and L3 for all engines and systems.
+- Text enlargement (REQ-TEXT-005).
+- Approved YouTube packages not pulled into Phase 2.
+- License center, administration panel, and release management if they remain in scope.
+- Security and entitlement tests, followed by a separate paid-launch decision.
+- Entry condition: Phase 2 closed and explicit owner authorization.
+
+**Phase 4 — Undefined**
+- Assign no obligations to it.
+- End-to-end journeys or combined tests may be mentioned only as candidates.
+- Do not place seven-engine integration in Phase 4 as an approved scope (Entry 024), while noting ADR-001 `817ab461` and ADR-002 §8 still assign it there.
+
+#### 6. Competing Phase 2/3 allocation models
+
+| Item | (A) 2026-11-24 Phase 2 basis | (B) V1.1 |
+|---|---|---|
+| E2–E7, L1 and L2 | Phase 3 (Phase 2 contracts/proofs) | Phase 2 |
+| Five shared systems, production L1/L2 | Scope named, levels not explicitly allocated | Phase 2 |
+| Image editing and question movement | Preparation in Phase 2, implementation early Phase 3 (Entry 021) | Phase 2 |
+| Table editor E7-WP-003 | Phase 3 | Phase 2 (Wave 3) |
+| Integrated PDF/printing acceptance | Phase 2 foundation, full completion in Phase 3 | Phase 2 exit |
+
+Claude's stated preference is model A, but it explicitly recommends an owner decision because model B is newer, owner-approved as a plan, and consistent with FAR levels. FAR §5 itself warns that L1/L2 classification does not implicitly amend Phase 2 scope.
+
+#### 7. Disposition of Phase 2.5 obligations
+
+Claude recommends:
+- Phase 2.5 §1 entry conditions (Phase 2 closure, evidence separation, E1 acceptance, release gate) become Phase 2 exit / Phase 3 entry conditions.
+- §§2 and 3.1 engine/technical decision map, E1/E4 boundaries, and WebView decision map close in Phase 2.
+- §§3.2 and 5 unified traceability for requirements, teacher features, and YouTube 01/02/03 belongs in Phase 2 and remains updated afterward.
+- §3.3 legacy boundary: old-app portion excluded; teacher features receive contracts and acceptance cases in Phase 2.
+- §3.4 dependency/migration/risk ownership and severity belong in Phase 2.
+- Schema v1 freeze without silent reinterpretation becomes a permanent constraint on V5 §12.
+- Package identity, signing, and update recovery belong to the Phase 2 release gate.
+- §3.5 commercial checkpoint content is reviewed in Phase 2, while its status as a gate remains an owner decision.
+- Deferred and risk registers belong in Phase 2.
+- Phase 3 roadmap, dependency map, and evidence plan are Phase 2 closure outputs.
+- Legacy L2 is excluded under Entry 027.
+- §6 feature assignment/deferment and explicit owner authorization to open Phase 3 are Phase 2 exit conditions.
+- The proposed approximately 30-day free experience, distinguished from a trial, belongs to a separate release path.
+
+#### 8. Gaps, overlaps, and unresolved dependencies
+
+Claude lists the following issues:
+- E2–E7 production allocation (Phase 2 vs Phase 3).
+- Legacy-retention requirements conflicting with Entry 027.
+- Seven-engine integration assigned to Phase 4 by ADR-001/002 despite Entry 024.
+- ADR-001 pre-Phase-3 commercial checkpoint conflicting with V5 Appendix E and later documents.
+- V5 approval status differs between V1.1 §2 and V5's own pending-approval statements.
+- Teacher-feature allocation differs across Entries 021/022/031 and V1.1 §4.4.
+- PDF/printing acceptance overlaps; V1.1 §4.6 places final verification at Phase 2 exit, while Entry 031 §4 suggests Phase 4.
+- PDF import omitted from Entry 031 §3.
+- Protected template and multi-page totals need explicit allocation (V1.1 TPL-WP-001; Entry 022).
+- UI-first (UI-WP-001) has unclear placement; Claude proposes Phase 2.
+- FAR §50 future compatibility matrix omitted.
+- REQ-Q-005 multi-page behavior remains proposed and must be linked to MS-072.
+- GRADING and multi-page total remain held.
+- 3D, CAS, JSME/WebView remain deferred rather than automatically assigned to Phase 4.
+- Merged Wave 1 code requires traceability to documented authorization; IG-08 alone does not authorize it.
+- Phase 2, Phase 3, V1.1, and Wave 0 documents outside `main` create source-governance risk.
+- User-data destination and storage folders remain unresolved (FAR §9.11; initial tree is not a final owner decision).
+
+#### 9. Owner decisions identified by Claude
+
+The first four block fixing the phase boundaries:
+1. Choose the governing Phase 2/3 allocation basis: 2026-11-24 Phase 2 basis or V1.1.
+2. Decide whether to issue requirements v1.3 to exclude the old application, through a documented change request.
+3. Establish V5 approval status item by item: V1.1 treats it as approved, while V5 itself says pending final approval and contains partially approved items.
+4. Select the governing branch/version for Phase 2, Phase 3, ADR-001, and ADR-002.
+
+Additional decisions:
+5. Teacher-feature placement.
+6. Authorization basis for merged Wave 1 code and PR #38.
+7. Whether a commercial checkpoint is required before Phase 3.
+8. Supported historical data-version range for current-project data under V5 §12.1.
+9. Define Phase 4 or leave it open.
+10. Resolve MS-040, MS-046, MS-068, MS-071, MS-072, and MS-073; each affects only its specified slice.
+
+#### 10. Review limitations
+
+Claude states:
+- No repository files were modified and no GitHub action was performed.
+- No tests were run and no functional code inspection was performed.
+- Only V5/FAR sections relevant to allocation were read, not every line.
+- PR #38 status was not verified beyond its absence from the cited development branch.
+- Antigravity's noted FAR §3/§56 inconsistency was not verified and was not treated as consensus.
+- Historical-repository links in Entry 031 were intentionally not opened.
+
+**Governance note:** Entry 033 records Claude's independent assessment only. It does not amend earlier entries, settle owner decisions, establish agreement among the reviewers, approve V5 in full, redefine the four phases, or authorize implementation.
