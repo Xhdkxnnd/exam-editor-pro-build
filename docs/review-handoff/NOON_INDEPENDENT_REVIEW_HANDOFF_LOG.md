@@ -3337,10 +3337,10 @@ No unresolved item is silently treated as approved by this proposal.
 
 **Reviewed references identified by Antigravity:**
 - Entry 031, lines 3162–3328, in this discussion log.
-- V5 master architecture, blob \`cabce9176060b4799c65f2238844fc544d2251cb\`.
-- FAR, blob \`9b03b6507059254298ce3b4666e7192ed2a541d5\`.
-- V1.1 roadmap, blob \`a0430169...\`.
-- Phase 2 and Phase 3 documents and ADR-001/002 versions, including versions on \`phase-2-engine-map\`.
+- V5 master architecture, blob `cabce9176060b4799c65f2238844fc544d2251cb`.
+- FAR, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`.
+- V1.1 roadmap, blob `a0430169...`.
+- Phase 2 and Phase 3 documents and ADR-001/002 versions, including versions on `phase-2-engine-map`.
 - Discussion log Entries 020–030, including Entry 029 (Run #1967 baseline) and Entry 030 (legacy application identity).
 
 #### 1. Overall assessment
@@ -3364,13 +3364,13 @@ These are Antigravity's findings and must be checked against the referenced sour
 **Objection 1 — Critical: omission of governing sources and use of older document versions**
 
 Antigravity states that Entry 031's source list does not adequately include:
-- FAR (\`9b03b650...\`), despite the direction in Entries 025/026 to use it alongside V5.
-- Entry 029 and Run #1967 (\`217a9cb4...\`) as the documented operational baseline.
+- FAR (`9b03b650...`), despite the direction in Entries 025/026 to use it alongside V5.
+- Entry 029 and Run #1967 (`217a9cb4...`) as the documented operational baseline.
 - Entry 030, which clarifies the identity and exclusion of the legacy application.
-- Entry 023 and \`REQUIREMENTS_SPEC_v1.2.md\`.
+- Entry 023 and `REQUIREMENTS_SPEC_v1.2.md`.
 - V1.1, Wave 0/IG-08, and PRs #35–#38.
 
-It also disputes the Phase 2 and Phase 3 source versions cited in Entry 031, claiming that newer versions exist in \`mmnmmn3232-stack/exam-editor-pro-build\` on \`phase-2-engine-map\` (Phase 2 SHA \`72104d7d...\`; Phase 3 SHA \`2a072981...\`) rather than the older \`Xhdkxnnd/exam-editor-pro\` versions.
+It also disputes the Phase 2 and Phase 3 source versions cited in Entry 031, claiming that newer versions exist in `mmnmmn3232-stack/exam-editor-pro-build` on `phase-2-engine-map` (Phase 2 SHA `72104d7d...`; Phase 3 SHA `2a072981...`) rather than the older `Xhdkxnnd/exam-editor-pro` versions.
 
 Antigravity argues that the omission risks treating the project as a greenfield implementation instead of reconciling the proposed allocation against Run #1967. It also argues that FAR specifications already marked ready or closed at specification level should be consumed rather than redundantly re-researched. It specifically calls out the FAR status of E1–E4 and E5–E7, the E5 C1–C4/F1–F4 scope excluding JSME and molecular structures from the first release, the 2D-only E4 scope, and the licensing timeline change it attributes to a later ADR-001 version.
 
@@ -3432,7 +3432,7 @@ For Phase 2.5 redistribution, it raises:
 
 Antigravity says the legacy-app exclusion is explicit in Entry 031's Phase 2 discussion but not repeated clearly for Phase 3's legacy parity level. It asks for an explicit distinction between excluded legacy parity/import obligations (including exam-editor-25, Tuall/save.xml, old LegacyImportService, and historical samples) and any independently justified migration/versioning needs for current Exam Editor Pro data.
 
-It also points to legacy-related remnants identified in Entry 029, including \`legacy_import_service.dart\`, \`docs/legacy-app-recovery/README.md\`, and a reference in \`question_template_picker_test.dart\`, as items whose disposition should be decided rather than silently deleted or treated as approved scope.
+It also points to legacy-related remnants identified in Entry 029, including `legacy_import_service.dart`, `docs/legacy-app-recovery/README.md`, and a reference in `question_template_picker_test.dart`, as items whose disposition should be decided rather than silently deleted or treated as approved scope.
 
 **Objection 9 — Medium: insufficiently precise V5 approval status**
 
