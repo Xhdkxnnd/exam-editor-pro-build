@@ -3935,3 +3935,91 @@ FAR لا يذكر V5 ولا Phase 4 ولا YouTube إطلاقاً. هذا يعن
 الخطوة التالية: ارفع خارطة المراحل V1.1 ومتطلبات المرحلة الأولى v1.2، وبعدهما أبني لك هيكل مصفوفة المصالحة وأول جدول تعارضات فعلي بين المصادر الأربعة.
 
 **Preservation note:** The three-part review above is recorded from the text supplied by the Project Owner. Its statements about file inspection, line counts, section contents, and source verification are attributed to Meta AI and have not been independently re-verified by this append operation. No earlier entry is changed; no source document or phase boundary is approved or modified by this record.
+
+### Entry 036 — `2026-12-27` — ChatGPT independent document review: reconciliation of the original four phases
+
+- **Author:** ChatGPT (architectural review; not a Project Owner decision and not an independent review by Gemini or Antigravity).
+- **Status:** Analytical findings appended at the Project Owner's explicit request. This entry is non-governing: it does not approve V5 as a whole, select model A or B, redefine any phase, authorize implementation, or supersede prior entries.
+- **Review scope:** V5, FAR, V1.1, the current Phase 2 and Phase 3 roadmaps, Requirements V1.2, the cancelled Phase 2.5 scope/exit gate, and Entries 021–035, with the A–J preparation methodology treated as a supporting preparation source rather than the four-phase roadmap.
+- **Source identity:** The review relied on the repository pins already recorded in the handoff/source register: V5 blob `cabce9176060b4799c65f2238844fc544d2251cb`; FAR blob `9b03b6507059254298ce3b4666e7192ed2a541d5`; V1.1 blob `a043016927b355751b1af51f8fa7ee6907977ba6`; Phase 2 roadmap blob `72104d7db78a3a85293ac8401b9063de4c817ab8`; Phase 3 roadmap blob `2a0729819c912e8411d0473b2c5a0de59b67e438`; Requirements V1.2 blob `f2111fc2f8999d3a4c9b521140ccbfb56772cc9e`; Phase 2.5 blob `7145ade7cd0d7c22c4ce3590bf0f33d756f108f0`; A–J methodology blob `8d60c13f260fc53ca032660fd59e968f7aa42bbc`. The handoff log itself was read from `docs/review-handoff-log`, blob `0f5c8366167dc0928e938f24913c11a3e5d2d63f`, immediately before this append.
+- **Important scope qualification:** The report was a document-level review. It did not re-run CI, inspect a device, prove runtime behavior, or authorize/perform repository implementation.
+
+#### 1. Overall finding
+
+The available documents are sufficient to prepare a reconciliation draft and an evidence-based conflict register, but not sufficient to approve final boundaries for all four original phases. The principal blockers are the A/B allocation conflict, incomplete reconciliation of V1.2 with Owner decision Entry 027, unresolved governing versions of ADR-001/002 and related phase records, and the fact that Phase 4 remains undefined and unapproved.
+
+The four-phase structure remains the target structure. V5 is an architectural reference to reconcile against that structure, not a replacement roadmap. The A–J document is a preparation methodology/package, not the four-phase execution roadmap and not authorization to invent a new phase structure.
+
+#### 2. Source and approval status
+
+- V5 identifies itself as a proposed governing architecture pending final approval. Its architectural content must therefore be separated into already-approved bounded decisions, proposed direction, and unresolved decisions. Neither the document's detail nor its recency makes the whole V5 approved.
+- V1.1 is explicitly an Owner-approved planning baseline, with planning approval only and no implementation authorization. Its approval is real and must not be dismissed as merely an unapproved reviewer proposal. However, its approval does not by itself prove that it replaced the original four-phase boundaries; Entry 026 expressly warns against treating the wave roadmap as the original phase plan.
+- FAR is essential for functional coverage, maturity levels, engine/system status, gates, constraints, and open obligations. A closed functional audit is not proof of production implementation or acceptance.
+- Source identity must be tracked by repository, branch, path, blob SHA, and approval scope. Filename equality is not enough; historical copies on `main`, development branches, and old repositories must not be silently mixed.
+
+#### 3. Architectural and functional coverage gaps
+
+The phase documents need an explicit crosswalk to V5's architecture and responsibilities, including:
+- Four logical layers and inward dependency direction; Composition Root ownership.
+- Application coordination, Repository/data-access boundaries, and state ownership.
+- E1–E7 responsibility boundaries and the five shared systems.
+- Document identity, page/question/grade identity, AssetId and reference integrity.
+- Document acceptance authority and the separation of editing intent, commands/history, persistence, page flow, and output.
+- Backup, restore, corruption, interrupted writes, and data consistency for NOON's own data.
+- Separate contracts and acceptance for PDF import, preview, output, physical print, and sharing.
+- Governance, ADR/change control, dependency/risk tracking, traceability, and evidence classification as continuous controls rather than work deferred wholesale to Phase 4.
+
+FAR's engine/system status must be represented with its exact maturity and gate meaning. In particular, the five shared systems' audit closure must not be restated as production completion; Command & History remains subject to its hold/gates, Page Flow has partial/open maturity, and PDF & Print is not thereby production-ready. Engine-specific scope restrictions and E3/E5 gates must remain visible rather than being flattened into a generic E2–E7 work item.
+
+#### 4. Overlaps and disputed feature allocation
+
+The following overlaps require explicit ownership and phase-exit criteria:
+- Teacher features: image editing, question movement/reordering, and `REQ-TEXT-005` text enlargement do not have identical engine/system dependencies and should not be bundled as one undifferentiated feature.
+- `E7-WP-003` table editor: distinguish core table structure/editing/preview from the still-open numeric aggregation decision `MS-071`.
+- PDF: distinguish import, preview, output, physical-print validation, and sharing. A successful PDF export is not physical-print acceptance.
+- Licensing: distinguish the early architectural proof that entitlement does not endanger data preservation from a complete License Center/admin implementation and from paid launch authorization.
+- YouTube Sources 01/02/03: their original source material and feature-level traceability need to be checked; do not assume every extracted feature is approved or assign all of them to Phase 3 without a scope/ownership crosswalk.
+- Governance, risk, dependency and deferred-work registers must be maintained during Phases 2 and 3; they must not be parked in an undefined Phase 4.
+
+#### 5. Cancelled Phase 2.5 obligations
+
+Cancelling Phase 2.5 as a separate phase does not cancel its deliverables. The obligations that still need explicit disposition include: unified engine/system map; requirements/feature traceability; teacher and YouTube scope boundaries; dependency/migration/risk analysis; deferred-work register; evidence and acceptance plan; Android package identity/signing/update continuity; data schema and data-protection/recovery contracts; and the bounded monetization-readiness review.
+
+The early release/update gate before any public APK remains distinct from the full License Center and paid activation. The former is a release-safety obligation; the latter are product/commercial capabilities. The old Phase 2.5 standalone Monetization-Ready gate should not be revived automatically where later governing records explicitly remove it.
+
+#### 6. Model A versus Model B
+
+- **Model A:** Preserves the original Phase 2 framing as research, contracts, feasibility, and bounded proofs, with production implementation of E2–E7 maturity work primarily in Phase 3. Its strength is continuity with the historical Phase 2 scope. Its weakness is tension with FAR's L1/L2 allocation and the later V1.1 planning baseline.
+- **Model B:** Uses V1.1's allocation of L1/L2 to Phase 2 and L3 to Phase 3. Its strengths are alignment with FAR's maturity allocation and the Owner-approved planning baseline. Its risk is that it materially expands Phase 2 relative to the earlier Phase 2 document and can be mistaken for an automatic replacement of the original phase boundaries.
+- **Reviewer's assessment:** Model B is more internally consistent with FAR and V1.1 as a planning allocation. That does not settle whether the Owner intended V1.1 to replace the historical Phase 2/3 boundary definitions. Entry 026 warns against conflating the wave plan with the original four-phase roadmap. The controlling question therefore remains for the Owner: does V1.1's planning approval also approve this redistribution as the new boundary of the original Phases 2 and 3, or is V1.1 a separate wave-level planning baseline to be reconciled with them?
+- FAR itself also requires careful reading where its early statement that L1/L2 ordering within Phase 2 is unresolved is compared with its later wave description L1 → L2 → L3. This should be recorded as a textual reconciliation item, not silently harmonized.
+
+#### 7. Provisional four-phase boundary picture (not a decision)
+
+- **Phase 1:** Retain V1.2 as the historical approved requirements baseline, but reconcile requirements that imply legacy-app parity against Owner decision Entry 027. Preserve independent NOON data-integrity, backup and recovery needs. Any formal V1.2 revision must follow the Owner's change-control decision.
+- **Phase 2:** Under either model, it must own architecture/functional reconciliation, contracts and boundaries, traceability, engine/system state and gates, data/document identity, dependencies, risk/deferred registers, and sufficient evidence planning. Whether it also owns L1/L2 implementation and the disputed teacher/table/PDF acceptance work depends on the Owner's A/B decision.
+- **Phase 3:** Under A, it carries the production implementation work deferred from Phase 2; under B, it primarily carries L3 maturity and remaining production/product capabilities. Teacher features, YouTube features, and License Center scope need their own explicit allocation.
+- **Phase 4:** Keep undefined and unapproved. Do not assign the seven-engine integration, final PDF/print acceptance, or unfinished governance work to it by assumption. Entry 024 records that the seven-engine integration proposal was discussed but not approved.
+
+#### 8. Owner decisions that cannot be inferred
+
+1. Whether V1.1's planning approval changes the original Phase 2/3 boundaries (A versus B).
+2. Which V5 decisions are approved, proposed, or still open at clause/decision level.
+3. How to formally reconcile V1.2 and Entry 027, including the status of legacy-related requirements.
+4. The purpose and boundaries, if any, of Phase 4.
+5. Final allocation of teacher features, E7-WP-003, PDF/print acceptance, YouTube sources, and License Center.
+6. The governing versions of ADR-001/002 and the disposition of remaining MS/PF/IG decisions.
+
+#### 9. Required checks before a final phase-boundary draft
+
+- Reconcile ADR-001/002 versions and their later Owner decisions; do not select a branch solely by its name or timestamp.
+- Read the A–J preparation outputs that support the V1.1 allocation, including scope, work-package, dependency, readiness and structuring registers.
+- Obtain and trace the original YouTube Sources 01/02/03 and the actual teacher-feature requirements.
+- Reconcile Run #1967 and subsequent PRs/branches against implementation and acceptance evidence; code presence or CI success alone is not functional/device/PDF/print acceptance.
+- Produce a source-to-obligation matrix with source pin, status, owner, phase responsibility, evidence class, conflicts, and Owner decision required.
+
+#### 10. Final recommendation
+
+Do not approve or write a final four-phase boundary document yet. First present the Owner with a concise decision sheet for A/B, V5 approval scope, Entry 027's effect on V1.2, Phase 4, and the disputed feature allocations. Then prepare the four-phase reconciliation draft from a traceable obligation matrix. No milestones, execution sequence, implementation, or repository changes to governing sources are authorized by this entry.
+
+**Preservation / correction note:** This entry records ChatGPT's analytical response, not Gemini's independent review and not a Council consensus. The report's conclusions remain subject to the source/version and evidence checks listed above. No earlier entry is edited. No Owner decision is inferred.
