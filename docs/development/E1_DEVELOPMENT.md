@@ -552,3 +552,42 @@ This exclusion applies to adding them as requirements from the YouTube-source li
 - **The remaining approved source features are mapped to E1 and their owning engines/systems** in §16.4.
 - **Six explicitly rejected source features remain excluded** under §16.5.
 - No code was modified, no tests were run, and no implementation/acceptance status is claimed by this documentation update.
+
+---
+
+## 17. Approved Level 1 Implementation Priority — G01–G16
+
+**Status:** Approved implementation-priority order. This order governs the sequencing of E1 Level 1 work; it does not change gap identifiers, levels, scope, or ownership.
+
+| Priority | Gap | Implementation focus | Ordering rationale |
+|---:|---|---|---|
+| 1 | **G02 — Device-independent page geometry** | Establish page geometry independently of device and screen dimensions. | Foundational page-space model for all subsequent spatial behavior. |
+| 2 | **G01 — Workspace and deterministic page bounds** | Define the workspace and the page's deterministic geometric bounds. | Establishes the area and limits within which E1 operates. |
+| 3 | **G03 — Page/display coordinate transforms** | Define accurate transforms between document/page coordinates and display coordinates. | Required for consistent rendering and input mapping. |
+| 4 | **G15 — Multi-page scene and identity/coordinate isolation** | Isolate page identity, elements, and coordinate spaces across the multi-page scene. | Prevents cross-page identity and geometry leakage. |
+| 5 | **G06 — Pointer-to-page coordinate mapping** | Convert pointer positions into page-space coordinates. | Makes touch and pointer input consistent with document geometry. |
+| 6 | **G12 — Content/overlay separation** | Separate canonical page content from selection, guidance, and transient interaction overlays. | Prevents editor-only visuals from becoming document content. |
+| 7 | **G07 — Hit testing** | Resolve the targeted element deterministically, including overlap and z-order. | Establishes reliable spatial targeting. |
+| 8 | **G08 — Single-element selection and deselection** | Implement the initial direct element-selection behavior. | Builds on reliable hit testing. |
+| 9 | **G09 — Interaction Router** | Route input to the correct interaction and prevent competing handlers from taking ownership. | Establishes a single, coordinated interaction entry point. |
+| 10 | **G14 — Interaction Commit/Cancel** | Define safe interaction completion and cancellation, including interrupted pointer/gesture termination. | Establishes the interaction lifecycle; supplementary requirement G43 is included here and is not a separate gap. |
+| 11 | **G13 — Change handoff to Document Core and Command & History** | Define how E1 submits proposed changes for document acceptance and command/history handling. | The accepted-change path must be established before implementing persistent manipulation workflows. |
+| 12 | **G10 — Move preview followed by one commit** | Preview movement transiently and commit one final change. | Depends on targeting, routing, lifecycle, and the accepted-change path. |
+| 13 | **G11 — Resize with element-type constraints** | Resize elements subject to constraints owned by or agreed with their content types. | Builds on the established interaction and change-acceptance path. |
+| 14 | **G16 — Page-boundary and invalid-geometry policy** | Define and enforce boundary behavior and rejection of invalid geometric values. | Closes edge cases and validity rules around spatial changes. |
+| 15 | **G04 — Workspace camera** | Complete zoom, pan, center, reset, and camera-bound behavior. | Extend the existing 1967 viewing behavior without rebuilding it; establish E1-owned camera behavior on the coordinate foundation. |
+| 16 | **G05 — Focal Zoom** | Zoom around a defined focal point while preserving the expected page-space anchor. | Depends on stable coordinate transforms and camera behavior. |
+
+### 17.1 Execution rules
+
+- This is an **implementation-priority order**, not a requirement to create sixteen isolated development phases. Related items may be delivered in coherent batches, provided their dependencies and acceptance conditions are respected.
+- The order does not imply that every gap must be implemented from scratch. Before changing each item, inspect the Run 1967 baseline and retain working behavior; implement or refactor only what is missing or insufficient.
+- G43 remains a supplementary acceptance requirement under G14, not a seventeenth Level 1 gap.
+- G13 must be resolved sufficiently before G10/G11 are implemented, so element manipulation does not introduce direct document mutations that later need architectural rework.
+- G04/G05 are late priorities because Run 1967 already provides zoom/pan behavior through `InteractiveViewer`. The goal is to establish and integrate E1's camera model, not to discard working baseline behavior or rebuild it without evidence.
+- This approved order does not authorize code changes by itself. Implementation begins only under the project's existing approval and verification process.
+
+### 17.2 Approval record
+
+The product owner approved this exact G01–G16 priority order on 2026-12-28. The approval changes sequencing only; no gap identifier, level, requirement, or cross-component ownership assignment is changed by this section.
+
