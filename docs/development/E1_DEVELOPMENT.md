@@ -20,6 +20,7 @@
 | 2026-12-28 | فحص قراءة فقط لخط أساس E1 في تشغيل 1967 | ملفات E1 المبينة في قسم جرد الكود | اكتمل الفحص الأولي؛ لا تغييرات برمجية ولا تشغيل اختبارات في هذه الجولة |
 | 2026-12-28 | مراجعة عقد G02 وتثبيت حدود ما يمكن استنتاجه من هندسة 1967 وسجل التدقيق | `exam_document.dart`، `exam_editor_page.dart`، مسارات PDF، سجل التدقيق الوظيفي | سُجلت الثوابت التصميمية والقرارات المفتوحة وقواعد توافق Schema v1؛ لا تغييرات برمجية ولا اختبارات |
 | 2026-12-28 | تتبع إنشاء العناصر وتسلسل الإحداثيات وعرضها واستيراد PDF في تشغيل 1967 | `exam_document.dart`، `exam_editor_page.dart`، `exam_paper_template.dart`، `purple_exam_template_painter.dart`، اختبارات نموذج المستند | حُسم التفسير الفعلي لإحداثيات Schema v1 على مستوى فضاء الصفحة القديم؛ بقيت الوحدة الرسمية المستقبلية والدقة العددية مفتوحتين؛ قراءة فقط دون تشغيل اختبارات |
+| 2026-12-29 | اعتماد NOON Page Point (NPP) كوحدة مرجعية للإصدارات الجديدة وتوحيد صياغة عقد G02 بعد الاعتماد | `E1_DEVELOPMENT.md` | تم توثيق الاعتماد وإزالة العبارات الشرطية السابقة؛ Schema v1 محفوظ دون تحويل؛ G02 ما تزال مفتوحة للتحقق والترحيل |
 
 ## جرد E1 في تشغيل 1967
 
@@ -670,7 +671,7 @@ G02 should ultimately demonstrate:
 
 **Current status: design review in progress; G02 is not closed.** The device-independent geometry principles can be carried forward as design constraints, but the complete contract cannot be frozen until P1, P2, P3, and P6 are checked against the actual legacy data paths.
 
-The coordinate trace is recorded in §19; numeric behavior and the proposed final contract are recorded in §20. Schema v1 compatibility is separated from the proposed future canonical unit. G02 remains pending unit approval and validation.
+The coordinate trace is recorded in §19; numeric behavior and the approved future canonical unit are recorded in §20. Schema v1 compatibility is separated from the approved NPP unit for new schema versions. G02 remains open pending migration design and validation.
 
 **Status discipline:** this section records a design review and proposed constraints only. It does not claim implementation, test execution, CI validation, device verification, or PDF validation.
 
@@ -783,7 +784,7 @@ The numeric plane matches the familiar A4 point dimensions, and a model comment 
 
 **P6 conclusion:** legacy behavior is established. Stored geometry is double pass-through; fractional creation/reflow values are retained; explicit geometry clamps are confined to generic PDF import; integer rounding is used for raster dimensions; view transforms do not mutate the model. This is source evidence, not executed numerical validation.
 
-### 20.2 Recommended future canonical unit
+### 20.2 Approved future canonical unit
 
 **Approved: NOON Page Point (NPP), defined as 1/72 of an international inch.** The product owner approved NPP on 2026-12-29 as the canonical page-geometry unit for new schema versions. Use the domain name NPP rather than making the document model depend on a PDF library. Its magnitude matches a conventional typographic/PDF point, allowing explicit physical page dimensions and direct mapping at the S5 output boundary.
 
@@ -807,7 +808,7 @@ Rationale: NPP is device-independent, framework-neutral, physically mappable, an
 
 ### 20.4 Schema v1 and future schema are separate contracts
 
-| Concern | Schema v1 compatibility | New schema, if NPP is approved |
+| Concern | Schema v1 compatibility | New schema using approved NPP |
 |---|---|---|
 | Unit | Unnamed application page-space values calibrated to nominal 595 × 842 | **NPP = 1/72 international inch (approved 2026-12-29)** |
 | Origin/axes | Top-left; +X right; +Y down | Same convention |
@@ -822,7 +823,7 @@ A migration must not merely rename v1 values as NPP. It must identify the legacy
 
 > Each page owns explicit device-independent page geometry. The origin is top-left; positive X extends right and positive Y extends down. Element rectangles are local to their page and independent of viewport, density, orientation, zoom, and pan.
 >
-> For new schema versions, the recommended canonical unit is NPP, subject to product-owner approval. Geometry uses finite binary64 values and is not rounded during editing, command processing, persistence, or restoration. Numerical tolerances are operation-specific. Integer rounding is permitted only at an explicitly defined raster-output boundary.
+> For new schema versions, the canonical unit is the approved NPP. Geometry uses finite binary64 values and is not rounded during editing, command processing, persistence, or restoration. Numerical tolerances are operation-specific. Integer rounding is permitted only at an explicitly defined raster-output boundary.
 >
 > Schema v1 remains a distinct compatibility format: unnamed application page-space values calibrated to the legacy 595 × 842 plane. Existing values must not be relabeled, rescaled, shifted, or interpreted as PDF points or Flutter logical pixels. Conversion requires explicit versioned migration and proven visual/geometric equivalence.
 >
