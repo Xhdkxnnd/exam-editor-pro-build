@@ -785,13 +785,13 @@ The numeric plane matches the familiar A4 point dimensions, and a model comment 
 
 ### 20.2 Recommended future canonical unit
 
-**Recommend NOON Page Point (NPP), defined as 1/72 of an international inch.** Use the domain name NPP rather than making the document model depend on a PDF library. Its magnitude matches a conventional typographic/PDF point, allowing explicit physical page dimensions and direct mapping at the S5 output boundary.
+**Approved: NOON Page Point (NPP), defined as 1/72 of an international inch.** The product owner approved NPP on 2026-12-29 as the canonical page-geometry unit for new schema versions. Use the domain name NPP rather than making the document model depend on a PDF library. Its magnitude matches a conventional typographic/PDF point, allowing explicit physical page dimensions and direct mapping at the S5 output boundary.
 
 - New schema page dimensions and element geometry would be expressed in NPP.
 - Exact ISO A4 is approximately 595.2756 × 841.8898 NPP. The legacy nominal 595 × 842 plane must not be relabeled as exact A4 points.
 - E1 maps NPP to Flutter logical display coordinates through a viewport transform. Screen size, density, orientation, zoom, and pan affect only that transform.
 - S5 maps accepted NPP geometry to PDF/print page geometry. It does not derive document dimensions from the viewport.
-- This is a **recommendation awaiting explicit product-owner approval**, not an already-approved migration or a claim about Schema v1.
+- This is an approved future-schema unit decision. It does **not** authorize an implementation change, migration of existing documents, or reinterpretation of Schema v1.
 
 Rationale: NPP is device-independent, framework-neutral, physically mappable, and suitable for non-A4 pages while keeping PDF as an output format rather than the owner of document geometry.
 
@@ -809,7 +809,7 @@ Rationale: NPP is device-independent, framework-neutral, physically mappable, an
 
 | Concern | Schema v1 compatibility | New schema, if NPP is approved |
 |---|---|---|
-| Unit | Unnamed application page-space values calibrated to nominal 595 × 842 | NPP = 1/72 international inch |
+| Unit | Unnamed application page-space values calibrated to nominal 595 × 842 | **NPP = 1/72 international inch (approved 2026-12-29)** |
 | Origin/axes | Top-left; +X right; +Y down | Same convention |
 | Values | Preserve existing numbers; no implicit conversion | Finite binary64 NPP values; no storage quantization |
 | Page dimensions | Preserve stored values; 595 × 842 is legacy default/rendering plane, not proof of physical A4 | Explicit physical width and height in NPP |
@@ -830,8 +830,24 @@ A migration must not merely rename v1 values as NPP. It must identify the legacy
 
 ### 20.6 G02 closure criteria and status
 
-Closure requires: (1) product-owner approval or replacement of NPP; (2) a versioned v1-to-new-schema migration design; (3) tests for fractional round trips, non-finite rejection, transform reversibility within documented tolerances, and zoom/pan non-mutation; (4) PDF-import edge tests, including the width-clamp boundary; (5) rendering of differing page sizes/densities; and (6) PDF page-size/placement validation independent of viewport size.
+Closure requires: (1) the approved NPP definition to be carried into the new-schema contract; (2) a versioned v1-to-new-schema migration design; (3) tests for fractional round trips, non-finite rejection, transform reversibility within documented tolerances, and zoom/pan non-mutation; (4) PDF-import edge tests, including the width-clamp boundary; (5) rendering of differing page sizes/densities; and (6) PDF page-size/placement validation independent of viewport size.
 
-**Status:** Schema v1 semantics and numeric behavior are established. P6 is resolved at the legacy-evidence level and the future precision policy is drafted. The NPP choice and final contract remain proposed, not approved. G02 remains **open** pending unit approval, migration design, and validation evidence.
+**Status:** Schema v1 semantics and numeric behavior are established. P6 is resolved at the legacy-evidence level and the future precision policy is drafted. NPP is **approved** as the canonical unit for new schema versions. G02 remains **open** pending the versioned migration design and validation evidence; unit approval alone does not close the geometry contract or authorize code changes.
 
 No code, tests, CI, device build, or PDF output was changed or executed.
+
+
+### 20.7 Product-owner decision record — NPP approval
+
+**Decision date:** 2026-12-29. **Decision:** Approved NOON Page Point (NPP), exactly 1/72 of an international inch, as the canonical page-geometry unit for new schema versions.
+
+**Scope and guardrails:**
+
+1. This decision applies to new schema versions and future canonical document geometry.
+2. Schema v1 remains unchanged: its values retain the legacy unnamed application page-space interpretation on the nominal 595 × 842 plane.
+3. No existing page or element values may be relabeled, rescaled, shifted, or silently migrated to NPP.
+4. Any v1-to-NPP conversion requires an explicit schema-versioned migration design, defined page mapping, and visual/geometric equivalence validation.
+5. This is an architectural/unit decision only. It does not authorize code edits, tests, builds, PDF changes, or migration execution.
+6. E1 owns page/workspace geometry and viewport mapping; S1 remains the authority for accepting/rejecting the complete document candidate; S5 owns PDF/print mapping from accepted NPP geometry.
+
+**Decision status:** NPP unit selection — **Approved**. G02 overall — **Open**, pending migration design and validation evidence.
