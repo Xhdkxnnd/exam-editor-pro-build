@@ -439,3 +439,107 @@ Six additional explicit requirements have been recorded as E1-G43 through E1-G48
 
 This is a documentation-only audit supplement. **No production code was modified, no tests were run, and no implementation or acceptance status is claimed.**
 
+
+
+---
+
+## 16. Supplemental Product Requirements — Visibility, Tables and Matching Questions
+
+**Purpose:** Record the approved E1-related features extracted from the three YouTube reference sources, after excluding the six features explicitly rejected by the product owner. This section distinguishes E1 spatial responsibilities from the semantic ownership of other engines and systems. It does not treat every product feature as a new E1 gap.
+
+**Evidence baseline:** production code at Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`, plus the existing E1 gap register G01–G48. This is a documentation update based on source inspection; no implementation or tests are claimed.
+
+### 16.1 E1-G49 — Element Visibility Management
+
+| ID | Level | Requirement | Baseline evidence and disposition |
+|---|---|---|---|
+| E1-G49 | Level 2 | **Element visibility management:** allow an authorized user to hide and show individual hosted page elements in the editor workspace. Visibility state must be explicit, deterministic, and preserved across save/reopen. Hidden elements must not intercept pointer hit testing or appear as visible editor content. The behavior of hidden elements in PDF export/print, imported-document projections, and other downstream outputs must be governed by an explicit product/document policy rather than inferred from the editor's visual state. | The inspected `ExamElement` model contains identity, type, geometry, content, formatting, and question-fragment fields, but no visibility field. The inspected canvas rendering path does not expose per-element visibility controls. No equivalent per-element visibility state was found in the inspected Run 1967 paths. This requirement is not covered explicitly by G01–G48. **New explicit E1 requirement.** |
+
+**Compatibility and ownership constraints**
+- Existing documents that do not contain visibility data must retain the current visible behavior; the default for legacy elements is visible.
+- The visibility representation and schema migration/versioning must be agreed with S1 Document Core and S3 Persistence before implementation. E1 must not independently reinterpret legacy document data.
+- E1 owns applying visibility to workspace rendering and spatial interaction. The canonical document state and persistence contract remain with S1/S3.
+- The effect of hidden elements on PDF/print output is intentionally left as a product/document policy decision coordinated with S5; this audit does not silently equate “hidden in editor” with “excluded from output.”
+- Visibility must not delete, detach, reorder, or otherwise mutate the underlying element or its owning question/content.
+
+### 16.2 Table hosting and editing inside questions — integration requirement, not a new standalone E1 gap
+
+**Approved product feature:** create and edit tables, manipulate rows and columns, edit and format cells, and host a table within a question.
+
+**Ownership split**
+- **E7 — Exam & Question:** owns the question association, logical table placement within the question's content structure, and question-level semantics/identity.
+- **The table/content owner (to be assigned explicitly in the relevant engine contract):** owns the table data model, row/column/cell identity, cell content and formatting semantics. E1 must not invent or own these semantics.
+- **E1 — Page & Canvas:** hosts the table as a spatial page item or hosted content surface; provides page placement, bounds, coordinate mapping, selection/hit testing, viewport interaction, and spatial resize/transform behavior only where permitted by the table contract.
+- **E2 — Text:** owns text editing behavior inside text-bearing cells when applicable; E1 must not take over caret, shaping, or text selection.
+- **S1/S2/S3:** govern accepted document changes, commands/history, and persistence.
+
+**Run 1967 finding**
+- The inspected renderer uses Flutter `Table` to display matrix cells for the `matrix` element. This is a display implementation for a mathematical matrix payload, not evidence of a general editable table feature.
+- No complete table data model or question-hosted table editing workflow was established in the inspected production paths.
+- Therefore, the existing matrix renderer must not be counted as implementation of the approved table feature.
+
+**Existing E1 gap coverage**
+- Spatial hosting, element bounds, coordinate mapping, hit testing, selection, gesture routing, preview/commit/cancel, and resize constraints are already represented across G01–G16 and relevant later interaction gaps.
+- Do not create duplicate E1 gap IDs for those generic spatial capabilities solely because a table uses them.
+- The table's semantic data model and cell editing are integration/ownership work for the owning content engine and E2, not new E1 responsibilities.
+
+### 16.3 Matching question (“صل”) — integration requirement, not a new standalone E1 gap
+
+**Approved product feature:** support a matching question whose items/options can be related through user-created connections.
+
+**Ownership split**
+- **E7 — Exam & Question:** owns the matching-question type, item identities, valid relationship model, answer semantics, scoring, and question-level ordering.
+- **E1 — Page & Canvas:** hosts the visual items and connection interaction; provides spatial hit testing, pointer/gesture routing, connection preview, cancellation, and rendering of committed connection geometry from the accepted question state.
+- **S1 — Document Core:** remains the sole authority that accepts or rejects the resulting candidate document change.
+- **S2 — Command & History:** owns the logical command and undo/redo behavior for adding, changing, or removing a connection.
+- **S3 — Persistence:** persists the accepted matching-question state through the approved document contract.
+
+**Run 1967 finding**
+- The inspected `ExamElement` model and question-management paths establish ordinary question elements, question grouping/segmentation, ordering, and marks.
+- No matching-question relationship model or complete connection interaction workflow was established in the inspected production paths.
+- Ordinary question rendering and the geometry tool's local shape gestures do not prove implementation of matching-question connections.
+
+**Existing E1 gap coverage**
+- General coordinate mapping, hit testing, selection, interaction routing, gesture arbitration, preview/commit/cancel, and interrupted-input handling are already represented by G01–G16 and G26/G43–G44.
+- Matching connections should consume those generic E1 capabilities; do not add duplicate gap IDs for a connection-specific use of the same interaction primitives.
+- Any additional E1-specific rendering or routing behavior discovered when the E7 matching-question contract is defined must be assessed against the existing register before a new gap is created.
+
+### 16.4 Other approved YouTube-source features and their disposition
+
+The following approved features remain part of the product scope, but this review does not create new E1 gap IDs for them:
+
+| Approved feature | E1 responsibility | Other owner / existing coverage |
+|---|---|---|
+| Unified selection mechanism | Common spatial selection and hit testing across hosted item types | Content semantics remain with E2–E7; existing selection/interaction gaps G07–G09, G17–G18, G26 |
+| Editing pen | Spatial input routing and rendering/hosting of the resulting interaction where it belongs to the page workspace | Tool-specific drawing semantics must be assigned to the relevant owner; related advanced interaction coverage includes G38/G42 |
+| Geometry board | Host/position the geometry surface and coordinate its page-space interaction | E4 owns geometry semantics; existing geometry and interaction contracts apply |
+| Show/hide page elements | Apply and manage per-element visibility in the workspace | New requirement E1-G49 above; S1/S3/S5 policy coordination required |
+| Insert tables into questions | Spatial hosting and interaction surface | E7 and the table/content owner own question/table semantics |
+| Edit tables in the page | Spatial hosting, bounds, hit testing and gesture routing | Table/content owner and E2 own cell/table content editing |
+| Matching question (“صل”) | Host items and spatial connections | E7 owns question and relationship semantics |
+| Add paragraphs and other elements | Host and position content items | E2 or the relevant content engine owns the content; existing element/coordinate/interaction gaps apply |
+| Add independent questions | Host question elements and their page placement | E7 owns question identity, order, marks and logical structure; 1967 already has question management and reflow |
+| Save questions and elements | No independent E1 persistence authority; E1 supplies changes through the accepted document path | S1/S2/S3; 1967 has direct save behavior, while the architecture contract gaps remain |
+| View/open PDF | E1 may host a preview surface when required | S5 owns PDF interpretation and output workflow; 1967 has PDF import/recovery paths |
+| Print/share PDF | No ownership of final PDF generation or sharing | S5 owns PDF/print/share; 1967 has PDF export and printing, while sharing was not established in the inspected paths |
+
+### 16.5 Explicitly excluded YouTube-source features
+
+The product owner explicitly excluded the following six items from the E1 requirements list. They must not be reintroduced as new E1 gaps through this source review:
+
+- Editing the paper header, its font, and its size.
+- Paper header and layout.
+- Page preview and zoom.
+- Zoom and page-view controls.
+- Page navigation.
+- Paper backgrounds.
+
+This exclusion applies to adding them as requirements from the YouTube-source list; it does not erase existing baseline functionality or previously recorded architecture/gap work that happens to share related terminology.
+
+### 16.6 Result and status
+
+- **One new E1 gap recorded:** E1-G49, Element Visibility Management, Level 2.
+- **Two approved integration features recorded without duplicate E1 gap IDs:** editable tables inside questions, and matching-question connections.
+- **The remaining approved source features are mapped to E1 and their owning engines/systems** in §16.4.
+- **Six explicitly rejected source features remain excluded** under §16.5.
+- No code was modified, no tests were run, and no implementation/acceptance status is claimed by this documentation update.
