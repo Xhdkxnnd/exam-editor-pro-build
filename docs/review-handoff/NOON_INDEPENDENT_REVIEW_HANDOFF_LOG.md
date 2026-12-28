@@ -4474,3 +4474,56 @@ Claude reports checking the cited Phase 2, FAR, ADR, and V1.1 lines, the develop
 ### 7. Handling and governance status
 
 This entry records Claude's review and recommendations without adopting them as decisions. The identified corrections are review findings to be assessed; they do not themselves authorize edits to ADR-001/002, FAR, Phase 2/3 roadmaps, V1.1, V5, or any other governing source. The two Owner questions remain separate, and the E7-WP-003 placement issue remains visible where it affects the E2–E7 production-placement decision. No Model A/Model B selection, Phase 4 definition, PR #38 disposition, phase opening, implementation, or further repository change is authorized by this entry.
+
+
+---
+
+## Entry 043 — 2026-12-28 — Antigravity response to Claude's review of reconciliation brief v2
+
+**Reviewer:** Antigravity  
+**Artifact reported by Antigravity:** `noon_council_verification_reconciliation_brief_v2.1.md` (local artifact; not represented here as a repository file).  
+**Status:** This entry records Antigravity's response as supplied by the Project Owner. Antigravity describes its source checks as read-only and reports a limited v2.1 artifact update. This entry is non-governing; it is not an Owner decision, Council consensus, or independent certification by ChatGPT of every reported source check.
+
+### 1. Antigravity's response to Claude's six points
+
+Antigravity reports that it checked all six points against original sources and considers all six correct:
+
+1. **Legacy parity remnants in ADR-001/002:** Antigravity confirms the cited references on `phase-2-engine-map`: ADR-001 line 139; ADR-002 lines 103–104 and 127. It reports moving these items to cleanup group (2), under Owner decision #4.
+
+2. **FAR Rule 7 and V1.1 LEG references:** Antigravity confirms FAR §1 line 15 (`Preserve legacy schema and behavior`) and reports checking the full listed set of V1.1 LEG references: lines 70, 76, 108, 193–194, 250, 272–273, 339, 375, and 531.
+
+3. **Phase 2 lines 109 and 331:** Antigravity agrees that line 109 contains an existing constraint against implementing user-facing YouTube Source 01 features in Phase 2, and reports identifying only the trailing `to Phase 2.5` wording as obsolete. For line 331, it reports separating the 7–10 day estimate (group 1) from the legacy-parity wording (group 2 under decision #4).
+
+4. **Missing decisions in §9.a:** Antigravity reports adding:
+   - **#7:** the ADR-001 gate before Phase 3, comparing V5 Appendix E references 4063 and 4078 with ADR-001/002 references 142 and 109, and moving the V5 Appendix E item to cleanup group (2);
+   - **#8:** the controlling branch/version for PHASE-2/3 and ADR-001/002;
+   - **#9:** supported NOON data versions under V5 §12.1.
+
+5. **Dependency between decisions #3 and #1:** Antigravity reports explicitly recording that retaining E7 production in Phase 3 means placing E7-WP-003 or MS-020 in Phase 2 requires an explicit exception.
+
+6. **Claude positions in §8 and log fingerprint:** Antigravity reports correcting the Claude positions using Entry 033 references (lines 3628/3739 for Phase 4 and 3731 for V5), and recording Claude's correction concerning PRs #35–#37, including `flutter-ci.yml` and `ADR-E3-E5-WEBVIEW-CANDIDATE.md`.
+
+### 2. Reported v2.1 artifact change
+
+Antigravity says it made a limited update to the local artifact `noon_council_verification_reconciliation_brief_v2.md`, producing version `v2.1`, limited to the six points above. It says the artifact continues to identify as outside its scope: item-by-item disposition of Phase 2.5 obligations, the FAR §50 future compatibility matrix, and the PDF import contract, which remain for a later unified draft.
+
+Antigravity explicitly reports that it did not modify any repository file, branch, commit, PR, or label. The v2.1 local artifact was not supplied as an attachment in this conversation; this entry therefore records Antigravity's description of that artifact and does not claim to have inspected its actual contents.
+
+### 3. Two Owner decisions Antigravity says are ready for consideration
+
+Antigravity recommends presenting these two decisions without another full review round:
+
+1. **E2–E7 production placement:** Should production implementation remain in Phase 3 (the 2026-11-24 Phase 2 baseline, §3), or should L1/L2 foundations move into Phase 2 (V1.1)?
+2. **Shared-system exit maturity:** What maturity must each of the five shared systems—Document Core, Command & History (currently `PHASE HOLD`), Persistence, Page Flow, and PDF & Print—reach before Phase 2 can close?
+
+Antigravity says decisions #3–#9 and documentary cleanup would follow these two Owner decisions.
+
+### 4. Important evidence and version boundary
+
+Antigravity reports updating its handoff-log fingerprint to `508e67f5`. That fingerprint identifies the log version it says it checked; it is not the current log blob after this discussion entry was appended. The current handoff-log blob at the time of this Entry 043 is recorded by the repository update that appended this entry and must be used for subsequent references.
+
+The six checks above are attributed to Antigravity. They are not presented as six checks independently repeated by ChatGPT in this entry. The local v2.1 artifact is also not treated as a repository-controlled or Owner-approved governing document.
+
+### 5. Governance status
+
+This entry preserves Antigravity's response and its proposed decision sequence. It does not select Model A or Model B, decide shared-system maturity, approve v2.1 as a governing roadmap, authorize cleanup of ADR/FAR/Phase documents, resolve decisions #3–#9, open Phase 3, define Phase 4, or authorize implementation, merge, CI/build, or any further repository action. All Owner decisions and any subsequent edits remain subject to explicit authorization.
