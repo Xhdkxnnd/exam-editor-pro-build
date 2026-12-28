@@ -979,3 +979,108 @@ Use uniform contain-fit mapping from the legacy effective 595 × 842 plane to ex
 **Conclusion:** Existing tests prove only default-plane page fixtures and basic imported-page/attachment round trips. They do not prove the existence or intended meaning of non-default persisted page dimensions, nor do they exercise full embedded-project restoration. The defensible default migration is therefore based on the effective 595 × 842 legacy rendering plane, not the serialized width/height fields or presumed source-PDF dimensions. Non-default metadata requires classification/provenance handling; embedded projects must converge through the same v1-to-NPP boundary. G02 remains open pending fixture design, provenance policy, and visual/geometric validation.
 
 No code, tests, CI, device build, database, or PDF output was changed or executed.
+
+
+### 20.11 Mandatory v1 compatibility and migration gateway — proposed contract
+
+**Review date:** 2026-12-29. **Legacy source baseline:** Run 1967, commit 217a9cb4169d6d64522e8ecfdbcd16417408a039. Read-only source review and architecture proposal; no implementation or tests.
+
+#### Why a single gateway is required
+
+The inspected Run 1967 source has these confirmed document-ingress paths:
+
+- **SQLite persistence:** ExamDatabase.all() maps database rows directly through ExamDocument.fromMap(), then caches the resulting objects.
+- **Embedded editable PDF project:** _restoreEmbeddedProject() restores embedded assets, reconstructs the document map, and calls ExamDocument.fromMap() directly before installing pages in the editor.
+- **Generic third-party PDF import:** this path creates legacy-shaped pages and elements from extracted text and raster backgrounds, then saves them through the editor.
+- **Editor save:** _document() copies widget.document.schemaVersion; the current editor therefore retains the incoming version instead of upgrading it.
+- **Serialization/cache:** ExamDocument.toMap() writes the model schema version; ExamDatabase.save() persists the object and updates the in-memory cache.
+
+A conversion hidden inside one importer would therefore be insufficient. The compatibility boundary must be centralized, and no v1 object may bypass it into the canonical runtime.
+
+#### Proposed contract: LegacyDocumentCompatibilityGateway
+
+The gateway is a single application-boundary service, not an E1-owned geometry engine. Its responsibilities are:
+
+1. Decode and validate the source envelope and document schema version.
+2. Identify the source format and available provenance without guessing missing facts.
+3. Decode the source document using the version-specific reader.
+4. Classify each page's legacy geometry profile using the source version and known renderer behavior.
+5. Convert eligible v1 page-space geometry into the canonical NPP model exactly once.
+6. Validate the complete converted document before exposing it to the canonical runtime.
+7. Return either a canonical document with migration provenance, or a structured failure/quarantine result. It must never return a partially converted document.
+
+E1 defines page-space mapping semantics; the gateway coordinates decoding and conversion; S1 remains the sole authority for accepting or rejecting a complete proposed document state. The gateway must not become a second document-acceptance authority.
+
+#### Required ingress/egress rules
+
+| Boundary | Required behavior |
+|---|---|
+| SQLite row read | Decode and migrate before returning a document or populating the canonical cache. |
+| Embedded editable PDF payload | Restore assets and decode the embedded document, then invoke the same gateway before editor installation. The PDF attachment's transport version is not a substitute for the inner document schema_version. |
+| Generic PDF import | Construct/import legacy content only as a boundary representation, then pass it through the gateway before canonical editing. Do not persist a v1 object directly. |
+| New document creation | Create directly in the canonical NPP schema; do not create a v1 document and migrate it as an unnecessary intermediate step. |
+| Editor state | Hold canonical NPP documents only. The editor must not preserve a legacy schema version from an ingress object. |
+| Save/persistence | Accept canonical documents only and write the current NPP schema version. A legacy object must fail the persistence precondition rather than be silently stored as canonical. |
+| Cache | Contain canonical documents only. Never cache a decoded-but-not-yet-migrated v1 object. |
+| Exported editable PDF | Embed the canonical document schema and its explicit transport-envelope version. A future export must not label an NPP document as v1. |
+
+#### Version and idempotency rules
+
+- Keep three version concepts distinct: (a) inner document schema version, (b) portable PDF/project envelope version, and (c) migration implementation/rule-set identifier. They are not interchangeable.
+- The exact integer for the first NPP schema version remains **TBD**; do not assume it is version 2 until the schema contract is approved.
+- Dispatch migration only from a recognized source schema to a recognized target schema. Unknown future versions must fail closed; never decode them as v1 by default.
+- A successful migration must emit the target schema version and a migration provenance record sufficient to identify the source schema and applied mapping rule.
+- The target version is the primary once-only guard: when the gateway receives a document already at the target version, it validates and returns it without reapplying the v1 transform.
+- Reprocessing the same v1 input with the same migration rule must produce equivalent canonical output. It must not accumulate scale or offset.
+- Persist the canonical result atomically. If conversion or validation fails, leave the original stored payload untouched and return a diagnosable failure. Do not overwrite the only recoverable source with a partial result.
+- Migration metadata must not be placed in arbitrary element content fields. Its final storage location (document envelope or dedicated persistence metadata) remains a schema-design decision.
+
+#### Page classification and conversion rules
+
+1. **Known Run 1967 Schema v1:** the inspected renderer uses the fixed effective 595 × 842 page plane and does not size the visible canvas from serialized ExamPage.width/height. For records proven to originate from this compatibility profile, use the effective 595 × 842 plane for page geometry conversion even if serialized width/height differ. Preserve original serialized dimensions in migration provenance/diagnostics; do not reinterpret them as custom physical dimensions.
+2. **Default-plane pages:** use the uniform contain-fit formula in §20.9 to map 595 × 842 into exact A4 NPP. Transform page-space element rectangles and separately stored page-scale text font sizes together.
+3. **Non-default stored dimensions:** for the known 1967 renderer profile, these are legacy metadata because the renderer ignored them; do not use them as the conversion source plane. If a record cannot be tied to the known renderer/schema compatibility profile, flag it for review rather than assuming the same rule.
+4. **Generic imported-PDF pages:** where the source is confirmed to be the 1967 generic-import path, the normalized background and extracted text overlays belong to the same effective 595 × 842 plane and are converted together. Do not reconstruct source PDF dimensions or re-import automatically.
+5. **Embedded project pages:** the embedded payload is a transport wrapper around a document. Apply the same inner-schema decoder, page classification, and v1-to-NPP mapping as database documents. Restore asset bytes/paths without scaling or altering their contents.
+6. **Nested engine-local data:** do not transform geometry-local coordinates, matrix rows/cells, chemistry semantics, LaTeX, image bytes, IDs, grades, question relationships, or arbitrary numbers in content. Any engine-owned metric proven to be page-scale must receive an explicit engine contract before conversion.
+7. **Invalid or ambiguous input:** reject/quarantine malformed payloads, non-finite geometry, unsupported versions, or records whose compatibility profile cannot be established. Preserve the original bytes/map for recovery and diagnostics. Never silently guess a page size or repair invalid values by arbitrary rounding/clamping.
+
+#### Atomic migration lifecycle
+
+Source bytes / database row / PDF attachment
+→ Envelope validation
+→ Schema-version dispatch
+→ Version-specific decode
+→ Page-profile classification
+→ Deterministic v1-to-NPP mapping
+→ Whole-document validation
+→ S1 acceptance boundary
+→ Canonical NPP document
+→ Atomic persistence / canonical cache
+
+This is the intended sequence, not an existing implementation. S1 acceptance remains authoritative; gateway validation is a prerequisite, not a replacement for S1.
+
+#### Contract invariants
+
+- No v1 document enters E1 editing, command/history, persistence, or PDF/print as a live canonical model.
+- No canonical NPP document is serialized with a v1 schema version.
+- Every ingress route uses the same version dispatch and migration implementation.
+- Migration is deterministic, version-guarded, atomic, and non-destructive to the recoverable source.
+- Page geometry and page-scale text metrics are transformed together under one page mapping.
+- Unknown schemas and ambiguous provenance fail closed; they are not silently treated as v1.
+- A migration failure cannot partially update the editor, canonical cache, or persisted record.
+- The gateway does not accept document candidates on behalf of S1.
+
+#### Open decisions and evidence still required
+
+1. Approve the exact NPP schema version and final location/shape of migration provenance.
+2. Define which source metadata reliably identifies the Run 1967 compatibility profile; the current v1 model has no renderer-build identifier or page-geometry profile field.
+3. Specify structured error categories and recovery/quarantine UX for unsupported, malformed, and ambiguous documents.
+4. Design fixtures for SQLite ingress, embedded PDF ingress, generic PDF import, idempotent repeat processing, atomic failure, and cache isolation.
+5. Define the S1 handoff and acceptance-result contract with the system owner; do not infer that gateway validation itself equals acceptance.
+6. Verify all document ingress paths in the full repository before implementation, including backup/restore or any other import route not covered by the inspected paths.
+7. Execute visual/geometric equivalence and PDF-output tests only under the agreed test authorization.
+
+**Recommendation:** adopt the single mandatory compatibility-gateway architecture. Keep the gateway in the application boundary, with a version-specific v1 decoder and deterministic page mapper, and make canonical NPP the only runtime/persistence representation. The proposal is ready for contract review but is not implementation authorization.
+
+**Status:** gateway architecture — proposed; exact target schema version, provenance representation, error contract, complete ingress inventory, and validation fixtures — open. G02 remains open. No code, tests, CI, device build, database, or PDF output was changed or executed.
