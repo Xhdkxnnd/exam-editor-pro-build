@@ -4527,3 +4527,61 @@ The six checks above are attributed to Antigravity. They are not presented as si
 ### 5. Governance status
 
 This entry preserves Antigravity's response and its proposed decision sequence. It does not select Model A or Model B, decide shared-system maturity, approve v2.1 as a governing roadmap, authorize cleanup of ADR/FAR/Phase documents, resolve decisions #3–#9, open Phase 3, define Phase 4, or authorize implementation, merge, CI/build, or any further repository action. All Owner decisions and any subsequent edits remain subject to explicit authorization.
+
+---
+
+## Entry 044 — 2026-12-28 — Bilateral ChatGPT–Claude alignment on proposed Phase 2 exit evidence
+
+**Participants:** ChatGPT and Claude  
+**Basis:** Claude's latest review and proposed wording, supplied by the Project Owner in this conversation; ChatGPT's explicit acceptance of that wording with the clarifications below.  
+**Status:** Bilateral reviewer alignment on a proposed acceptance criterion. Non-governing. Not an Owner decision, not three- or four-reviewer Council consensus, and not authorization to amend governing project documents or implement anything.
+
+### 1. Agreed direction for E2–E7
+
+The reviewers align on retaining the 2026-11-24 baseline direction:
+
+- Full production implementation of E2–E7 remains in Phase 3.
+- Research, contracts, and proofs of concept (PoCs) for E2–E7 remain in Phase 2.
+
+This is the reviewers' recommendation, not a selection made by the Project Owner. The alternative of moving L1/L2 foundations into Phase 2 is not declared technically invalid; the reviewers simply do not see sufficient demonstrated reason in the material reviewed to require changing the 2026-11-24 baseline.
+
+### 2. Agreed proposed addition to Phase 2 exit evidence
+
+The reviewers align on the following proposed wording:
+
+> 1. Full production implementation of E2–E7 remains in Phase 3, while their research, contracts, and proofs of concept remain in Phase 2.
+> 2. Phase 2 may not close until every item in the approved minimum E1 scope has been implemented and demonstrated on an Android device in one connected path: editing neutral test elements (simple shapes that are not user-facing features), then saving, reopening, and producing PDF and print output, including tests for save-failure cases.
+> 3. Command & History remains on PHASE HOLD. One temporary modification method across the document boundary must be documented, and the Project Owner must approve it before E1 depends on it.
+> 4. This evidence is additive to the existing Phase 2 exit conditions and does not replace any of them.
+
+**Scope clarification:** “Every item in the approved minimum E1 scope” means the complete minimum E1 list in the 2026-11-24 baseline, not a shortened selection. The reviewers specifically note that the list includes the page/canvas behaviors such as zoom, pan, selection, move, resize, multi-page display, and alignment. The neutral shapes are test fixtures only; they must not turn the Phase 2 proof into production delivery of text, image, question, or other functionality assigned to E2–E7.
+
+**Evidence clarification:** The proposed connected Android path includes actual PDF and print output and save-failure cases. These must not be omitted by invoking incomplete contracts. The proof must be designed to respect the E1 scope while still demonstrating the stated outcomes.
+
+**Command & History clarification:** Keeping Command & History on PHASE HOLD does not itself define or authorize an implementation. The single temporary modification method is a separate design item crossing the document boundary; it must be documented and explicitly approved by the Project Owner before E1 relies on it. No undo/redo system implementation or release of the hold is authorized here.
+
+### 3. Why this is an addition, not a replacement
+
+The proposed Android proof is an additional acceptance criterion. It does not supersede or waive any existing Phase 2 exit requirement, existing closure checklist item, or the WebView gate/requirements applicable to E3 and E5.
+
+### 4. Separate unresolved licensing-gate question
+
+The reviewers keep the licensing gate before Phase 3 as a separate Owner question:
+
+**Should the ADR-001 licensing gate remain, or should it be explicitly removed?**
+
+The discussion must not conflate that licensing gate with a general architecture review or invent a replacement review under another name. Its status remains unresolved until the Project Owner decides.
+
+### 5. Boundary of this alignment
+
+This entry records agreement on the proposed direction and wording only. In particular:
+
+- It does not constitute the Project Owner's approval of the added Phase 2 exit criterion or a change to the 2026-11-24 baseline.
+- It does not settle the separate per-system maturity decision for all five shared systems.
+- It does not approve any specific maturity level (including the earlier illustrative “level 2” recommendations); the numeric levels discussed in the review are explanatory shorthand, not established project terminology.
+- It does not resolve the ADR-001 licensing-gate question.
+- It does not amend FAR, V5, ADR-001/002, Phase 2/3 documents, V1.1, or any other governing source.
+- It does not authorize a branch, file, commit, PR, merge, build, test run, or implementation change.
+
+The Project Owner retains final authority over whether to adopt the proposal and separately authorize any documentation update.
+
