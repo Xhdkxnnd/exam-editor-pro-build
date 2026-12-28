@@ -389,3 +389,53 @@ E1 يتعامل حالياً مع مسارات الملفات مباشرةً ف�
 - **لم يُنفذ أي تعديل برمجي أو اختبار في جولة الحصر هذه.**
 
 هذا الحصر يحدد ما ينقص E1. لا يحدد ترتيب التنفيذ، ولا يحسم نقاط P1–P8، ولا يعلن اعتماد مستويات التدقيق نهائياً؛ تصنيف المستويات في سجل التدقيق ما زال موصوفاً بأنه مقترح وغير مغلق كتعريف قبول نهائي.
+
+---
+
+## 15. Supplemental Gap Review — Input Lifecycle, Keyboard, Semantics and Touch Targets
+
+**Review purpose:** Identify E1 requirements that were not stated explicitly in the original G01–G42 inventory, after checking the production baseline and the governing architecture/audit sources.
+
+**Evidence baseline:** commit `217a9cb4169d6d64522e8ecfdbcd16417408a039` only. This is a source inspection; no code, tests, CI, APK or device behavior was changed or executed.
+
+### 15.1 Verified additional requirements
+
+| ID | Level | Additional requirement not explicit in G01–G42 | Baseline evidence and disposition |
+|---|---|---|---|
+| E1-G43 | Level 1 | **Interrupted pointer/gesture lifecycle:** every active interaction must terminate safely on normal completion, recognizer cancellation, pointer cancellation, loss of input ownership, route interruption or relevant lifecycle interruption. A canceled operation must discard transient preview and must not commit a partial document mutation. | `exam_editor_page.dart` contains no canvas pointer lifecycle handler; the element `GestureDetector` at approximately line 1649 has no interaction callbacks. `exam_tools_page.dart` has geometry `onPanStart/onPanUpdate/onPanEnd` around lines 291–292 but no `onPanCancel`. The existing G14 covers generic Commit/Cancel, but does not explicitly enumerate interrupted pointer lifecycle and its recovery invariant. **Additional explicit requirement.** |
+| E1-G44 | Level 2 | **Concurrent pointer and gesture arbitration:** define behavior for multiple active pointers and competing input streams, including the distinction between two-pointer camera gestures and element manipulation. Define which operation owns each pointer, when a gesture may be canceled or handed off, and how simultaneous device input is handled. | E1 uses `InteractiveViewer` for zoom/pan (around line 1433), but no E1-owned policy for concurrent pointers or arbitration between camera and future element-editing gestures was found. G26 covers general gesture arbitration but does not explicitly state multi-pointer concurrency and ownership. **Additional explicit requirement; not evidence that Flutter's existing camera gesture is absent.** |
+| E1-G45 | Level 2 | **Keyboard-operable workspace:** provide a focusable workspace and defined keyboard operations for reaching/selecting elements, moving or adjusting them, confirming/canceling operations, and invoking equivalent commands where appropriate. Focus must not be trapped or stolen from E2 text editing. | In `exam_editor_page.dart`, the identified `FocusNode` instances are for title/subject metadata; no workspace-level Focus/Shortcuts/Actions or keyboard element-navigation model was found in the inspected E1 files. V5 does not specify keyboard workspace behavior. G32 states accessibility alternatives generally but does not define keyboard operation. **Additional explicit requirement.** |
+| E1-G46 | Level 2 | **Per-element accessibility semantics:** expose page and hosted elements as individually understandable and navigable semantic items, with meaningful labels/roles/bounds and supported actions; keep selection and transient editor overlays distinguishable from canonical content. | `exam_paper_template.dart` has one aggregate `Semantics` container (around lines 70–100) whose label concatenates template text and question strings around a `CustomPaint`. No individually addressable semantic node per hosted element was found in the inspected E1 rendering path. G32 covers accessibility alternatives but does not specify a scene-level semantic tree. **Additional explicit requirement; existing aggregate page semantics are acknowledged, not ignored.** |
+| E1-G47 | Level 2 | **Zoom-independent effective interaction targets:** define minimum usable screen-space hit areas for selection and transform handles, independent of the element's page-space geometry and current zoom. Resolve overlap between adjacent handles/targets deterministically. | No transform handles or explicit screen-space target-size policy exist in the inspected E1 baseline. G19/G31 cover handles and touch ergonomics generally, but do not state a measurable effective hit-area rule across zoom levels. **Additional explicit requirement for the future interaction system.** |
+| E1-G48 | Level 2 | **Non-drag alternatives for drag operations:** any core operation otherwise requiring a continuous drag should also have an accessible single-pointer alternative where the operation is not inherently spatial (for example select-then-tap destination, nudge controls, or numeric positioning). | The current baseline has no general element-drag editing, so this is a forward requirement, not a claim of a current broken workflow. G32 says alternatives to gesture-only interaction but does not explicitly require alternatives to dragging. W3C WCAG 2.2 SC 2.5.7 is used as a design reference for this interaction principle; its formal scope is web content and is not asserted here as a native Flutter conformance claim. **Additional explicit requirement.** |
+
+### 15.2 Explicitly not promoted to E1 requirements
+
+- **Stylus pressure, tilt, hover, barrel buttons and eraser behavior:** Flutter exposes device-specific pointer data, but the inspected NOON architecture and E1 audit do not establish these as product requirements. Keep them as optional capabilities pending an explicit product decision; do not make them a Level 1 or Level 2 acceptance blocker by default.
+- **A fixed numerical target-size threshold:** W3C publishes 24 CSS-pixel minimum and 44 CSS-pixel enhanced criteria for web content. These values must not be copied mechanically into Flutter logical pixels. E1 must define and test an appropriate screen-space target policy for its supported devices and interaction modes.
+- **A separate clipboard/copy-paste engine requirement:** ownership and behavior must be coordinated with E2 and the other content engines; it is not added as an independent E1 gap in this review.
+
+### 15.3 Source and reference traceability
+
+**Repository source inspected**
+- Baseline: `217a9cb4169d6d64522e8ecfdbcd16417408a039`.
+- `lib/features/editor/exam_editor_page.dart`: workspace focus nodes, `InteractiveViewer`, and element `GestureDetector`.
+- `lib/features/editor/exam_tools_page.dart`: geometry pan lifecycle.
+- `lib/widgets/exam_paper_template.dart`: aggregate `Semantics` around the custom-painted template/content.
+- Governing architecture: `docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md`, especially §4.1 E1 and Shared Presentation Foundations.
+- Functional audit: `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`, especially §§4.1–4.3 and E1 accessibility/gesture requirements.
+
+**External technical references**
+- Flutter pointer and gesture lifecycle: https://docs.flutter.dev/ui/interactivity/gestures
+- Flutter `GestureDetector.onPanCancel`: https://api.flutter.dev/flutter/widgets/GestureDetector/onPanCancel.html
+- Flutter `PointerCancelEvent`: https://api.flutter.dev/flutter/gestures/PointerCancelEvent-class.html
+- Flutter `PointerEvent` device and coordinate model: https://api.flutter.dev/flutter/gestures/PointerEvent-class.html
+- W3C WCAG 2.2 dragging movements (design reference only; web-content scope): https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+- W3C WCAG 2.2 target size and concurrent input criteria (web-content scope): https://www.w3.org/TR/WCAG22/
+
+### 15.4 Result of supplemental review
+
+Six additional explicit requirements have been recorded as E1-G43 through E1-G48. They do not replace or renumber G01–G42. G43 is a Level 1 interaction-safety requirement; G44–G48 are Level 2 requirements. Device-specific stylus features remain optional and are not counted as gaps.
+
+This is a documentation-only audit supplement. **No production code was modified, no tests were run, and no implementation or acceptance status is claimed.**
+
