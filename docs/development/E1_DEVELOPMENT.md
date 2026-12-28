@@ -18,6 +18,7 @@
 | التاريخ | العمل | الملفات المتأثرة | النتيجة |
 |---|---|---|---|
 | 2026-12-28 | فحص قراءة فقط لخط أساس E1 في تشغيل 1967 | ملفات E1 المبينة في قسم جرد الكود | اكتمل الفحص الأولي؛ لا تغييرات برمجية ولا تشغيل اختبارات في هذه الجولة |
+| 2026-12-28 | مراجعة عقد G02 وتثبيت حدود ما يمكن استنتاجه من هندسة 1967 وسجل التدقيق | `exam_document.dart`، `exam_editor_page.dart`، مسارات PDF، سجل التدقيق الوظيفي | سُجلت الثوابت التصميمية والقرارات المفتوحة وقواعد توافق Schema v1؛ لا تغييرات برمجية ولا اختبارات |
 
 ## جرد E1 في تشغيل 1967
 
@@ -34,7 +35,7 @@
 - `ExamDocument`: هوية المستند وعنوانه ومادته وتاريخ إنشائه وإصدار المخطط والصف والصفحات وإعدادات الورقة ولغة الامتحان ونوعه وشهر الاختبار.
 - `ExamPage`: العرض والارتفاع، وعلامة `isImportedPdf`، وقائمة العناصر.
 - `ExamElement`: الهوية والنوع والموقع والحجم والمحتوى وحجم الخط والتنسيق والمحاذاة وتسميات جانبي السؤال وهوية مجموعة السؤال وترتيب الجزء وعدد الأجزاء.
-- إحداثيات المستند منطقية بوحدة النقاط على مساحة A4 مقدارها 595 × 842.
+- تظهر في خط الأساس قيم افتراضية 595 × 842 وتُستخدم في مسارات العرض الحالية، لكن لا يُعد ذلك وحده قراراً معمارياً مثبتاً بأن وحدة الصفحة المرجعية هي PDF points أو أن جميع الصفحات A4. وحدة القياس وأصل الإحداثيات واتجاه المحاور ما تزال قرارات مفتوحة وفق سجل التدقيق.
 - النماذج توفر `toMap()` و`fromMap()` لحفظ واسترجاع البنية.
 
 ملاحظة: أبعاد `ExamPage.width/height` محفوظة في النموذج، لكن لوحة المحرر نفسها مبنية حالياً على 595 × 842 ثابتة؛ لم يظهر أن أبعاد الصفحة المخزنة تتحكم في أبعاد العرض.
@@ -591,3 +592,83 @@ This exclusion applies to adding them as requirements from the YouTube-source li
 
 The product owner approved this exact G01–G16 priority order on 2026-12-28. The approval changes sequencing only; no gap identifier, level, requirement, or cross-component ownership assignment is changed by this section.
 
+
+
+---
+
+## 18. G02 — Page Geometry Contract Review (Design Review, Not Implementation)
+
+**Review date:** 2026-12-28  
+**Baseline:** Run 1967, commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`.  
+**Review mode:** Read-only source and document review. No production code was changed and no tests, CI jobs, device runs, or PDF output validations were executed.
+
+### 18.1 Findings established from the inspected baseline
+
+- `ExamPage` stores `width` and `height`; the values participate in model serialization and restoration.
+- The editor's general paper-canvas path uses fixed dimensions of 595 × 842 rather than deriving the canvas dimensions from the active page's stored dimensions.
+- The zoom/fit path also uses 595 × 842 when calculating page fit and centering.
+- Element positions and sizes are scaled for display; the inspected path does not establish a complete, explicit, reversible page/display coordinate-transform contract.
+- PDF import normalizes extracted text geometry using 595 / source-page-width and 842 / source-page-height, then creates a 595 × 842 page. This can change the geometric proportions of non-A4 source pages.
+- Imported PDF backgrounds are displayed on the normalized 595 × 842 canvas.
+- PDF export captures a raster image from the editor view and places it on an A4 PDF page. The inspected export path does not preserve arbitrary per-page dimensions as PDF page geometry.
+- These are source-code observations only. They do not prove runtime fidelity, visual equivalence, or actual PDF output quality.
+
+### 18.2 Important correction: the canonical page unit is not established
+
+The earlier wording in §2 that described document coordinates as logical points on a 595 × 842 A4 surface was too definitive. The code establishes that 595 × 842 is the current default and a value used by important rendering/import/export paths; it does **not** establish that PDF points are the approved canonical unit for all page geometry.
+
+The functional audit leaves the following decisions open:
+
+- **P1 — Coordinate origin and axis direction:** the canonical origin and positive axis directions must be stated explicitly.
+- **P2 — Canonical page unit:** do not adopt PDF points or migrate stored values to that unit without compatibility evidence.
+- **P3 — Schema v1 interpretation:** existing values must not be silently reinterpreted or rescaled.
+- **P6 — Numeric precision and rounding:** define precision and rounding rules only after examining actual creation, storage, rendering, import, and export paths.
+
+### 18.3 Proposed G02 invariants
+
+The following are proposed design invariants for G02; they are not yet an approved implementation contract:
+
+1. Page geometry is independent of device resolution, pixel density, window size, and orientation.
+2. Each page has its own local dimensions.
+3. Element positions and sizes belong to page space and do not change when the view zooms or pans.
+4. Mapping page geometry to screen geometry belongs to the rendering/transform path; it must not mutate document geometry.
+5. The rendering engine must not assume every page is A4.
+6. Existing document data must not be silently reinterpreted or rescaled.
+7. PDF page geometry is owned by PDF & Print and must not be derived from the editor camera or screen dimensions.
+
+### 18.4 Schema v1 compatibility guardrails
+
+Pending evidence and an explicit migration decision:
+
+- Preserve legacy stored numeric values as-is.
+- Do not multiply legacy element coordinates by a conversion factor merely because a new canonical unit is later selected.
+- Do not automatically rewrite stored page `width` or `height`.
+- Treat 595 × 842 as the current compatibility/default geometry, not as proof of a universal page size or canonical unit.
+- Any future conversion requires an explicit migration path and tests demonstrating before/after visual and geometric equivalence.
+
+### 18.5 Ownership boundaries
+
+- **E1:** page-space geometry, element spatial positions and dimensions, and their workspace presentation.
+- **E2–E7:** semantic content and content-specific measurement rules.
+- **S1 — Document Core:** acceptance or rejection of the complete proposed document state.
+- **S5 — PDF & Print:** mapping accepted page geometry to PDF page geometry and final output.
+- **Workspace camera:** viewing and navigation only; it must not change document geometry.
+
+### 18.6 Proposed acceptance dimensions
+
+G02 should ultimately demonstrate:
+
+- Stable page and element geometry across different screen sizes, densities, and orientations.
+- No document-data mutation caused by zooming or panning.
+- Rendering of pages with different stored dimensions without an implicit A4 assumption.
+- No silent change to Schema v1 interpretation.
+- A strict separation between page geometry and PDF output geometry.
+- Defined coordinate origin, axis direction, canonical unit, numeric precision, and rounding behavior, supported by compatibility evidence.
+
+### 18.7 Current decision and next evidence required
+
+**Current status: design review in progress; G02 is not closed.** The device-independent geometry principles can be carried forward as design constraints, but the complete contract cannot be frozen until P1, P2, P3, and P6 are checked against the actual legacy data paths.
+
+The next read-only review should trace element creation and all relevant reads/writes of `x`, `y`, `width`, and `height`; inspect template geometry; and follow PDF import, serialization/restoration, and export paths. That evidence is required before deciding what Schema v1 values mean and which unit/precision rules can be safely adopted.
+
+**Status discipline:** this section records a design review and proposed constraints only. It does not claim implementation, test execution, CI validation, device verification, or PDF validation.
