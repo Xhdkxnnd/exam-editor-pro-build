@@ -4850,3 +4850,36 @@ The agreement and Owner adoption are limited to A–E. They do **not** decide:
 - No Android/SQLite, PDF, physical-print, or other acceptance tests were run as part of this agreement record.
 - Owner adoption of A–E is a decision on the agreement text. It is **not** authorization to modify code, protected/governing documents, branches, PRs, or workflows; merge PRs; run GitHub Actions/builds; or release any hold. Each such action still requires its own explicit authorization.
 - This entry updates only this append-only discussion log on `docs/review-handoff-log`. It does not amend or supersede V5, FAR, PHASE-2/3, ADR-001/002, Requirements v1.2, or any other governing source.
+
+
+## Entry 049 — 2026-12-28 — Original final-vote prompt and Claude's initial vote (verbatim record)
+
+**Purpose:** Preserve the original voting text that preceded the consolidated four-reviewer agreement recorded in Entry 048. This entry is a chronological source record; it does not replace Entry 048 or change the final consensus/adoption status recorded there.
+
+### 1. Original prompt supplied to the four-reviewer council
+
+> مجلس مراجعة «نون»: تصويت نهائي على نص واحد (بعد Entry 046–047).
+> صوّتوا على هذا النص حرفياً: «أوافق» أو «أعترض» لكل بند. المالك لم يعتمد شيئاً، ولا تفويض بتعديل الكود أو الوثائق الحاكمة أو تشغيل Actions.
+>
+> **أ)** الإنتاج الكامل لمحركات E2–E7 في المرحلة 3، وبحوثها وعقودها ونماذج إثباتها في المرحلة 2.
+>
+> **ب)** يضاف إلى إغلاق المرحلة 2 مسار متصل على Android: تحرير، حفظ، إعادة فتح، PDF نهائي، طباعة. هذا معيار جديد فوق خط أساس 24 نوفمبر، لا يستبدل أي بند من E1 الأدنى (PHASE-2، الأسطر 374–384) ولا أي شرط إغلاق. العناصر أشكال اختبارية فقط (معرّف، صفحة، موضع، أبعاد، لون)، بلا نص أو صور أو دلالات أسئلة أو تدفق تلقائي بين الصفحات. يُحدد مسبقاً نظام الإحداثيات والتفاوت المسموح ومعيار نجاح PDF والطباعة، ويُسجّل دليل التنفيذ وCI والجهاز والنتائج وفق PHASE-2:385. نجاح المسار لا يثبت دقة العربية والرياضيات في الطباعة ولا ذرية قاعدة البيانات مع الملفات.
+>
+> **ج)** لا يُعلن نجاح حفظ غير مؤكد. بعد الفشل أو الانقطاع تظهر النسخة السابقة أو الجديدة كاملةً ومطابقة لبصمة المحتوى المقبول وفق DC-ADM-001. معرّف العملية نفسه مع محتوى مختلف يُرفض كتعارض. تشمل الاختبارات بيئة Android/SQLite الفعلية؛ ولا تُسرّب استثناءات قاعدة البيانات الخام؛ ولا يُخلط فشل مؤكد قبل الكتابة بنتيجة مجهولة؛ ولا تُعاد المحاولة بعد نتيجة مجهولة قبل التحقق من حالة العملية. ويحدد العقد التنفيذي التفاصيل، ومنها ما تشمله البصمة وحسابها وربطها بالنسخة.
+>
+> **د)** «الأوامر والتراجع» يبقى PHASE HOLD. التعديل المؤقت عبر حد واحد في نواة المستند، موسوم TEMPORARY / PRE-CH-L1، بلا حفظ مباشر من الواجهة ولا تراجع جزئي أو مكدس أوامر بديل. لا يستطيع المستدعي تقليص تحققات القبول. يُعرض التصميم وعلاقته بـ PR #35–#37 على المالك قبل أن يعتمد E1 عليه، واعتماده لا يرفع PHASE HOLD عن CH-L1.
+>
+> **هـ)** متطلبات الترخيص التجاري شرط قبل الإطلاق المدفوع لا قبل فتح المرحلة 3، دون إسقاط الضمانات الجوهرية المحايدة في ADR-001 §10: بقاء البيانات قابلة للقراءة والتصدير، وعزل الدفع والإعلانات عن التحرير والحفظ، وحماية الأمن والخصوصية. ولا يشمل ذلك بند الموافقة المتنازع عليه قبل المرحلة 3، ولا يختار نسخة حاكمة من ADR-001 أو V5. تُصالَح الوثائق لاحقاً بقرار صريح من المالك.
+>
+> **غير مشمول:** مستويات نضج الأنظمة الخمسة، ومتطلبات v1.2، والفرع الحاكم.
+
+### 2. Claude's vote on the original text
+
+> صوت Claude على هذا النص: أوافق على أ، ب، ج، د، هـ.
+
+### 3. Chronology and interpretation
+
+- The sentence “المالك لم يعتمد شيئاً” is preserved exactly as part of the original prompt and describes the status **at the time that prompt was issued**.
+- The subsequent four-reviewer reconciliation and the Project Owner's explicit adoption are recorded separately in Entry 048.
+- This entry preserves the original wording as historical evidence; it does not imply that the Owner's later adoption had already occurred when the prompt was issued.
+- No governing document, code, branch other than this discussion-log append, PR, or workflow is changed by this record. No tests, builds, or GitHub Actions were run.
