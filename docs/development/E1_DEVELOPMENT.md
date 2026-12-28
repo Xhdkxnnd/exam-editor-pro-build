@@ -623,7 +623,7 @@ The functional audit leaves the following decisions open:
 - **P1 — Coordinate origin and axis direction:** the canonical origin and positive axis directions must be stated explicitly.
 - **P2 — Canonical page unit:** do not adopt PDF points or migrate stored values to that unit without compatibility evidence.
 - **P3 — Schema v1 interpretation:** existing values must not be silently reinterpreted or rescaled.
-- **P6 — Numeric precision and rounding:** define precision and rounding rules only after examining actual creation, storage, rendering, import, and export paths.
+- **P6 — Numeric precision and rounding:** characterize legacy behavior from the actual creation, storage, rendering, import, and export paths; findings and the proposed future policy are recorded in §20.
 
 ### 18.3 Proposed G02 invariants
 
@@ -670,7 +670,7 @@ G02 should ultimately demonstrate:
 
 **Current status: design review in progress; G02 is not closed.** The device-independent geometry principles can be carried forward as design constraints, but the complete contract cannot be frozen until P1, P2, P3, and P6 are checked against the actual legacy data paths.
 
-The next read-only review proposed above has been completed and is recorded in §19. It establishes the legacy Schema v1 coordinate interpretation at the application page-space level, while leaving the formal future canonical unit and numeric precision policy open pending the remaining compatibility review.
+The coordinate trace is recorded in §19; numeric behavior and the proposed final contract are recorded in §20. Schema v1 compatibility is separated from the proposed future canonical unit. G02 remains pending unit approval and validation.
 
 **Status discipline:** this section records a design review and proposed constraints only. It does not claim implementation, test execution, CI validation, device verification, or PDF validation.
 
@@ -759,6 +759,79 @@ The numeric plane matches the familiar A4 point dimensions, and a model comment 
 | P1 — origin and axis direction | Legacy top-left origin; +X right; +Y down | **Resolved for Schema v1 compatibility** |
 | P2 — canonical page unit | Legacy values are app-level page-space units calibrated to 595 × 842; no formal physical unit is encoded | **Legacy interpretation established; future canonical unit remains open** |
 | P3 — Schema v1 interpretation | Direct numeric serialization/deserialization with no coordinate migration | **Compatibility guardrail established; migration policy still requires a future versioned decision** |
-| P6 — precision and rounding | Model stores doubles; import applies scaling and clamps values; no global precision/rounding contract is present | **Open** |
+| P6 — precision and rounding | Legacy storage is double pass-through; rounding is limited to raster dimension selection, while PDF import clamps extracted geometry. Future policy is proposed in §20. | **Evidence established; policy drafted** |
 
-**G02 status:** not closed. The legacy coordinate interpretation is now evidence-based, but a complete future geometry contract still needs an explicit canonical-unit decision, numeric precision/rounding policy, and validation of compatibility behavior. This review does not authorize code changes.
+**G02 status:** not closed. Legacy interpretation and numeric behavior are evidence-based; the contract is drafted in §20. The proposed canonical unit awaits product-owner approval, and compatibility validation remains outstanding. No code changes are authorized.
+
+
+---
+
+## 20. G02 — Numeric Precision and Final Geometry Contract Proposal
+
+**Date:** 2026-12-29. **Code baseline:** Run 1967, `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Read-only source review; no code or tests changed or executed.
+
+### 20.1 P6 — numeric findings
+
+- `ExamPage.width/height` and `ExamElement.x/y/width/height` are doubles. Model serialization writes them directly; deserialization converts numeric values to double without rounding, scaling, offset, or clamping.
+- Ordinary element creation, question measurement, and question reflow retain fractional values. Reflow adds measured double heights and gaps without integer conversion.
+- Rendering multiplies page-space values by view scale; the result is presentation geometry and is not written back to the model. The current renderer still uses a fixed 595 × 842 canvas rather than the stored page dimensions.
+- Generic PDF import scales extracted text bounds into 595 × 842, then clamps X to [0,594], Y to [0,840], width to [8,595−X], height to [12,100], and font size to [7,28]. These clamps can alter imported geometry; they are import heuristics, not precision preservation.
+- Import raster dimensions use `round(sourcePageDimension × 2)`. This integer rounding selects image resolution; it does not round stored text-element geometry. Text-mask rectangles are separately clamped to raster bounds.
+- PDF export computes a pixel ratio from 2480 pixels divided by the rendered page width and clamps it to [1,10]. It embeds the raster capture on a fixed A4 PDF page. These are output-resolution decisions, not document-coordinate rules.
+- **Import boundary risk:** when X exceeds 587, the width clamp's upper bound (595−X) is below its lower bound of 8. This edge case needs a focused test/defensive rule; it was not executed in this review.
+- No global geometry precision, quantization, epsilon, or rounding policy exists in 1967.
+
+**P6 conclusion:** legacy behavior is established. Stored geometry is double pass-through; fractional creation/reflow values are retained; explicit geometry clamps are confined to generic PDF import; integer rounding is used for raster dimensions; view transforms do not mutate the model. This is source evidence, not executed numerical validation.
+
+### 20.2 Recommended future canonical unit
+
+**Recommend NOON Page Point (NPP), defined as 1/72 of an international inch.** Use the domain name NPP rather than making the document model depend on a PDF library. Its magnitude matches a conventional typographic/PDF point, allowing explicit physical page dimensions and direct mapping at the S5 output boundary.
+
+- New schema page dimensions and element geometry would be expressed in NPP.
+- Exact ISO A4 is approximately 595.2756 × 841.8898 NPP. The legacy nominal 595 × 842 plane must not be relabeled as exact A4 points.
+- E1 maps NPP to Flutter logical display coordinates through a viewport transform. Screen size, density, orientation, zoom, and pan affect only that transform.
+- S5 maps accepted NPP geometry to PDF/print page geometry. It does not derive document dimensions from the viewport.
+- This is a **recommendation awaiting explicit product-owner approval**, not an already-approved migration or a claim about Schema v1.
+
+Rationale: NPP is device-independent, framework-neutral, physically mappable, and suitable for non-A4 pages while keeping PDF as an output format rather than the owner of document geometry.
+
+### 20.3 Proposed precision and rounding rules
+
+1. Store canonical geometry as IEEE-754 binary64 (`double`); do not quantize to integers or fixed decimal places during editing, command processing, persistence, or restoration.
+2. Preserve accepted finite values on serialization/restoration. Add round-trip tests for fractional, very small, and large supported values.
+3. Reject NaN and infinities at the document-acceptance boundary. Negative page dimensions and negative element extents are invalid; zero-size behavior must be defined by element type, not silently repaired by rounding.
+4. Do not define one global floating-point epsilon. Any tolerance for transforms, snapping, hit testing, or geometric algorithms must be operation-specific, expressed in NPP, justified, and tested.
+5. Keep fractional values through page/view transforms. Zoom, pan, and device scaling must never quantize or rewrite canonical geometry.
+6. Round to integer pixels only where raster output requires it, with an explicit rounding/tie rule at that boundary. Never feed raster rounding back into document geometry.
+7. Keep import clamps as explicit importer policy, with edge-case tests; reject/report unsafe source geometry rather than silently distorting it.
+
+### 20.4 Schema v1 and future schema are separate contracts
+
+| Concern | Schema v1 compatibility | New schema, if NPP is approved |
+|---|---|---|
+| Unit | Unnamed application page-space values calibrated to nominal 595 × 842 | NPP = 1/72 international inch |
+| Origin/axes | Top-left; +X right; +Y down | Same convention |
+| Values | Preserve existing numbers; no implicit conversion | Finite binary64 NPP values; no storage quantization |
+| Page dimensions | Preserve stored values; 595 × 842 is legacy default/rendering plane, not proof of physical A4 | Explicit physical width and height in NPP |
+| View | Reproduce legacy interpretation | Explicit NPP-to-viewport transform |
+| PDF | Preserve legacy behavior unless versioned migration is invoked | Convert at S5 boundary; never infer from viewport |
+
+A migration must not merely rename v1 values as NPP. It must identify the legacy source plane, target physical page size, treatment of non-default stored dimensions, and per-page mapping. It requires a schema-versioned conversion and before/after visual and geometric equivalence tests. Until then, v1 values remain unchanged and unnamed.
+
+### 20.5 Proposed final G02 contract
+
+> Each page owns explicit device-independent page geometry. The origin is top-left; positive X extends right and positive Y extends down. Element rectangles are local to their page and independent of viewport, density, orientation, zoom, and pan.
+>
+> For new schema versions, the recommended canonical unit is NPP, subject to product-owner approval. Geometry uses finite binary64 values and is not rounded during editing, command processing, persistence, or restoration. Numerical tolerances are operation-specific. Integer rounding is permitted only at an explicitly defined raster-output boundary.
+>
+> Schema v1 remains a distinct compatibility format: unnamed application page-space values calibrated to the legacy 595 × 842 plane. Existing values must not be relabeled, rescaled, shifted, or interpreted as PDF points or Flutter logical pixels. Conversion requires explicit versioned migration and proven visual/geometric equivalence.
+>
+> E1 owns page geometry and workspace mapping; the camera changes only the view transform. S1 accepts or rejects the complete proposed document state. S5 maps accepted page geometry to PDF/print output and never derives document geometry from the viewport.
+
+### 20.6 G02 closure criteria and status
+
+Closure requires: (1) product-owner approval or replacement of NPP; (2) a versioned v1-to-new-schema migration design; (3) tests for fractional round trips, non-finite rejection, transform reversibility within documented tolerances, and zoom/pan non-mutation; (4) PDF-import edge tests, including the width-clamp boundary; (5) rendering of differing page sizes/densities; and (6) PDF page-size/placement validation independent of viewport size.
+
+**Status:** Schema v1 semantics and numeric behavior are established. P6 is resolved at the legacy-evidence level and the future precision policy is drafted. The NPP choice and final contract remain proposed, not approved. G02 remains **open** pending unit approval, migration design, and validation evidence.
+
+No code, tests, CI, device build, or PDF output was changed or executed.
