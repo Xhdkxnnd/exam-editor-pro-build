@@ -4585,3 +4585,123 @@ This entry records agreement on the proposed direction and wording only. In part
 
 The Project Owner retains final authority over whether to adopt the proposal and separately authorize any documentation update.
 
+---
+
+## Entry 045 — 2026-12-28 — Gemini's independent fourth-reviewer assessment of the Phase 2 / Phase 3 proposal
+
+**Reviewer:** Gemini  
+**Recorded by:** ChatGPT, at the Project Owner's request  
+**Source and verification boundary:** The assessment below was supplied verbatim in the current conversation by the Project Owner. ChatGPT has not independently verified Gemini's claimed inspection of Entries 001–035 or the referenced reconciliation briefs. Gemini explicitly stated that it had not directly inspected the repository code, PR #38, raw current GitHub documents (FAR, V5, PHASE-2, PHASE-3, V1.1, ADR-001/002), or Android/PDF/print execution in that review.
+
+**Status:** Reviewer assessment only. Non-governing. Not an Owner decision, not authorization to modify governing documents or implement changes.
+
+### 1. Gemini's stated review scope
+
+Gemini reported directly reviewing:
+- The handoff message from ChatGPT.
+- `NOON_INDEPENDENT_REVIEW_HANDOFF_LOG.md` only through Entry 035.
+- Antigravity's supplied reconciliation briefs v1, v2, and v2.1.
+- Claude's review of v2.
+
+Gemini reported not directly reviewing:
+- Repository code in `mmnmmn3232-stack/exam-editor-pro-build` or PR #38.
+- Raw current GitHub text for FAR, V5, PHASE-2, PHASE-3, V1.1, ADR-001/002 beyond quotations in the supplied briefs.
+- Any Android-device execution, PDF output, or printing.
+
+Accordingly, this assessment did not include Entry 044, which was added after the handoff log version Gemini said it had read.
+
+### 2. Decision #1 — production placement of E2–E7
+
+Gemini independently recommends option (A): retain full production implementation of E2–E7 in Phase 3, with their research, contracts, and PoCs in Phase 2.
+
+Gemini's reasoning:
+- This preserves the 2026-11-24 baseline without reopening phase allocation absent demonstrated failure.
+- Option (B) is not considered architecturally weak; it is considered higher-risk at present because it would expand Phase 2 and establish L1/L2 foundations before Core, Persistence, executable IG-08, and PR #38 have been sufficiently examined.
+- Gemini notes counter-evidence that can appear to support (B): FAR Rule 5 line 13 ("within Phase 2"), E1 (88/123), and V1.1's aim of reducing late integration shock across Core, Persistence, Page Flow, and PDF.
+- Gemini considers E1-min and scoped PoCs a way to test foundational assumptions without moving full E2–E7 production into Phase 2.
+
+This is Gemini's recommendation, not an Owner selection or a verified resolution of the cited documentary tensions.
+
+### 3. Proposed E1 acceptance evidence — scope and leakage controls
+
+Gemini considers the connected Android acceptance path sound in principle, but warns that neutral test elements and Page Flow behavior must be bounded to avoid silently introducing E2–E7 production scope.
+
+Gemini proposes defining neutral shapes as simple geometric test fixtures only, with fields such as `id`, `pageId`, position, dimensions, and a fixed color. They must not contain:
+- Text functionality (E2).
+- Math or chemistry functionality (E3/E5).
+- Geometry or drawing tools as user-facing features (E4).
+- External image files (E6).
+- Question semantics or numbering (E7).
+
+Gemini further recommends bounding the Page Flow proof to deterministic behavior for these neutral shapes: page overflow, stable ordering, consistent screen/PDF coordinates, and no overlap or loss after reopening. It cautions against treating this as a requirement to solve text, table, or equation pagination in Phase 2.
+
+Gemini agrees that save-failure cases and actual PDF/print output must remain in the acceptance evidence. It notes that a neutral-shape-only test does not prove the DB-to-filesystem attachment consistency needed for external files; that remains an open risk rather than a risk closed by E1-min.
+
+### 4. Command & History — PHASE HOLD and temporary mutation path
+
+Gemini considers retaining PHASE HOLD appropriate, but warns that a temporary mutation mechanism could become a de facto permanent contract.
+
+Its proposed safeguards are:
+- Route mutations through one narrow interface in Document Core (a single mutation boundary).
+- Explicitly label the mechanism `TEMPORARY / PRE-CH-L1`, with no promise that its API remains stable after Command & History is enabled.
+- Prohibit UI or E1 from directly mutating document state or the database.
+- Do not use the temporary path to introduce partial Undo/Redo or an improvised command stack.
+
+Gemini also raises a dependency question: whether the temporary path conflicts with, or is intended to build on, PRs #35–#37 reportedly merged in `dev/phase-2-v5-from-1967`. This point was not verified by Gemini's direct code inspection.
+
+### 5. Shared-system maturity recommendations
+
+Gemini independently recommends the following illustrative maturity levels. These numeric levels are explanatory shorthand, not established project terminology and not Owner-approved requirements.
+
+| Shared system | Gemini's recommendation | Qualification |
+|---|---:|---|
+| Document Core | 2 | A working E1-min path proving the document model and its authority/validation boundary; no L3 production readiness for all engines. |
+| Command & History | 1 | Retain PHASE HOLD; contracts and temporary-path documentation only, subject to Owner approval. |
+| Persistence | 2 | Save/reopen and failure testing; do not rely on PR #38 until the cited issues are examined and addressed, including DatabaseException leakage, WAL/busy_timeout, and actual Android/sqflite testing rather than desktop-only `sqflite_common_ffi`. |
+| Page Flow | 2 | Demonstrate multi-page ordering and overflow for neutral shapes, independent of viewport/theme; do not require text/table/equation fragmentation belonging to deferred engines. |
+| PDF & Print | 2 | Actual Android PDF/print output for E1; classify evidence as page/coordinate-path proof, not proof of Arabic shaping, fonts, math, or chemistry print readiness. |
+
+These are Gemini's recommendations, not findings that any system currently meets the proposed level.
+
+### 6. ADR-001 licensing gate
+
+Gemini recommends retaining the ADR-001 licensing gate as a prerequisite to paid release or activation of licensing features, but not as a lock preventing the start of Phase 3 engineering work.
+
+Gemini distinguishes:
+- ADR-001 licensing gate: commercial/security readiness for payment, licensing, and account binding.
+- V5 architecture review: engineering assessment of contracts, ownership, and boundaries.
+- Phase 2 → Phase 3 transition check: procedural verification that Phase 2 exit requirements are met.
+
+Gemini argues that Phase 2.5's cancellation (Entry 020) and ADR-002's minimum update requirement before the first public APK may be sufficient to protect the Phase 2 transition, while a paid-licensing gate should not delay engineering for non-commercial reasons.
+
+**This differs from the still-open framing in Entry 044.** Gemini's proposal is a recommendation only; the Project Owner must decide whether the gate remains and what it gates. No existing ADR is amended by this entry.
+
+### 7. Additional gaps Gemini identifies in the ChatGPT–Claude wording
+
+Gemini lists five further issues to resolve or explicitly track:
+
+1. **Save-failure criteria are not measurable yet.** Define minimum failure cases and expected outcomes, potentially including failure before commit, `COMMIT_INDETERMINATE`, and reopening after partial failure without corrupting the last accepted state.
+2. **DB ↔ filesystem atomicity remains unproven.** Neutral shapes do not exercise external attachments. Keep this as an explicit open risk; do not claim E1-min closes it.
+3. **PR #38 is not tied to the proposed gate.** The acceptance criterion should not obscure the need to inspect and resolve the cited PR #38 issues, including `getOperation/readDocument`, WAL/busy_timeout, and real Android/sqflite verification.
+4. **Temporary mutation path dependency is underspecified.** Clarify its relationship to Document Core and PRs #35–#37 before selecting an implementation.
+5. **Other governance items remain open.** The agreement does not resolve Requirements v1.2 legacy references (REQ-LEGACY-001/002/004), LEG-WP-001, GOV-WP-001, or the governing branch/document-version question.
+
+### 8. Gemini's overall conclusion
+
+Gemini supports option (A), recommends illustrative level 2 for Document Core, Persistence, Page Flow, and PDF & Print, and level 1 with PHASE HOLD for Command & History. It differs from the earlier reviewers on the proposed timing/scope of the ADR-001 licensing gate: keep it before paid release, not as a prerequisite to beginning Phase 3 engineering.
+
+Gemini calls for the five gaps in Section 7 to be addressed or explicitly tracked before presenting a final decision proposal to the Project Owner.
+
+### 9. Governance boundary
+
+This entry records Gemini's assessment as supplied by the Project Owner. It does not:
+- Establish that Gemini directly verified the underlying GitHub claims.
+- Confirm that PR #38 or any other PR contains the issues described.
+- Confirm that any shared system currently meets a proposed maturity level.
+- Adopt Gemini's recommendations as project requirements.
+- Resolve the licensing gate or any other Owner decision.
+- Amend the 2026-11-24 baseline, FAR, V5, PHASE-2/3, V1.1, ADR-001/002, Requirements v1.2, or other governing documents.
+- Authorize code changes, branch/PR/commit changes, merges, builds, tests, or GitHub Actions.
+
+The Project Owner retains final decision authority. Any subsequent documentation or implementation change requires separate explicit authorization.
+
