@@ -852,3 +852,36 @@ No code, tests, CI, device build, or PDF output was changed or executed.
 6. E1 owns page/workspace geometry and viewport mapping; S1 remains the authority for accepting/rejecting the complete document candidate; S5 owns PDF/print mapping from accepted NPP geometry.
 
 **Decision status:** NPP unit selection — **Approved**. G02 overall — **Open**, pending migration design and validation evidence.
+
+### 20.8 Approved pre-release schema transition strategy
+
+**Decision date:** 2026-12-29. **Decision scope:** architecture and migration strategy only; no code migration is authorized or performed by this record.
+
+The application is not released, and the product owner has confirmed that public release will wait until the engines, systems, and layers are complete. Therefore, the preferred strategy is to establish one canonical geometry model before release rather than carry two active geometry systems indefinitely.
+
+**Architectural decision:**
+
+1. NPP is the only canonical geometry unit for the new live document model and new schema versions.
+2. Schema v1 remains a supported legacy input format, not a second canonical runtime geometry model.
+3. Legacy v1 documents are decoded according to their established 595 × 842 application page-space semantics, then converted through an explicit, versioned compatibility/import boundary into NPP before entering the canonical document model.
+4. Any persisted development data that must be retained is converted through a controlled, repeatable schema upgrade. The upgrade must be idempotent or guarded by schema version so it cannot convert the same record twice.
+5. New documents are created and saved only in the new schema. Do not dual-write v1 and NPP representations.
+6. Keep a v1 reader for legacy NOON project packages and embedded PDF project payloads where backward import is required. Once decoded and converted, editing, commands, persistence, rendering, and PDF/print operate on NPP only.
+7. Do not retain a permanent v1 editing path merely because the app is pre-release. Preserve compatibility at the boundary; keep the internal model singular.
+
+**Important unresolved conversion detail:** this decision does not yet prescribe a numeric conversion formula. The legacy 595 × 842 plane is nominal and rounded; it is not exact ISO A4. Before implementing conversion, the migration design must define how each legacy page profile maps to physical NPP dimensions, including non-default stored page dimensions and imported-PDF pages. It must avoid accidental non-uniform distortion, unintended cropping, and changes to element positions or sizes. The mapping must be justified by source behavior and verified with before/after visual and geometric comparisons.
+
+**Required migration safeguards:**
+
+- Preserve page and element identity, ordering, content, and relationships.
+- Preserve the legacy top-left origin and +X-right/+Y-down convention.
+- Convert page dimensions and every page-space geometry value together using the same explicitly defined page mapping; never convert element values independently of their page.
+- Treat nested geometry payloads, text metrics, font sizes, image crop data, and other engine-owned coordinate spaces according to their own contracts; do not blindly scale every numeric value in element content.
+- Record source schema/version and migration outcome sufficiently to prevent repeated conversion and support diagnostics.
+- Reject or quarantine malformed/non-finite geometry rather than silently repairing it through arbitrary rounding or clamping.
+- Validate ordinary pages, non-default dimensions, imported PDF backgrounds/text overlays, multi-page documents, and fractional coordinates.
+- Compare rendered output at a controlled physical page size and verify PDF page dimensions and placement independently of screen size and viewport transforms.
+
+**Release architecture:** the application may continue to import Schema v1 packages through the compatibility boundary, but the canonical in-memory and persisted document geometry after conversion is NPP. This is a pre-release consolidation strategy, not a requirement to stop the app during normal future upgrades; no live-service availability constraint applies before release.
+
+**Status:** NPP canonical model — approved. v1 compatibility-at-ingress / one-time controlled conversion — approved as the target architecture. Exact page-mapping formula, migration implementation, and validation evidence — open. G02 remains open until those are designed and verified. No code, tests, CI, device build, or PDF output was changed or executed.
