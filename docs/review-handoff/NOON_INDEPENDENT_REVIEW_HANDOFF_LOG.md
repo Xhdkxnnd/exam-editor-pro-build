@@ -4768,3 +4768,40 @@ Antigravity stated that it did **not** run tests, builds, or Android/PDF/print e
 - The Owner has not adopted any item. The agreement remains non-governing.
 - No governing architecture document, requirements document, roadmap, ADR, branch, PR, code, or workflow is changed or authorized by this entry.
 - No tests, builds, or GitHub Actions were run as part of recording this discussion entry.
+
+
+## Entry 047 — 2026-12-28 — Gemini's vote in the five-item four-reviewer agreement round
+
+**Participant:** Gemini. The Project Owner supplied Gemini's complete vote in the current conversation. This entry records that vote as supplied; ChatGPT did not independently verify Gemini's cited documentary or technical premises.
+
+**Direct-inspection boundary declared by Gemini:** Gemini explicitly stated that it did not directly inspect the project repository, code files, branches, or CI outputs. Its assessment relied only on the discussion context supplied in the conversation, including review-log excerpts through Entry 035, Antigravity's objection, and Claude's response. Gemini characterized its vote as a methodological and architectural assessment of the proposed text, not independent certification of line numbers, file hashes, or implementation facts.
+
+### 1. Gemini's vote
+
+| Item | Vote | Reason / evidence | Condition |
+|---|---|---|---|
+| **A — E2–E7 production placement** | **Agree** | Gemini considers the separation of full E2–E7 production into Phase 3, while retaining research/contracts/PoCs in Phase 2, consistent with option A and the 2026-11-24 baseline as represented in the reviews. | None. |
+| **B — additional connected Android E1 path** | **Agree** | Gemini considers the wording explicit that final PDF and print are a new criterion above the 2026-11-24 baseline, rather than an implicit reinterpretation of it, while preserving all E1-min items and other closure conditions. | None. |
+| **C — accepted-content integrity and operation replay** | **Agree** | Gemini supports tying post-failure/interruption outcomes to the accepted-content digest under DC-ADM-001 and rejecting reuse of the same operation ID with different content as a conflict. It considers digest calculation/binding details, WAL, generationId, and error classification appropriate for the execution contract rather than overloading the Owner's directive. | None. |
+| **D — CH PHASE HOLD and temporary mutation boundary** | **Agree** | Gemini supports keeping Command & History on PHASE HOLD, prohibiting direct persistence from the UI and caller reduction of acceptance checks, and requiring Owner review of the temporary-boundary design and its relationship to PRs #35–#37 before E1 depends on it. | None. |
+| **E — commercial licensing gate** | **Agree** | Gemini supports separating commercial licensing readiness from opening Phase 3 while retaining neutral architectural guarantees in ADR-001 §10 and deferring conflicting document/branch reconciliation to a later explicit process. | None. |
+
+**Gemini's overall position:** Agree with all five items (A–E), without conditions or additions. Gemini considers exclusion of the five-system maturity levels, Requirements v1.2, and the governing branch appropriate to preserving the agreement's narrow scope and immediate readability.
+
+### 2. Comparison with the previously recorded votes
+
+- **A:** ChatGPT, Antigravity, and Gemini all agree without conditions.
+- **B:** Gemini agrees without conditions; ChatGPT and Antigravity agree with conditions. The unresolved drafting question is whether Gemini's view that the existing text already sufficiently bounds the neutral elements is acceptable to the other reviewers, or whether the explicit no-text/no-image/no-question-semantics/no-automatic-page-flow wording and PHASE-2:385 evidence reference should be incorporated.
+- **C:** Gemini agrees without conditions; ChatGPT agrees while requiring the execution contract to define the digest; Antigravity agrees conditionally and asks that Android/SQLite testing, error classification, and getOperation reconciliation be explicit. The remaining issue is the placement and level of detail of these verification obligations.
+- **D:** Gemini agrees without conditions; ChatGPT agrees; Antigravity agrees conditionally, requesting the TEMPORARY / PRE-CH-L1 label and an explicit ban on partial Undo/Redo or a substitute command stack.
+- **E:** Gemini agrees without conditions; ChatGPT agrees while cautioning against silently resolving the governing-version conflict; Antigravity agrees conditionally and requests an explicit clarification that ADR-001 §10 refers to substantive neutral guarantees, not the disputed pre-Phase-3 sign-off clause.
+
+### 3. Four-reviewer status and governance boundary
+
+- This entry records Gemini's vote, in addition to the ChatGPT and Antigravity votes in Entry 046.
+- Claude's initial five-item text was the proposal that initiated the round. A final Claude vote on the identical consolidated wording, if required by the Owner's rule that all four reviewers agree on the same text, is not recorded in this entry.
+- Gemini's agreement is based on the limited review scope it declared; it is not independent repository or implementation verification.
+- The four-reviewer consensus condition is **not yet established** by Entries 046–047. In particular, the conditional positions of ChatGPT and Antigravity on B–E must be reconciled against one identical text, and Claude's final vote on that text must be recorded.
+- No Owner decision has been made. No item is adopted as a governing requirement.
+- No governing document, code, branch, PR, or workflow is changed or authorized by this entry.
+- No tests, builds, or GitHub Actions were run in recording this entry.
