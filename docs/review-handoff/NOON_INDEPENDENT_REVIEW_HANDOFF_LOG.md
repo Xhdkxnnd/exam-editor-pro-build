@@ -4705,3 +4705,66 @@ This entry records Gemini's assessment as supplied by the Project Owner. It does
 
 The Project Owner retains final decision authority. Any subsequent documentation or implementation change requires separate explicit authorization.
 
+
+## Entry 046 — 2026-12-28 — ChatGPT and Antigravity votes in the five-item four-reviewer agreement round
+
+**Round prompt:** The Project Owner supplied Claude's five-item agreement proposal (A–E), requiring each reviewer to state “Agree,” “Agree with condition,” or “Object,” with one reason, evidence, and exact condition where applicable. The Owner stated that no decision would be adopted before all four reviewers agree, and prohibited repository changes and Actions except for this separately requested handoff-log recording.
+
+**Participants recorded in this entry:** ChatGPT and Antigravity. Their responses were supplied in the current conversation by the Project Owner. This entry records those responses; it does not independently certify every source or code claim quoted by either reviewer.
+
+**Status:** Non-governing reviewer positions only. Not four-reviewer consensus, not an Owner decision, and not authorization for implementation, merge, protected-document edits, tests, builds, or GitHub Actions.
+
+### 1. ChatGPT's vote
+
+**Direct inspection boundary:** ChatGPT reviewed the round text and compared it with the discussion context and reviewer positions supplied in the conversation. ChatGPT did **not** directly inspect the current raw GitHub documents, PR #35–#38 code, or DC-ADM-001 in this round, and did not run tests or Android/PDF/print verification.
+
+| Item | Vote | Reason / evidence | Condition |
+|---|---|---|---|
+| **A — E2–E7 production placement** | **Agree** | Retaining full E2–E7 production for Phase 3 keeps Phase 2 bounded while retaining research, contracts, and PoCs in Phase 2. Basis: the 2026-11-24 baseline and prior reviewer materials as represented in the discussion; raw FAR/PHASE-2/PHASE-3 text was not rechecked in this round. | None. |
+| **B — additional connected Android E1 path** | **Agree with condition** | A connected editor → save → reopen → final PDF → print path is valuable, but final PDF and physical/device print are explicitly an additional acceptance criterion beyond the 2026-11-24 baseline. It must not be disguised as an existing E1 requirement or replace any E1-min item. | Neutral elements must be test shapes only, without introducing E2–E7 production features. Coordinate system and tolerances must be defined before testing. Passing this path does not prove Arabic/math print accuracy or DB–FS atomicity. |
+| **C — accepted-content integrity and operation replay** | **Agree** | A successful save must represent a verifiable accepted state. Reusing an operation ID with different content must not accept conflicting content. Basis: the reported DC-ADM-001 requirement and code findings attributed to Claude/Antigravity; not independently inspected by ChatGPT in this round. | The execution contract must define the bytes/content covered by the digest, its calculation, and its binding to the accepted version. |
+| **D — CH PHASE HOLD and temporary mutation boundary** | **Agree** | Keeping Command & History on hold avoids silently depending on an unapproved undo/redo mechanism. The temporary path must be presented to and approved by the Owner before E1 depends on it. | No additional condition beyond the proposal's single document-core boundary, no direct UI persistence, and no reduction of acceptance checks by the caller. |
+| **E — commercial licensing gate** | **Agree** | Commercial licensing readiness should not be conflated with permission to begin Phase 3 engineering. Basis: the positions attributed to Claude, Gemini, and Antigravity in the prior discussion; raw ADR/V5 versions were not rechecked in this round. | Preserve the substantive neutral guarantees in ADR-001 §10. The meaning of that reference must not silently resolve the still-open governing-version conflict. |
+
+**ChatGPT's overall position:** A, C, D, and E are agreed; B is agreed only with the stated scope and evidence boundary. ChatGPT did not propose a sixth item. It recommended keeping the five-item round bounded and treating the excluded maturity levels, Requirements v1.2, and governing branch as separate matters.
+
+### 2. Antigravity's vote
+
+**Direct inspection boundary reported by Antigravity:** Antigravity stated that it directly inspected:
+- PHASE-2_ROADMAP_PROGRESS_AUDIT.md (72104d7d, lines 1–145 and 325–465).
+- PHASE-2_DOCUMENT_CORE_ADMISSION_AUTHORITY_DECISION.md / DC-ADM-001 (lines 1–81).
+- V5 (cabce917) at the ranges it listed, including §2.2, §12.1, and Appendix E.
+- ADR-001 on phase-2-engine-map and main at the ranges it listed; ADR-002 on phase-2-engine-map.
+- IG-08_CLOSURE_DECISION_RECORD.md (lines 1–53).
+- All files in PRs #35–#37 at 3cdc7c56.
+- sqlite_persistence_store.dart, accepted_state_database.dart, and the first 45 lines of sqlite_persistence_reopen_test.dart in PR #38 (52001dce).
+
+Antigravity stated that it did **not** run tests, builds, or Android/PDF/print execution; did not inspect PR #38 check-runs because of HTTP 403; and did not inspect the remaining ranges/files it explicitly listed as out of scope. These are Antigravity's reported checks, not checks independently repeated by ChatGPT.
+
+| Item | Vote | Reason / evidence | Exact condition |
+|---|---|---|---|
+| **A — E2–E7 production placement** | **Agree** | Antigravity says this matches the 2026-11-24 baseline §3 and the E4 update, while avoiding Phase 2 scope expansion before acceptance and durability contracts are settled. | None. |
+| **B — additional connected Android E1 path** | **Agree with condition** | The proposal correctly marks the Android path as an added criterion and preserves PHASE-2:374–384, but Antigravity says the wording must prevent leakage into E2–E7, automatic page overflow, or overclaiming Arabic/DB–FS proof. | Add: “Neutral elements are test shapes only (ID, page, position, dimensions, color), with no text, images, question semantics, or automatic page flow (page overflow). Passing this path does not prove Arabic/math print accuracy or DB–FS atomicity. Record execution, CI, device/environment, and observed results according to PHASE-2:385.” |
+| **C — accepted-content integrity and operation replay** | **Agree with condition** | Antigravity reports that the proposal addresses the deferred/opaque CandidateDigest and differing-content replay issue it identifies in PR #37, but does not yet require actual Android/SQLite testing, clear commit-error classification, or reconciliation after an indeterminate result. | Add: “Tests include the actual Android/SQLite environment; database errors are classified under V5 §2.2 without leaking raw exceptions or confusing a confirmed pre-write failure with an unknown result; no blind retry follows an unknown result before reconciliation through getOperation.” |
+| **D — CH PHASE HOLD and temporary mutation boundary** | **Agree with condition** | Antigravity says the wording protects the admission boundary but omits an explicit temporary designation and prohibition against a substitute undo/redo mechanism. | Add: “The temporary boundary is explicitly labelled TEMPORARY / PRE-CH-L1; it introduces no partial Undo/Redo or substitute command stack, and its approval does not release CH-L1 from PHASE HOLD.” |
+| **E — commercial licensing gate** | **Agree with condition** | Antigravity says “ADR-001 §10 guarantees” is textually ambiguous while ADR-001 on main and V5 Appendix E retain a formal pre-Phase-3 checkpoint, unlike the cited phase-2-engine-map version. | Clarify that the reference means the substantive neutral guarantees (data remains readable/exportable, payment/advertising are isolated from editing/saving, and security/privacy protections), not the disputed pre-Phase-3 sign-off clause. Resolve the conflicting document locations later by an explicit Owner decision. |
+
+**Antigravity's overall position:** A is agreed; B–E are agreed only with the exact additions above. It did not propose a sixth item. The governing-branch question remains outside this agreement, but Antigravity says the text of E must avoid silently choosing one branch's ADR wording over another's.
+
+### 3. Comparison and unresolved differences
+
+1. **A:** Direct agreement between ChatGPT and Antigravity.
+2. **B:** Both agree conditionally. ChatGPT requires neutral test-only elements, predeclared coordinates/tolerances, and explicit non-proof boundaries. Antigravity adds the explicit ban on automatic page overflow and asks for PHASE-2:385 execution/CI/device evidence. These conditions are compatible and can be combined.
+3. **C:** ChatGPT agrees to the architectural guarantee and leaves detailed implementation to the execution contract. Antigravity additionally wants the agreement to name actual Android/SQLite testing, error classification, and getOperation reconciliation. The underlying guarantees are compatible; the remaining drafting question is how much of the verification protocol belongs in the agreement versus the execution contract.
+4. **D:** Both agree with retaining PHASE HOLD and requiring Owner approval before E1 relies on the temporary path. Antigravity adds the temporary label and explicit prohibition on partial Undo/Redo or a substitute stack. This is compatible with ChatGPT's position.
+5. **E:** Both agree on separating commercial licensing from Phase 3 engineering, but Antigravity identifies a specific ambiguity in the reference to ADR-001 §10. ChatGPT also warned that this reference must not silently settle the governing-version conflict. The proposed clarification is compatible if it does not purport to amend or select a governing ADR/V5 version.
+
+### 4. Current round status and governance boundary
+
+- This entry records **two reviewers only**: ChatGPT and Antigravity.
+- Claude's five-item proposal is the round's submitted draft, not a substitute for Claude's final vote on the same consolidated wording if the Owner requires all four reviewers to agree on identical text.
+- Gemini's vote on this exact five-item proposal has not been supplied in this entry.
+- There is therefore **no four-reviewer consensus** recorded here.
+- The Owner has not adopted any item. The agreement remains non-governing.
+- No governing architecture document, requirements document, roadmap, ADR, branch, PR, code, or workflow is changed or authorized by this entry.
+- No tests, builds, or GitHub Actions were run as part of recording this discussion entry.
