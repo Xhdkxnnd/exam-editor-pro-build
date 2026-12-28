@@ -19,6 +19,7 @@
 |---|---|---|---|
 | 2026-12-28 | فحص قراءة فقط لخط أساس E1 في تشغيل 1967 | ملفات E1 المبينة في قسم جرد الكود | اكتمل الفحص الأولي؛ لا تغييرات برمجية ولا تشغيل اختبارات في هذه الجولة |
 | 2026-12-28 | مراجعة عقد G02 وتثبيت حدود ما يمكن استنتاجه من هندسة 1967 وسجل التدقيق | `exam_document.dart`، `exam_editor_page.dart`، مسارات PDF، سجل التدقيق الوظيفي | سُجلت الثوابت التصميمية والقرارات المفتوحة وقواعد توافق Schema v1؛ لا تغييرات برمجية ولا اختبارات |
+| 2026-12-28 | تتبع إنشاء العناصر وتسلسل الإحداثيات وعرضها واستيراد PDF في تشغيل 1967 | `exam_document.dart`، `exam_editor_page.dart`، `exam_paper_template.dart`، `purple_exam_template_painter.dart`، اختبارات نموذج المستند | حُسم التفسير الفعلي لإحداثيات Schema v1 على مستوى فضاء الصفحة القديم؛ بقيت الوحدة الرسمية المستقبلية والدقة العددية مفتوحتين؛ قراءة فقط دون تشغيل اختبارات |
 
 ## جرد E1 في تشغيل 1967
 
@@ -669,6 +670,95 @@ G02 should ultimately demonstrate:
 
 **Current status: design review in progress; G02 is not closed.** The device-independent geometry principles can be carried forward as design constraints, but the complete contract cannot be frozen until P1, P2, P3, and P6 are checked against the actual legacy data paths.
 
-The next read-only review should trace element creation and all relevant reads/writes of `x`, `y`, `width`, and `height`; inspect template geometry; and follow PDF import, serialization/restoration, and export paths. That evidence is required before deciding what Schema v1 values mean and which unit/precision rules can be safely adopted.
+The next read-only review proposed above has been completed and is recorded in §19. It establishes the legacy Schema v1 coordinate interpretation at the application page-space level, while leaving the formal future canonical unit and numeric precision policy open pending the remaining compatibility review.
 
 **Status discipline:** this section records a design review and proposed constraints only. It does not claim implementation, test execution, CI validation, device verification, or PDF validation.
+
+
+---
+
+## 19. Run 1967 — Trace of Schema v1 Element Coordinates
+
+**Review date:** 2026-12-28  
+**Exact baseline:** commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`.  
+**Mode:** Read-only inspection of production source and existing tests. No source code, tests, CI, device builds, or PDF outputs were changed or executed.
+
+### 19.1 What Schema v1 actually stores
+
+Source: `lib/models/exam_document.dart`.
+
+- `ExamDocument.schemaVersion` defaults to `1`; deserialization also falls back to `1` when the database field is absent.
+- `ExamPage.width` and `height` are doubles. New pages default to `595.0 × 842.0`; deserialization preserves supplied numeric values and uses 595/842 only when the fields are absent.
+- `ExamElement.x`, `y`, `width`, and `height` are required doubles.
+- `ExamElement.toMap()` writes those four values directly under `x`, `y`, `width`, and `height`. `fromMap()` reads each numeric value and converts it to double without applying a scale, offset, origin conversion, or unit conversion.
+- Neither the page nor element model carries a coordinate-unit identifier, origin flag, axis-direction flag, or per-document geometry profile.
+- Consequently, Schema v1 preserves numeric page-space values, but the serialized structure does not independently declare a physical unit such as PDF points or Flutter logical pixels.
+
+### 19.2 Element creation and mutation paths
+
+Source: `lib/features/editor/exam_editor_page.dart`.
+
+- The general `_add(type)` path creates ordinary elements with fixed page-space values: non-question elements start at `x = 42`, `y = _questionStartY + elementCount × 62`, with width 500 and height 42. Questions start at `x = 58`, use the configured question width, and are placed using the previous question's `y + height + gap`.
+- Question editing and segmentation preserve the existing `x` and `width`, recalculate height from content, and place fragments by updating `y` during question reflow.
+- `_setElements()` replaces the active page's element list while preserving that page's stored width, height, and imported-PDF flag. It does not transform element geometry.
+- The geometry renderer reads shape-local `left`, `top`, `width`, and `height` into `Rect.fromLTWH`; this is nested geometry content and is distinct from the host element's page-space rectangle.
+- The inspected 1967 editor does not establish a general coordinate conversion during ordinary element creation, editing, copying, or question reflow.
+
+### 19.3 What the renderer tells us about P1
+
+The main page renderer builds the canvas at `595 × scale` by `842 × scale`. Each element is placed with:
+
+- `left = element.x × scale`
+- `top = element.y × scale`
+- `width = element.width × scale`
+- `height = element.height × scale`
+
+The template painters likewise scale their fixed 595 × 842 drawing space to the available canvas size. Question ordering and reflow compare increasing `y` values and advance a downward page cursor.
+
+**Finding for legacy Schema v1:** the editor interprets `x/y` as offsets from the page's top-left in its page-space layout: positive X moves right, and positive Y moves down. Width and height extend from that top-left element position. This conclusion is supported by the actual `Positioned(left, top, width, height)` mapping, the fixed page canvas, template scaling, and the question layout/reflow paths. It is not a claim that every third-party payload embedded in element content uses the same coordinate convention.
+
+### 19.4 What the importer tells us about P2
+
+In `_importPdf()`:
+
+- Source PDF page dimensions are read from the PDF page object.
+- Extracted text bounds are converted using `scaleX = 595 / sourcePage.width` and `scaleY = 842 / sourcePage.height`.
+- The imported text element receives `x = bounds.left × scaleX` and `y = bounds.top × scaleY`; width and height are scaled by the same respective factors.
+- The visible source page is rendered separately as a background image, but that background element is stored at `x = 0`, `y = 0`, `width = 595`, `height = 842`.
+- The resulting `ExamPage` is stored as `595 × 842`, regardless of the source PDF page dimensions.
+
+This is an explicit normalization into the editor's nominal 595 × 842 page plane. It is not preservation of source PDF physical dimensions. The importer does not store the source page dimensions as the resulting `ExamPage.width/height`.
+
+### 19.5 P2 decision: distinguish legacy coordinate values from a future canonical unit
+
+The source establishes that legacy values are **application page-space coordinates on a nominal 595 × 842 canvas**. They are not screen pixels: the renderer multiplies them by a view scale. They are not retained raw PDF coordinates: the importer normalizes them before storage.
+
+The numeric plane matches the familiar A4 point dimensions, and a model comment calls them logical A4 points. However, the actual code does not attach a unit to the values, does not use arbitrary stored page dimensions in the canvas renderer, and exports a raster capture onto an A4 PDF page. Therefore, matching the numbers 595 × 842 is insufficient evidence to declare PDF points the formally approved canonical unit.
+
+**Decision:** P1 can be resolved for legacy Schema v1 as top-left origin, +X right, +Y down. P2 can be resolved only to this compatibility-level statement: Schema v1 uses unnamed application page-space units calibrated to the nominal 595 × 842 editor canvas. The formal canonical unit for future architecture/contracts remains open; do not rename the legacy values as PDF points or Flutter logical pixels without a separate decision and compatibility proof.
+
+### 19.6 Serialization, restoration, and existing test coverage
+
+- Serialization/restoration is numeric pass-through for page dimensions and element geometry; no geometry migration is performed in `ExamPage.fromMap()` or `ExamElement.fromMap()`.
+- Existing tests construct page/element coordinates such as (10,20), (15,80), (40,120), and question positions around (58,275), then verify document round-trip and selected coordinate values. They support preservation of values, not a unit definition or axis-origin contract.
+- The inspected tests do not establish an executed PDF-import geometry test proving the source-page-to-editor mapping. Tests were read only and were not run in this review.
+
+### 19.7 Compatibility rules derived from the trace
+
+1. Preserve every existing Schema v1 `x/y/width/height` value exactly; do not rescale or shift it during model loading or ordinary saves.
+2. Interpret legacy page element positions using the established top-left/+X-right/+Y-down layout convention.
+3. Treat 595 × 842 as the legacy editor's nominal canvas and default page dimensions, not as proof that all stored pages are physically A4.
+4. Do not reinterpret existing values as PDF points, device-independent pixels, or source-PDF coordinates.
+5. If the future contract selects a named canonical unit, introduce an explicit versioned migration/conversion strategy only after proving legacy visual equivalence and preserving imported-page behavior.
+6. Keep PDF source dimensions and PDF output page mapping in the PDF import/export boundary; do not infer them from the editor camera or screen.
+
+### 19.8 Updated status of P1, P2, P3, and P6
+
+| Decision | Result from this review | Status |
+|---|---|---|
+| P1 — origin and axis direction | Legacy top-left origin; +X right; +Y down | **Resolved for Schema v1 compatibility** |
+| P2 — canonical page unit | Legacy values are app-level page-space units calibrated to 595 × 842; no formal physical unit is encoded | **Legacy interpretation established; future canonical unit remains open** |
+| P3 — Schema v1 interpretation | Direct numeric serialization/deserialization with no coordinate migration | **Compatibility guardrail established; migration policy still requires a future versioned decision** |
+| P6 — precision and rounding | Model stores doubles; import applies scaling and clamps values; no global precision/rounding contract is present | **Open** |
+
+**G02 status:** not closed. The legacy coordinate interpretation is now evidence-based, but a complete future geometry contract still needs an explicit canonical-unit decision, numeric precision/rounding policy, and validation of compatibility behavior. This review does not authorize code changes.
