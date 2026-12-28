@@ -1084,3 +1084,55 @@ This is the intended sequence, not an existing implementation. S1 acceptance rem
 **Recommendation:** adopt the single mandatory compatibility-gateway architecture. Keep the gateway in the application boundary, with a version-specific v1 decoder and deterministic page mapper, and make canonical NPP the only runtime/persistence representation. The proposal is ready for contract review but is not implementation authorization.
 
 **Status:** gateway architecture — proposed; exact target schema version, provenance representation, error contract, complete ingress inventory, and validation fixtures — open. G02 remains open. No code, tests, CI, device build, database, or PDF output was changed or executed.
+
+
+### 20.12 Complete Run 1967 document ingress/egress audit — backup, restore, and bypass inventory
+
+**Review date:** 2026-12-29. **Source baseline:** Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Exact-commit source inspection only; no code or tests changed or executed.
+
+#### Confirmed ingress and egress inventory
+
+| Route | Run 1967 source path | Observed behavior | Gateway status |
+|---|---|---|---|
+| SQLite load | `ExamDatabase.all()` → `ExamDocument.fromMap` | Each row is decoded directly, then the resulting list is assigned to `_documentsCache`. A warm cache is returned without decoding. | **Bypass confirmed.** Must migrate before cache population; cache must contain canonical documents only. |
+| SQLite save | `ExamDatabase.save()` → `document.toMap()` | Any supplied model is serialized and inserted with `ConflictAlgorithm.replace`; cache is updated with the same object. No schema-version precondition exists. | **No canonical guard.** Persistence currently accepts v1-shaped models and can persist/cache them unchanged. |
+| Backup export | `BackupService.exportBackup()` → `ExamDatabase.all()` → `document.toMap()` | Reads all documents, serializes their inner document JSON, replaces image/PDF-background and optional logo paths with base64 markers, then writes a portable JSON envelope: `format=professional_exam_editor_backup`, `version=1`. | **Indirect bypass.** It inherits the SQLite-load bypass and exports whichever schema version the model carries. Backup envelope version 1 is not the inner document schema version. |
+| Backup import/restore | `BackupService.importBackup()` → asset restoration → `ExamDocument.fromMap` → `ExamDatabase.save` | Validates the outer format/version, decodes each document map, writes image/background/logo assets, then directly decodes and saves each document. | **Bypass confirmed.** No shared migration gateway. Asset writes and per-document saves are incremental; a later failure can leave restored assets and earlier imported documents behind. No whole-backup atomicity is implemented. |
+| Embedded project PDF export | `_buildEmbeddedProjectPayload()` and `_exportPdf()` | Embeds `_document().toMap()` and assets in `exam_editor_project.json`, with envelope `format=exam-editor-project`, `version=1`. | **Version boundary missing.** Exports the editor model's existing `schemaVersion`; no assertion that it is canonical NPP. Transport version 1 does not identify the inner document schema. |
+| Embedded project PDF restore | `_restoreEmbeddedProject()` | Checks the attachment envelope, restores asset bytes to app storage, then directly calls `ExamDocument.fromMap(documentMap)`; caller installs its pages and saves. | **Bypass confirmed.** Must route the inner document through the same gateway as SQLite and backup restore. |
+| Generic third-party PDF import | `_importPdf()` | Copies the source PDF to app storage; extracts text and rasterizes page backgrounds into the legacy 595 × 842 plane; constructs `ExamPage`/`ExamElement` objects; caller installs them and invokes editor save. | **Legacy-shaped ingress.** No gateway or explicit schema transition. It must produce a boundary representation and pass through the gateway before canonical editor state/persistence. |
+| Legacy Android DB/XML import | `LegacyImportService.pickAndImport()` | Reads the old app's `Tuall` table and SharedPreferences XML; synthesizes new `ExamDocument` objects and calls `ExamDatabase.save()`. It does not deserialize current NOON `ExamDocument` rows. | **Distinct source adapter, still unguarded at persistence.** Convert legacy records into the canonical model directly (or through an explicitly versioned adapter); persistence must reject noncanonical models. |
+| New document creation | `ExamHomePage._create()`, `_uploadFile()` | Constructs new `ExamDocument` instances; the model constructor defaults `schemaVersion` to 1. | **Not yet canonical.** New-document creation must target the approved NPP schema directly rather than create v1 then rely on migration. |
+| Metadata edit/rename/clone-like construction | `_withMetadata()` | Reconstructs a document and copies `original.schemaVersion`; may preserve or clear pages. | **Version propagation bypass.** Must operate on canonical documents and never perpetuate a legacy schema version. |
+| Editor save | `ExamEditorPage._document()` → `ExamDatabase.save()` | Copies `widget.document.schemaVersion` into each edited document. | **Version-preserving bypass.** A v1 ingress remains v1 after editing and can be saved again. |
+| PDF/print output | `_exportPdf()` | Rasterizes the current editor page canvas into A4 PDF; optionally prints or writes a PDF file. | **No schema decoder here**, but it consumes editor state. The editor must therefore only receive canonical documents. |
+
+#### Important backup/restore findings
+
+1. **Two independent version fields already exist.** Backup JSON uses outer `version: 1`; embedded PDF project JSON also uses outer `version: 1`; each inner document separately carries `schema_version`. These values must remain distinct in the future contract.
+2. **Backup export is not a migration boundary.** It starts from `ExamDatabase.all()`, whose current implementation decodes v1 directly. It then serializes the same schema version. Therefore a backup can faithfully preserve a legacy v1 record without making it canonical.
+3. **Backup restore directly admits v1.** It decodes the inner map through `ExamDocument.fromMap` and persists it without conversion or version guard.
+4. **Restore is not atomic as a whole.** Asset files are written before each document is saved; documents are saved one by one. If a later record or asset is malformed, earlier writes may already have happened. The gateway/migration design should preserve the original backup and define per-document or whole-import atomicity explicitly; it must not claim the existing implementation is transactional.
+5. **Asset bytes are transport payloads, not geometry.** Image/background/logo bytes should be restored without scaling or content mutation. Only page-space geometry and explicitly contracted page-scale metrics are migration candidates.
+6. **Original PDF copies and restored assets have independent filesystem lifecycles.** The inspected model does not store a stable original-source-PDF reference on each page. This audit does not infer a reliable association between a database record and its original PDF file.
+
+#### Cross-cutting bypasses and required corrections
+
+- `ExamDocument.fromMap` is a low-level v1-capable decoder, not a safe public ingress API once NPP becomes canonical. Restrict its use to version-specific decoding inside the compatibility gateway.
+- `ExamDatabase.all()` must call the gateway before returning or caching records.
+- `ExamDatabase.save()` must enforce canonical schema/version and validated document state; it must not accept arbitrary decoded or legacy-shaped objects.
+- Both backup restore and embedded-project restore must restore assets, decode the inner document through the same gateway, obtain whole-document validation/S1 acceptance, and only then expose or persist the canonical result.
+- Backup export and embedded-project export must serialize canonical documents and write explicit inner schema and outer transport versions.
+- Generic PDF import and old Android DB/XML import are source adapters. Neither may write directly to canonical persistence until its output has passed the canonical ingress/validation boundary.
+- New-document construction and metadata reconstruction must use the canonical schema version; copying an incoming legacy version is prohibited.
+- A single gateway alone does not provide atomicity. Persistence transactions, cache update ordering, and asset cleanup/rollback need explicit design so failed imports do not leave partially visible documents or orphaned assets.
+
+#### Audit conclusion
+
+The 1967 code has **at least four direct/current-schema bypass points** that must converge on the proposed gateway: SQLite row decoding, backup restore, embedded PDF project restore, and generic PDF import before editor installation. In addition, the legacy Android importer and new-document/metadata construction paths feed the same unguarded persistence API and must be adapted to the canonical schema. Backup export and embedded PDF export are egress boundaries that must emit canonical inner documents and distinguish transport-envelope versions.
+
+The gateway proposal in §20.11 is therefore necessary but not sufficient by itself: persistence needs a canonical-only guard; cache population must occur after migration; backup/embedded restore need explicit failure atomicity; and all constructors/adapters must stop defaulting to or propagating Schema v1 after the NPP transition.
+
+**Scope limitation:** the complete tracked Dart source inventory at the pinned commit was enumerated. The application document routes and all identified direct model/persistence call sites were inspected. No runtime database, user backup, external PDF, or real device state was examined. Tests were not run. No code, tests, CI, device build, database, or PDF output was changed or executed.
+
+**Status:** document ingress/egress inventory — source-audited; direct bypasses — confirmed; gateway implementation, persistence guard, atomic restore semantics, and schema/provenance decisions — open. G02 remains open.
