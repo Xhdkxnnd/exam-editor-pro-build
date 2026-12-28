@@ -936,3 +936,46 @@ The target page dimensions are W × H NPP. Keep the top-left origin and positive
 Use uniform contain-fit mapping from the legacy effective 595 × 842 plane to exact A4 NPP as the default v1 conversion candidate, because it matches the observed legacy PDF placement and avoids introducing X/Y distortion. Treat non-default stored page dimensions and source-PDF recovery as explicit migration branches, not guessed variations of the formula.
 
 **Status:** Mapping principle and default-plane formula — proposed from source evidence. Non-default page-dimension policy, fixture coverage, exact visual-equivalence results, and implementation — open. G02 remains open. No code, tests, CI, device build, or PDF output was changed or executed.
+
+
+### 20.10 Schema v1 page-dimension and PDF restoration cases — test/source audit
+
+**Review date:** 2026-12-29. **Exact source baseline:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Read-only inspection of model, editor import/restoration paths, and existing tests. No tests were executed.
+
+#### What the existing tests actually establish
+
+- `test/models/exam_document_test.dart` verifies a normal document map round-trip, default `schemaVersion == 1`, and imported-page content restoration. Its constructed pages use the default `ExamPage` dimensions; it does not test non-default width/height.
+- `test/exam_document_test.dart` verifies a two-page imported-PDF document round-trip with `isImportedPdf: true`, 595 × 842 background elements, editable text, and font size. The page dimensions are again the constructor defaults. It does not establish behavior for non-default dimensions.
+- The same test file verifies that a PDF attachment named `exam_editor_project.json` survives PDF save/reopen, but its attachment payload is only a minimal JSON fixture. It does not call the editor's `_restoreEmbeddedProject`, deserialize a real embedded `ExamDocument`, or validate restoration of non-default page dimensions.
+- `test/widget_test.dart` exercises rendering and template/widget behavior, but contains no page-dimension migration, non-default dimension, embedded-project restoration, or PDF import geometry equivalence test.
+- These are authored test cases only. None were run in this review. The repository tests are fixtures, not evidence of dimensions in actual user/device databases. No live application database or user records were inspected; therefore the prevalence or existence of persisted non-default dimensions in real data is unknown.
+
+#### Source-level classification of the four cases
+
+| Case | Evidence in Run 1967 | What can safely be concluded |
+|---|---|---|
+| Default page | `ExamPage` defaults to 595 × 842; renderer uses a fixed 595 × 842 plane | This is the established legacy effective page plane and the only case currently supported by the proposed uniform A4-NPP mapping evidence. |
+| Non-default persisted page dimensions | `ExamPage.toMap/fromMap` serializes and restores width/height directly; the editor's visible canvas does not use those fields to size the page | Such values can round-trip as stored metadata, but no test or renderer evidence proves they represented a custom physical page. Do not promote them to custom NPP page sizes. |
+| Generic third-party PDF import | Import retains an app-owned original PDF copy, but creates page records at 595 × 842; extracted text is independently normalized to that plane; the rendered background is stored as a page image at 595 × 842 and displayed with `BoxFit.fill` | The editable model represents the legacy normalized visual page, not the source PDF's physical page dimensions. The original PDF copy is placed in app storage, but its path/identity is not stored in the `ExamPage` model, so the model alone cannot reliably associate a page with its source file. |
+| Embedded editable NOON project in PDF | Export embeds `ExamDocument.toMap()` plus assets in a version-1 project attachment. Import restores assets, then calls `ExamDocument.fromMap(documentMap)`, and installs the restored pages directly | This path restores the serialized page width/height values unchanged. It bypasses generic PDF text/raster normalization; therefore it must use the same v1 compatibility decoder and migration boundary as ordinary persisted documents, while retaining the embedded project's page geometry semantics. |
+
+#### Migration policy recommendation
+
+1. **Default 595 × 842 pages:** decode as the known v1 effective plane and apply the proposed uniform contain-fit mapping to exact A4 NPP (`§20.9`) when migrating to the canonical model. Convert page-space element rectangles and separately stored page-scale text font size together. Keep the conversion version-guarded so it is applied once.
+2. **Non-default stored width/height:** do not interpret these values as physical page dimensions and do not feed them into a custom-page conversion formula. The old renderer ignored them. For compatibility, first classify them as legacy metadata attached to the effective 595 × 842 rendered plane; migrate the page content using that effective plane only if the page can be safely classified as having followed the old renderer. Preserve the original values in migration diagnostics/source provenance. If the page's provenance or rendering path cannot be established, quarantine/flag it for explicit review rather than inventing physical geometry. This is a recommended rule, not yet a proven universal rule for every historical record.
+3. **Generic imported-PDF pages:** migrate the normalized 595 × 842 composition, including the background image rectangle and editable text overlays, using the same default-plane mapping. Do not re-import the retained source PDF automatically. Re-import would change content and may alter extraction/masking; it requires an explicit product decision and a reliable source-file association. If source provenance cannot be established, preserve the stored visual composition.
+4. **Embedded editable project payload:** treat the attachment as a transport container, not a separate geometry schema. Decode its embedded document as Schema v1, restore assets, then pass the document through the same single v1-to-NPP compatibility/migration boundary before it enters the canonical runtime model. Do not allow the direct `ExamDocument.fromMap` restoration path to leave a v1 document inside an NPP-only runtime.
+5. **Unknown/malformed records:** preserve the original payload for diagnostics/recovery and flag the record; do not silently guess a page size, apply the A4 formula to arbitrary dimensions, or perform automatic source-PDF re-import.
+
+#### Required evidence before implementation
+
+- Add model round-trip fixtures for explicit non-default page dimensions and prove that v1 decoding preserves them without claiming custom physical-page semantics.
+- Add a migration fixture covering a non-default-dimension record whose legacy renderer still used 595 × 842, and a separate ambiguous/provenance-unknown fixture that must be flagged rather than guessed.
+- Add a generic PDF-import fixture with a non-A4 source aspect ratio, background raster, extracted text, and stored original-source provenance behavior; compare the migrated visual result.
+- Add a real embedded-project fixture containing a full v1 document, multiple pages, non-default dimension metadata, and image/background assets; exercise the actual restoration/migration path, not merely PDF attachment persistence.
+- Validate page dimensions, element rectangles, text font sizes, background placement, and PDF output at controlled physical dimensions. These tests must be authored and then executed under the agreed verification process; this review did not run them.
+- Decide whether app-owned original PDFs need a stable source reference in the future data model. This is a provenance/recovery design question; do not retrofit a guessed path association into old records.
+
+**Conclusion:** Existing tests prove only default-plane page fixtures and basic imported-page/attachment round trips. They do not prove the existence or intended meaning of non-default persisted page dimensions, nor do they exercise full embedded-project restoration. The defensible default migration is therefore based on the effective 595 × 842 legacy rendering plane, not the serialized width/height fields or presumed source-PDF dimensions. Non-default metadata requires classification/provenance handling; embedded projects must converge through the same v1-to-NPP boundary. G02 remains open pending fixture design, provenance policy, and visual/geometric validation.
+
+No code, tests, CI, device build, database, or PDF output was changed or executed.
