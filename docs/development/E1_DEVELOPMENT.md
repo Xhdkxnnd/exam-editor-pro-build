@@ -885,3 +885,54 @@ The application is not released, and the product owner has confirmed that public
 **Release architecture:** the application may continue to import Schema v1 packages through the compatibility boundary, but the canonical in-memory and persisted document geometry after conversion is NPP. This is a pre-release consolidation strategy, not a requirement to stop the app during normal future upgrades; no live-service availability constraint applies before release.
 
 **Status:** NPP canonical model — approved. v1 compatibility-at-ingress / one-time controlled conversion — approved as the target architecture. Exact page-mapping formula, migration implementation, and validation evidence — open. G02 remains open until those are designed and verified. No code, tests, CI, device build, or PDF output was changed or executed.
+
+### 20.9 Run 1967 page-mapping analysis — proposed v1-to-NPP conversion
+
+**Review date:** 2026-12-29. **Exact source baseline:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Read-only inspection; no code or tests changed or executed.
+
+#### Evidence that constrains the mapping
+
+- `_buildPaperCanvas()` always constructs a visual page of `595 × scale` by `842 × scale`; the renderer places elements using their stored x/y/width/height multiplied by the same view scale.
+- The current renderer does not use `ExamPage.width/height` to size the visible canvas. Thus, for the observed legacy editor, the effective page coordinate plane is 595 × 842 even if a serialized page carries different width/height values. The meaning of non-default stored dimensions requires explicit compatibility handling; they cannot be assumed to have affected the old rendering.
+- Generic PDF import converts extracted text bounds independently with `scaleX = 595 / sourcePage.width` and `scaleY = 842 / sourcePage.height`, then stores the page and its full-page background element at 595 × 842. The background image is rendered with `BoxFit.fill`, so the legacy import path stretches the source raster to the fixed legacy plane.
+- PDF export captures the visible 595:842 canvas and places it on an exact A4 PDF page with `BoxFit.contain`. Since 595:842 is slightly narrower than exact A4, the export uses a uniform fit-to-height scale and leaves very small horizontal side margins; it does not independently stretch X and Y to fill A4.
+- Text element font size is stored separately and multiplied by the same viewport scale as the page. Therefore, preserving the old visual composition requires scaling stored text font sizes with the page mapping as well as scaling element rectangles.
+- Geometry element payloads have their own `canvas_width/canvas_height` and shape-local rectangles; the painter fits that local canvas inside the host element. These nested values are not page-space coordinates and must not be blindly converted with the host page mapping.
+
+#### Proposed mapping for the legacy effective 595 × 842 plane
+
+For a legacy page whose observed effective rendering plane is 595 × 842, map the whole plane uniformly into an exact ISO A4 page expressed in NPP:
+
+- `W = 595.275590551 NPP`
+- `H = 841.889763780 NPP`
+- `s = min(W / 595, H / 842)`
+- `dx = (W - 595 × s) / 2`
+- `dy = (H - 842 × s) / 2`
+
+For the stated values, `s ≈ 0.9998690781`, `dx ≈ 0.1767445338 NPP`, and `dy = 0`. The mapped legacy page occupies approximately 594.9221015 × 841.8897638 NPP, centered horizontally. This is the same uniform contain-fit principle used by the legacy PDF export, expressed in physical page units.
+
+For each page-space element rectangle:
+
+- `x' = dx + s × x`
+- `y' = dy + s × y`
+- `width' = s × width`
+- `height' = s × height`
+- If present, stored text `fontSize' = s × fontSize`
+
+The target page dimensions are W × H NPP. Keep the top-left origin and positive-down Y axis. Do not round these values during conversion. This mapping avoids anisotropic distortion and preserves the legacy page composition under the same fit-contain output rule.
+
+#### Scope limits and cases that must not be guessed
+
+1. This formula is a candidate for the legacy effective 595 × 842 plane, not a universal formula for every possible v1 record.
+2. Non-default serialized `ExamPage.width/height` values were not used by the inspected legacy renderer. Before migration, classify them and decide whether to preserve them as legacy metadata, flag them for review, or handle them with a separately evidenced rule. Do not silently treat them as proof of a custom physical page size.
+3. Generic imported-PDF pages were normalized to 595 × 842 and their background raster was stretched to that plane. The original PDF page dimensions are not represented in the page model. A migration cannot reconstruct the source physical page geometry from the normalized model alone; preserve the existing visual result unless a separately retained source PDF is explicitly available and a product decision authorizes re-import.
+4. Apply the page mapping only to values proven to be in the page coordinate space. Do not scale IDs, question grades, line-height multipliers, nested geometry-local coordinates, matrix dimensions/cells, chemistry semantics, LaTeX, image bytes, or arbitrary numbers inside `content`.
+5. Text font size is a separately stored page-scale visual metric and must be included. Other engine-specific metrics require their own contracts and evidence.
+6. Template artwork, question layout constants, side-panel geometry, and other fixed 595 × 842 presentation coordinates also need a corresponding NPP-aware mapping in the new renderer. Migrating document records alone would not complete the transition.
+7. The mapping does not prove visual equivalence for every font, text wrap, imported PDF, or raster asset. It must be tested with representative fixtures and actual PDF output before adoption in code.
+
+#### Current recommendation
+
+Use uniform contain-fit mapping from the legacy effective 595 × 842 plane to exact A4 NPP as the default v1 conversion candidate, because it matches the observed legacy PDF placement and avoids introducing X/Y distortion. Treat non-default stored page dimensions and source-PDF recovery as explicit migration branches, not guessed variations of the formula.
+
+**Status:** Mapping principle and default-plane formula — proposed from source evidence. Non-default page-dimension policy, fixture coverage, exact visual-equivalence results, and implementation — open. G02 remains open. No code, tests, CI, device build, or PDF output was changed or executed.
