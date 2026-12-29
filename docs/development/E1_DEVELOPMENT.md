@@ -2482,3 +2482,81 @@ The exact filenames remain deliberately undecided until the production module na
 - G02 remains **open**. No G02 tests were authored or executed, and no production code was changed.
 
 **Next engineering decision:** use the target architecture implementation to create the real E1 geometry and Presentation camera seams, then write the already specified tests against those modules. Do not write transform tests against `ExamEditorPage` private state or Flutter's `InteractiveViewer` as a substitute for testing the pure contracts.
+
+
+
+### 20.33 — Authoritative E1 / Presentation boundary for page geometry and camera transforms
+
+**Inspection date:** 2026-12-29. **Architecture authority inspected:** `docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md` at `fix/v5-master-architecture-review`, blob `cabce9176060b4799c65f2238844fc544d2251cb`. **Functional authority inspected:** `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md` at `phase-2-engine-map`, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`. This is a boundary decision record, not an implementation change.
+
+#### A. Reconciliation of the two authorities
+
+V5 assigns workspace coordinate transformations to E1 and explicitly excludes them from the Responsive & Adaptive Layout Framework. V5 also requires a strict distinction between viewport dimensions and document/page dimensions. The functional audit describes E1 as owning page-space interaction frames, workspace transforms, viewport camera behavior, focal zoom, centering, bounds, pointer conversion and interaction geometry.
+
+These statements are compatible when ownership is split by responsibility rather than by the word “viewport”:
+
+- **E1 owns the workspace spatial model and its mathematics**, including page-space geometry, camera semantics, transform composition, forward/inverse mapping, focal zoom, pan, fit/centering calculations, workspace bounds, and page-space hit-test geometry.
+- **Presentation owns framework-facing viewport acquisition and UI integration**, including reading Flutter layout constraints/insets, hosting the editor screen, pointer/event capture, rendering, and adapting UI lifecycle events into technology-neutral E1 inputs.
+- **Presentation must not independently reimplement E1 transform mathematics** or keep a second competing camera model.
+- **The Responsive & Adaptive Layout Framework** owns application UI layout adaptation and breakpoint policies, not page-space/workspace transformations.
+- The Flutter `TransformationController` is an adapter/runtime mechanism, not the authoritative camera contract. Its matrix must be derived from, or synchronized with, the E1-defined camera/transform state.
+
+This resolves the earlier over-broad suggestion that the camera should live entirely in Presentation. That suggestion is superseded by this section.
+
+#### B. E1-owned concepts and contracts
+
+The E1 geometry/workspace module should define technology-neutral concepts equivalent to:
+
+1. **Page geometry:** canonical page dimensions in NPP and validation of finite positive dimensions.
+2. **Page-space primitives:** points, vectors and rectangles with explicit page-local semantics (top-left origin; +X right; +Y down under the approved G02 baseline).
+3. **Workspace camera state:** the authoritative mathematical state needed to describe the page-to-viewport mapping, including effective scale and translation; it must not contain Flutter classes or device APIs.
+4. **Transform operations:** fit/center, forward mapping, inverse mapping, focal zoom, pan, and validation of all intermediate and resulting values.
+5. **Workspace policy inputs/outputs:** explicit viewport size and any relevant workspace bounds supplied as technology-neutral numeric values; E1 computes the spatial result without reading MediaQuery, SafeArea, LayoutBuilder or platform insets.
+6. **Hit-test coordinate conversion:** mapping pointer positions already expressed in the agreed viewport-local frame back into page space, before E1 spatial hit-testing.
+
+E1 must not own Flutter `Size`, `Offset`, `Matrix4`, `TransformationController`, `LayoutBuilder`, `MediaQuery`, widget lifecycle, or platform inset acquisition. Use E1-owned numeric/value types at the boundary and translate in Presentation.
+
+#### C. Presentation-owned adapter and lifecycle
+
+Presentation should:
+
+- Measure the actual editor viewport after applicable UI regions/insets have been accounted for.
+- Convert framework measurements and pointer positions into the E1 contract's technology-neutral viewport-local values.
+- Request fit, zoom, pan and inverse mapping operations through E1.
+- Hold or coordinate the current immutable E1 camera state as UI presentation state, without redefining its semantics.
+- Translate the authoritative E1 transform into Flutter rendering/gesture adapter state.
+- Handle widget rebuilds, viewport changes, orientation/layout changes and lifecycle callbacks, then submit the new measured viewport to E1.
+- Keep page identity and camera-retention/reset policy explicit; no implicit behavior should be introduced by incidental widget reconstruction.
+
+The exact runtime holder class and file path remain implementation choices. They must be selected when the target source structure is established, not guessed now.
+
+#### D. Responsibility matrix
+
+| Concern | Owner | Boundary |
+|---|---|---|
+| Canonical NPP page dimensions and page-local coordinates | E1 | No screen or Flutter dependency |
+| Page point/rectangle semantics and numeric validation | E1 | Pure, deterministic geometry |
+| Page-to-viewport transform equations and inverse | E1 | Technology-neutral values |
+| Fit, center, focal zoom and pan mathematics | E1 | E1 camera/transform contract |
+| Camera state semantics and invariants | E1 | Presentation may hold current state but cannot redefine it |
+| Viewport measurement and Flutter insets | Presentation | Supplies measured viewport values to E1 |
+| Pointer/event capture and framework coordinate normalization | Presentation | Converts to the declared E1 viewport-local frame |
+| Flutter matrix/controller and widget lifecycle | Presentation | Adapter only; no competing transform authority |
+| Responsive breakpoints and application UI adaptation | Responsive & Adaptive Layout Framework | Must not redefine page/workspace geometry |
+| Element semantic constraints and specialized content behavior | Owning engine (E2–E7 as applicable) | E1 supplies spatial orchestration, not foreign semantics |
+| Final document acceptance and permanent persistence | S1 / Persistence via Application boundaries | E1 does not bypass these authorities |
+
+#### E. Test ownership follows the same boundary
+
+- **E1 unit tests:** NPP geometry validation; page-space primitives; fit/center math; forward/inverse mapping; focal zoom; pan; camera invariants; invalid numeric/intermediate rejection; hit-test coordinate math. These tests must not require Flutter test bindings.
+- **Presentation adapter tests:** viewport measurement conversion; inset/origin normalization; pointer coordinate normalization; translation of E1 camera state to Flutter matrix; lifecycle/re-measurement behavior; widget interaction wiring.
+- **Cross-boundary/widget tests:** verify that the measured viewport and pointer positions passed by Presentation produce the E1-defined mapping, and that rendering/interaction use the same transform without drift.
+- **Model serialization tests:** remain separate and verify legacy import/mapping and persistence representation; they do not establish E1 transform correctness.
+
+This means the earlier T14/T22/T28/T29 mathematical tests belong to the E1 pure geometry/workspace module, not to Presentation. Presentation receives separate adapter tests for its framework-specific responsibilities.
+
+#### F. G02 scope clarification
+
+G02 is an E1-owned geometry/workspace contract. Its closure must prove E1's canonical NPP geometry, camera/transform semantics, numeric behavior and pure mapping mathematics. Presentation integration tests are required for overall feature acceptance, but Flutter widget/controller behavior is not a prerequisite for declaring the E1-owned pure contract implemented and unit-tested. Conversely, passing pure E1 tests alone does not establish integrated editor acceptance.
+
+**Decision:** adopt the E1-mathematics / Presentation-adapter split above as the working implementation boundary, consistent with V5 and the functional audit. It supersedes the earlier statement that the camera itself belongs wholly to Presentation. No source code or tests were changed in this round.
