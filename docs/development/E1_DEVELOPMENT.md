@@ -1610,3 +1610,48 @@ Before G02 closure, tests must cover the following composite cases, not only iso
 The §20.17 affine equations are mathematically suitable as the effective page-to-viewport mapping for the stated similarity-transform camera. The design was incomplete in three implementation-sensitive areas: transform factor composition, explicit coordinate-frame conversion, and page-specific fit invalidation. §20.18 resolves those contract ambiguities.
 
 **G02 remains open.** This review neither accepts the contract as final nor claims implementation/test evidence. The next E1-only review should check the revised contract as a whole for internal consistency, especially the unit-conversion convention and the exact supported rotation/camera policy. No migration, PDF/print, persistence, or other-engine work is authorized or included.
+
+
+### 20.19 G02 decisions — viewport scale convention and page rotation policy
+
+**Review date:** 2026-12-29. **Scope:** E1 page geometry and page-to-viewport mapping only. This section resolves the two open design choices identified in §20.18. It does not authorize production implementation or work owned by other components.
+
+#### A. NPP-to-viewport scale: viewport-derived, not a fixed unit conversion
+
+There is no fixed numeric equivalence between one NPP and one Flutter logical pixel. NPP remains a physical document-geometry unit (1/72 international inch); viewport coordinates remain logical display units. The mapping scale is derived from the page dimensions and the available viewport, not from an assumed physical size of a logical pixel.
+
+For an unrotated page with dimensions Wnpp × Hnpp and an available viewport Vw × Vh, the unconstrained fit scale is:
+
+sFit = min(Vw / Wnpp, Vh / Hnpp)
+
+The resulting page extent is (sFit × Wnpp, sFit × Hnpp), centered in the available viewport. Any explicit UI maximum scale may further constrain the chosen fit scale, but must not cause non-uniform scaling. Subsequent interactive zoom is a separate camera multiplier composed with this fit scale.
+
+This convention means:
+- device pixel ratio is not part of the page-to-viewport transform;
+- physical raster dimensions are obtained later at the rendering boundary;
+- changing device density alone does not change canonical NPP geometry;
+- the viewport scale may differ between devices and viewport sizes without changing document values;
+- there is no intermediate fixed NPP-to-logical-pixel conversion factor to apply twice.
+
+The phrase "base unit conversion" in §20.18 should therefore be read as the explicit dimensional mapping from NPP page values to viewport logical units through the derived scale above, not as an independent fixed conversion constant.
+
+#### B. Page orientation and view rotation
+
+G02's baseline page camera uses **zero page-view rotation** (theta = 0). Portrait and landscape are represented by each page's own canonical width and height. A device/viewport orientation change causes the available viewport to change and the fit transform to be recomputed; it does not rotate the page's canonical coordinate axes or rewrite its geometry.
+
+An arbitrary or interactive page-view rotation is not part of the current G02 contract. It may be introduced only through a separately specified E1 capability with explicit forward/inverse behavior, focal-point rules, fit-bounds calculation, and test evidence. It must not be inferred from device orientation or implemented as a hidden transform.
+
+Accordingly, the baseline effective mapping is a uniform scale plus translation:
+
+vx = s × x + tx
+vy = s × y + ty
+
+where s is positive and finite, and translation includes page centering and camera pan in the declared viewport-local frame. The inverse subtracts the same translation and divides by the same scale. Zoom is composed into s (or an equivalent ordered camera composition) while preserving the focal-point invariant defined in §20.18.
+
+#### C. Resulting G02 contract status
+
+These decisions close the two design ambiguities identified in §20.18:
+1. NPP-to-viewport mapping is performed by a viewport-derived uniform fit scale, with no fixed NPP/logical-pixel equivalence.
+2. The baseline camera has no page-view rotation; page orientation is represented by page dimensions, while viewport orientation changes trigger refit only.
+
+The remaining G02 work is a consistency review of §§20.17–20.19 and the specification of concrete geometry-level test cases/tolerances. **G02 remains open** until its complete E1-owned contract and evidence criteria are internally consistent. No migration, PDF/print, persistence, S1 acceptance, or specialist-engine responsibility is added here.
