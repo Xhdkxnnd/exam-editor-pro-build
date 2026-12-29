@@ -1909,3 +1909,35 @@ The remaining G02 work is a geometry and lifecycle correctness task, not a UI re
 #### C. Evidence boundary
 
 This finding establishes source-level existence and wiring of the zoom controls and viewer. It does not establish runtime usability, gesture correctness, accessibility, device behavior, or passing G02 tests. The current `InteractiveViewer` configuration and camera lifecycle remain subject to the G02 acceptance matrix. No new zoom UI is required by this review, and no code or tests were modified or run.
+
+
+### 20.25 Run 1967 zoom transform calculation — reuse and geometry gaps
+
+**Baseline:** commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`; source `lib/features/editor/exam_editor_page.dart`. **Review type:** read-only source inspection. No code or tests were changed or executed.
+
+#### A. Existing fit calculation and transform
+
+- The zoom-mode layout uses a fixed legacy page plane of 595 × 842, reserves 12 logical units on each side of the viewport, and computes `fitScale = min(1.0, availableWidth / 595, availableHeight / 842)`.
+- It centers the scaled page using `centerX = (viewportWidth - 595 × fitScale) / 2` and the corresponding Y expression, then installs a translation matrix in the `TransformationController`. The child canvas itself is built at 595 × fitScale by 842 × fitScale; the initial matrix is translation-only because the fit scale is already applied to the child dimensions.
+- `InteractiveViewer` then applies interactive scale over that fitted child, with relative `minScale = 1.0` and `maxScale = 4.0`. Thus the source establishes an interaction multiplier range of 1×–4× relative to the fitted canvas, not a fixed NPP-to-logical-pixel conversion. Any future contract must state clearly whether its supported camera range is relative to fit or an absolute page-to-viewport scale.
+- The source uses Flutter's `InteractiveViewer` gesture/transform implementation. The application code does not manually calculate focal-point zoom or expose a separately authored inverse pointer transform. Source inspection therefore confirms the framework widget is responsible for gesture transformation, but does not by itself prove the exact focal-point result under all boundary conditions.
+
+#### B. What can be reused
+
+- Reuse the fit-and-center concept: calculate a uniform fit from the active page's dimensions and the actual viewport, then center it.
+- Reuse the existing zoom-mode entry/exit flow, transformation controller, pinch scaling, and pan interaction where compatible with the explicit E1 camera contract.
+- Keep the distinction between fit scale and interactive zoom multiplier. Do not bake device pixel ratio into page geometry or the canonical page-to-viewport transform.
+
+#### C. What must be generalized or specified
+
+- Replace the hard-coded 595 × 842 inputs with the active page's canonical NPP width and height. Preserve uniform scaling and centering; do not assume every page has identical dimensions.
+- The current `fitScale` is capped at 1.0. That cap is a legacy UI choice, not a unit conversion. Decide explicitly whether the new E1 fit policy retains a maximum-fit cap or permits enlargement when the viewport is larger than the page; do not silently conflate the cap with the camera's supported interaction range.
+- The current centering translation is based on the LayoutBuilder's width and height, while SafeArea and surrounding layout determine the viewport region. A viewport-origin-only change with unchanged constraints size is not independently detected by the current `_zoomViewportSize != viewportSize` condition.
+- `boundaryMargin: EdgeInsets.zero` constrains the transformed child at viewport boundaries. It is not equivalent to unconstrained focal-point preservation. The G02 contract must choose and test its intended boundary behavior rather than claiming the old configuration already satisfies it.
+- Page selection reuses the cached fit translation and assumes same-size pages. The new implementation must derive fit and centering from the newly selected page's dimensions and current viewport.
+
+#### D. Numeric range and evidence boundary
+
+The source declares `InteractiveViewer` relative interaction limits of 1.0 and 4.0, but this alone is not a complete G02 numerical contract: it does not specify the supported range of canonical NPP page dimensions, viewport dimensions, derived fit scales, translations, or inverse-transform conditioning. T22/T29 therefore still require an E1-owned supported numeric domain and explicit finite/usability checks. Do not adopt 1×–4× as the entire numeric validity range without separating interaction multiplier from page fit.
+
+This is source-level evidence only. No Flutter runtime gesture behavior, inverse mapping, device layout, or test result was independently verified. G02 remains open. No production code, tests, CI, APK, or PDF behavior was changed or run.
