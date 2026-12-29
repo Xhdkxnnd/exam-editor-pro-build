@@ -1708,3 +1708,88 @@ No test evidence is claimed by this review. These are design-level acceptance re
 After the corrections above, §§20.17–20.19 are consistent on the current G02 baseline: NPP is canonical page geometry; the page-to-viewport scale is viewport-derived rather than a fixed unit conversion; the baseline camera has zero page-view rotation; and fit, zoom, pan, and coordinate-frame offsets form one invertible effective mapping. Earlier references to optional rotation and a separate fixed base-unit conversion are superseded by this section and the corresponding clarifications in §§20.17–20.19.
 
 **G02 remains open.** The design-level contract is now internally consistent, but closure still requires the scoped geometry tests and their evidence to be authored and executed, plus review of the resulting implementation against this contract. This review does not claim implementation, test, device, PDF, or print evidence. It does not transfer migration, S1, Persistence, S5, or specialist-engine responsibilities to E1 and does not authorize code changes.
+
+
+### 20.21 G02 geometry test-case specification — design-level acceptance matrix
+
+**Review date:** 2026-12-29. **Scope:** E1 geometry contract from §§20.17–20.20. **Purpose:** translate the approved design decisions into concrete, implementation-independent test cases and proposed numerical acceptance criteria. This section specifies tests; it does not claim that test code exists or that any test has been executed.
+
+#### A. Test fixture conventions
+
+Use deterministic fixtures with explicit values rather than relying only on device-derived dimensions:
+
+- Page A: `W = 595.275590551 NPP`, `H = 841.889763780 NPP` (portrait A4).
+- Page B: `W = 841.889763780 NPP`, `H = 595.275590551 NPP` (landscape A4).
+- Page C: a deliberately non-A4 page, for example `W = 700.25 NPP`, `H = 900.75 NPP`.
+- Viewport fixtures: `360 × 640`, `800 × 600`, and `1200 × 900` logical units, plus a viewport with non-zero global origin/insets.
+- Element fixture: fractional rectangle values, for example `(x=17.125, y=29.375, width=111.625, height=43.875) NPP`.
+- Camera fixtures: fit-only; fit plus zoom; fit plus zoom and pan; and equivalent staged/composite transform representations. All supported baseline camera cases use zero page-view rotation.
+
+The exact fixtures may be expanded in implementation, but the test suite must retain deterministic cases that cover portrait, landscape, non-A4 dimensions, fractional coordinates, and differing viewport aspect ratios.
+
+#### B. Proposed operation-specific numerical acceptance
+
+Do not introduce one global epsilon. For the deterministic binary64 test ranges above, use the following initial acceptance proposals and revisit them only if measured implementation behavior and a documented numerical analysis justify a change:
+
+| Operation | Proposed comparison |
+|---|---|
+| Page/rectangle value preservation through view-only operations | Exact value equality; no arithmetic write-back is permitted |
+| Fit scale and fit translation against independently calculated expected values | Absolute error ≤ `1e-12` in the corresponding logical-scale/translation units, with relative error ≤ `1e-12` |
+| Page-space forward/inverse round trip | `absError ≤ 1e-9 NPP + 1e-12 × abs(expectedNPP)` per coordinate |
+| Viewport-space inverse/forward round trip | `absError ≤ 1e-9 logical units + 1e-12 × abs(expectedViewport)` per coordinate |
+| Focal-point preservation after zoom | ≤ `1e-8` logical units per coordinate for the defined deterministic camera range |
+| Legacy 595 × 842 mapping arithmetic | Compare against independently calculated double-precision expected values using the page-space round-trip tolerance; do not round mapped results |
+
+These are proposed test tolerances, not a universal geometry epsilon or snapping/hit-testing policy. They apply only to the specified deterministic numeric ranges and operation. Tests must include representative small and large scales and fractional values; if the supported range is later widened, tolerance suitability must be reassessed.
+
+#### C. Required test cases
+
+| ID | Test case | Setup/action | Required assertion |
+|---|---|---|---|
+| G02-T01 | Valid page dimensions | Construct portrait, landscape, and non-A4 pages with finite positive dimensions | Accepted unchanged; dimensions remain NPP values |
+| G02-T02 | Invalid page dimensions | Try zero, negative, NaN, +∞, and −∞ width/height | Rejected explicitly; no invalid page geometry is emitted |
+| G02-T03 | Rectangle numeric validity | Try finite fractional rectangle; then NaN/∞ in each field; try negative extents | Valid finite values preserved; non-finite values rejected; negative extents rejected at the geometry primitive boundary |
+| G02-T04 | Zero rectangle extents | Test zero width and/or height | Primitive behavior matches §20.17.A (non-negative extents allowed); element-specific positive-extent constraints are applied by the relevant element rule, not silently by the generic primitive |
+| G02-T05 | Fit scale, wide viewport | Fit Page A into 800 × 600 | Scale equals `min(800/W, 600/H)`; resulting page is centered; no non-uniform scaling |
+| G02-T06 | Fit scale, tall viewport | Fit Page B into 360 × 640 | Same formula and centering invariant; landscape page remains landscape |
+| G02-T07 | Fit across page profiles | Fit Pages A, B, and C into each deterministic viewport | Each fit derives from that page's own dimensions; no fixed 595 × 842 assumption |
+| G02-T08 | UI maximum scale | Apply a finite positive UI maximum below the unconstrained fit scale, then above it | Scale is capped only when the maximum is lower; width/height use the same scale |
+| G02-T09 | Invalid viewport | Try zero, negative, NaN, and infinite viewport dimensions | No zero/negative/non-finite scale or transform is produced; explicit invalid-layout behavior is returned |
+| G02-T10 | Fit centering | Use viewports with different aspect ratios | Centering offsets match the unused horizontal/vertical space divided by two |
+| G02-T11 | Forward/inverse round trip | Map fractional page points through fit-only and invert | Each point returns within the page-space tolerance |
+| G02-T12 | Composite transform round trip | Apply fit, zoom, centering, and pan; map then invert points near all page corners and interior fractional points | Full effective transform and its inverse round-trip within the defined tolerances |
+| G02-T13 | Inverse/forward viewport round trip | Start with viewport-local points inside and outside the visible page rectangle | Mathematical round trip succeeds for valid invertible transform; visibility/clipping does not alter coordinate conversion |
+| G02-T14 | Focal-point zoom | Record page point under focal point, change zoom, recompute translation | The same page point remains under the focal point within the focal tolerance, absent an explicitly activated camera bound |
+| G02-T15 | Pan invariance | Pan by fractional viewport deltas | Rendered mapping shifts by those deltas; canonical page and element values remain exactly unchanged |
+| G02-T16 | Viewport resize | Change viewport dimensions after fit and after zoom | Fit is recomputed according to the documented resize policy; canonical geometry remains exactly unchanged; inverse mapping uses the new effective transform |
+| G02-T17 | Viewport orientation change | Change available viewport from tall to wide and back | Refit occurs; page dimensions and page axes do not rotate or change |
+| G02-T18 | Page switch with different dimensions | Switch between Page A, Page B, and Page C while zoom mode is active | Each selected page receives a valid fit/camera state derived from its dimensions; no stale transform is reused |
+| G02-T19 | Fit cache invalidation | Keep viewport fixed and change page dimensions; then keep page fixed and change viewport dimensions | Cached fit is invalidated or keyed by every relevant input; resulting transform matches fresh calculation |
+| G02-T20 | Coordinate-frame conversion | Give viewport a non-zero global origin/inset and a global pointer coordinate | Convert pointer to viewport-local exactly once before inverse mapping; resulting page point matches the expected one |
+| G02-T21 | Insets and safe areas | Change safe-area/toolbars/padding allocation while keeping page geometry fixed | Available viewport origin/size changes; no inset is double-applied and no page-space value changes |
+| G02-T22 | Non-invertible transform rejection | Try zero/negative scale, non-finite coefficients, singular matrix, and numerically unusable inverse | Transform is rejected explicitly; no fallback silently approximates it |
+| G02-T23 | No distortion | Exercise fit, zoom, and pan across portrait/landscape pages | X and Y use the same positive scale; no skew, reflection, perspective, or non-uniform scaling is introduced |
+| G02-T24 | Raster boundary separation | Convert a fractional viewport result to raster output at multiple DPR values | Integer rounding occurs only at raster boundary; canonical NPP values and viewport logical values remain unchanged |
+| G02-T25 | Legacy known-profile mapping | Map only the evidenced 595 × 842 legacy plane to the exact A4 NPP target using the approved uniform contain-fit mapping | Scale/offset and fractional mapped rectangles match independent calculations; no rounding or anisotropic scale |
+| G02-T26 | Legacy unknown-profile exclusion | Supply unknown source dimensions/profile to the E1 mapping operation | E1 does not guess, reinterpret, or apply the known 595 × 842 mapping; caller receives an explicit unsupported/invalid-profile outcome |
+| G02-T27 | Page-boundary and clipping separation | Place a finite rectangle partly or wholly outside page bounds | Geometry mapping preserves its values; rendering may clip; generic E1 geometry does not silently clamp and does not decide whole-document acceptance |
+
+#### D. Test-suite organization and ownership
+
+- **Pure geometry tests:** G02-T01–T04, T11–T12, T22–T23, and T25–T26. These should exercise framework-independent geometry and transform operations without Flutter widgets or PDF libraries.
+- **Viewport/camera adapter tests:** G02-T05–T10, T13–T21, and T24. These verify the presentation adapter's use of the E1 contract, including coordinate-frame conversion and view-only invariance. They must not turn Flutter types into canonical geometry types.
+- **Boundary separation tests:** G02-T27 and the explicit legacy profile exclusion in T26. These verify that E1 geometry does not absorb S1 acceptance or Application migration classification.
+- A test may be split into unit/widget-level cases as appropriate, but its acceptance assertion must remain traceable to the ID above. Do not count a test as evidence merely because a similarly named test exists; inspect its actual assertions and run result.
+
+#### E. G02 evidence recording and closure gate
+
+For each test ID, the eventual evidence record must state: implementation/test file and test name; whether the test is authored; exact command and environment used; executed result; and any failure or exclusion. Keep authored-test evidence separate from executed-test evidence. A passing pure geometry suite does not prove viewport adapter behavior, and neither proves device rendering or PDF/print output.
+
+G02 may be closed from E1's perspective only when:
+1. every applicable test above is implemented and executed, or an explicit reasoned exclusion is recorded for a genuinely non-applicable case;
+2. failures are resolved rather than waived by weakening tolerances without analysis;
+3. the implementation's actual behavior matches §§20.17–20.20;
+4. pure geometry and viewport/camera adapter evidence are both present;
+5. no migration, S1 acceptance, Persistence, S5/PDF, or specialist-engine work is misrepresented as E1 evidence.
+
+**Current status:** test cases and proposed tolerances are specified at design level only. No test code has been authored or executed in this review. G02 remains open. No production code, test files, CI, device build, PDF output, or other component was changed or run.
