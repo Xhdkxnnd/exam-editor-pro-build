@@ -2195,3 +2195,109 @@ The §20.21 tolerances remain validated only for their declared deterministic te
 - G02 is **not closed**. The equations are ready to guide implementation, but executable tests must still prove the supported numeric boundary, composition, focal preservation, and inverse tolerances.
 
 No production code or tests were changed or executed in this review.
+
+
+### 20.30 G02 executable-test specification review — T14, T22, T28, T29 and test ownership
+
+**Review date:** 2026-12-29. **Basis:** §§20.21–20.22 and 20.26–20.29, plus inspection of the existing test layout on `development/e1`. This is a test-design and ownership decision only; no test source or production source was created or changed.
+
+#### A. T14 — focal-point zoom acceptance
+
+T14 SHALL be a deterministic transform-level test, not a gesture-recognition test.
+
+For each test transition:
+1. Start from a valid camera state `(sOld, tOld)` with `sOld=sFit·zOld` and `zOld ∈ [1,4]`.
+2. Select a viewport-local focal point `f`; include the viewport center, an off-center interior point, and points near each viewport corner while remaining within finite supported coordinates.
+3. Calculate `pF=(f-tOld)/sOld` using the complete old effective transform.
+4. Apply a new valid `zNew ∈ [1,4]` and calculate `sNew=sFit·zNew`, `k=zNew/zOld`, `tNew=f+k(tOld-f)`.
+5. Assert `sNew·pF+tNew=f` within the §20.21 focal tolerance (≤1e-8 logical units per coordinate for the declared deterministic range).
+6. Cover zoom-in, zoom-out, same-level no-op, transitions involving both endpoints 1 and 4, and transitions between non-endpoint values.
+7. Test pan separately after zoom: assert the resulting viewport point shifts by exactly the supplied pan displacement within the applicable numeric tolerance. Do not assert focal preservation after a deliberately non-zero pan.
+
+T14 does not test Flutter gesture event delivery, pinch recognition, touch slop, or device behavior. Those belong to later Presentation integration/widget/device verification and cannot replace the mathematical test.
+
+#### B. T22 — exact zoom interval boundary acceptance
+
+The accepted interactive multiplier interval is closed: `1.0 ≤ z ≤ 4.0`.
+
+The executable cases SHALL include:
+- exact `z=1.0` accepted;
+- exact `z=4.0` accepted;
+- nearest representable finite value below 1.0 rejected;
+- nearest representable finite value above 4.0 rejected;
+- NaN and positive/negative infinity rejected;
+- zero and negative values rejected;
+- valid transitions between endpoints preserve the focal invariant;
+- invalid requests do not mutate the last valid camera state.
+
+Where the Dart SDK provides a reliable adjacent-representable-value operation, use it to construct the immediately adjacent values. Otherwise use explicitly documented representable literals and assert that they are strictly on the intended side of the boundary; do not call an arbitrary decimal epsilon “immediately adjacent”.
+
+T22 also verifies `sFit`, `sEffective`, and required reciprocals are finite and positive for each accepted fixture. The zoom interval alone does not guarantee that the absolute effective scale is numerically usable.
+
+#### C. T28 — composition order and inverse acceptance
+
+T28 SHALL compare the following three independently calculated forms for the same deterministic inputs:
+
+1. **Staged forward:** page point → fit scale/centering → focal zoom → pan.
+2. **Effective forward:** one application of `v=s·p+t` using the final effective state.
+3. **Inverse:** start with the viewport point produced by either forward path and apply `p=(v-t)/s` using the final effective state.
+
+Assertions:
+- staged and effective forward results agree within the applicable viewport tolerance;
+- inverse recovers the original fractional page point within the §20.21 page-space round-trip tolerance;
+- no stage applies viewport origin or inset translation twice;
+- fit, zoom, and pan composition is not reordered (in particular, pan is a viewport-space translation added after the focal zoom update);
+- include non-identity fit, `zOld ≠ zNew`, off-center focal point, non-zero pan, and fractional page coordinates.
+
+The test must calculate expected values independently enough to avoid calling the same production composition helper on both sides and merely comparing a function with itself.
+
+#### D. T29 — numeric-domain characterization and acceptance gate
+
+A material limitation remains: §§20.21 and 20.27 do not yet state evidence-backed finite lower/upper bounds for page dimensions, viewport dimensions, or page-point coordinates. “Finite and positive” alone is not a sufficient accuracy guarantee, while a round-trip tolerance is a test assertion, not something a runtime can generally inspect against an unknown true point.
+
+Therefore T29 is split into two explicit obligations:
+
+**T29-A — deterministic invalid-derived-result tests**
+- Construct finite inputs whose intermediate division, multiplication, centering, zoom ratio, translation, pan, forward mapping, or inverse mapping produces zero by underflow, infinity by overflow, NaN, or a non-finite reciprocal.
+- Assert the candidate operation is rejected and the previous camera state remains unchanged.
+- Cover invalid derived values in fit, zoom, pan, forward, and inverse paths separately so the failing operation is identifiable.
+
+**T29-B — supported-range characterization**
+- Characterize small, nominal, and large finite page dimensions, viewport dimensions, translations, and fractional page coordinates.
+- Measure fit error, focal preservation, and forward/inverse round-trip error against independent expected values.
+- Record the largest contiguous operational ranges for which the §20.21 tolerances are demonstrably met, including the tested boundary and the first failing value outside it.
+- Do not claim every finite positive binary64 input is supported.
+- Do not invent a magic epsilon or silently loosen tolerances to make a case pass.
+
+**Closure blocker:** T29-B cannot become a final pass/fail test until the evidence-backed operational numeric ranges are documented and accepted in the E1 contract. If this characterization shows that explicit input-domain bounds are necessary, amend §20.27 with those measured bounds before closing G02. A runtime rejection rule must be based on concrete detectable invalidity/guard conditions, not on pretending the runtime can compare an unknown true answer with a test tolerance.
+
+#### E. Test-file ownership and proposed placement
+
+Inspection confirms the existing suite has:
+- `test/models/exam_document_test.dart` for model serialization/restoration;
+- `test/exam_document_test.dart` for document/PDF-related behavior;
+- `test/widget_test.dart` for broad Flutter widget/editor behavior.
+
+These existing files are not the right home for the core G02 transform contract. The recommended separation is:
+
+| Test responsibility | Proposed focused test file | Owner |
+|---|---|---|
+| Page/rectangle validity, fit math, forward/inverse, legacy page mapping, numeric primitives | `test/engines/page_canvas/page_geometry_test.dart` | E1 pure geometry |
+| Fit/zoom/pan camera composition, focal zoom, page/viewport changes, pointer-frame conversion and cache behavior | `test/presentation/page_canvas/page_view_transform_test.dart` | Presentation adapter, against E1 contract |
+| Existing serialized page/document round-trip only | Existing `test/models/exam_document_test.dart` | Document model / serialization |
+| Existing editor gesture wiring and visual behavior | Existing `test/widget_test.dart` or a new focused editor widget test | Presentation integration |
+
+The two proposed new paths are recommendations, not claims that these directories or production modules already exist. Before authoring tests, inspect the actual post-architecture source layout and place files alongside the corresponding production package conventions. Do not create speculative production architecture folders merely to match these test paths.
+
+E1 owns the pure page geometry and its test contract. Presentation owns the camera/viewport adapter and widget integration tests. Application, S1, Persistence, and S5 tests are not G02 closure evidence. Existing serialization tests must not be repurposed as geometry-transform tests.
+
+#### F. Final readiness decision
+
+- T14: sufficiently specified for executable pure-transform tests.
+- T22: sufficiently specified for exact interval and invalid-state tests, subject to using truly adjacent representable values.
+- T28: sufficiently specified for staged/effective/inverse equivalence tests.
+- T29-A: sufficiently specified for deterministic invalid-derived-result tests.
+- T29-B: **not yet final**; evidence-backed supported numeric ranges must be characterized before a complete numeric-domain pass/fail claim is possible.
+- Test ownership is separated; exact paths remain subject to inspection of the production architecture layout before file creation.
+
+**Decision:** G02 is not yet ready for the full test-authoring step because T29-B has an unresolved numeric-domain evidence gate. The next engineering action is a bounded numerical characterization design for T29-B, not writing tests prematurely. No tests were authored or executed and no production code was changed.
