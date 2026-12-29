@@ -1455,7 +1455,7 @@ A viewport coordinate is not a persisted document coordinate. A physical raster 
 
 #### C. Forward and inverse page-to-viewport mapping
 
-E1 defines a 2D affine mapping from page space to viewport space. For the standard non-distorting page camera (fit, zoom, pan, and optional page-view rotation), the transform is a uniform scale plus rotation and translation:
+E1 defines a 2D affine mapping from page space to viewport space. For the G02 baseline page camera (fit, zoom, and pan; with page-view rotation fixed at zero), the transform is a uniform scale plus translation. The general rotated form below is retained only as mathematical background and is not part of the current G02 capability:
 
 ```
 vx = s * ( cos(theta) * x - sin(theta) * y) + tx
@@ -1466,7 +1466,7 @@ where:
 - `(x, y)` is an NPP page-space point;
 - `(vx, vy)` is a viewport-space point;
 - `s` is a finite, strictly positive viewport scale;
-- `theta` is the view rotation, normally zero unless the presentation explicitly rotates the page;
+- `theta` is fixed at zero for the current G02 baseline; non-zero page-view rotation is excluded from this contract;
 - `(tx, ty)` is the viewport translation after fit/centering and camera pan.
 
 The transform is a view value, not document data. The forward operation is used to render page geometry. The inverse operation maps pointer/touch positions back to page space for hit testing and editing. For the above transform:
@@ -1525,7 +1525,7 @@ The contain-fit formula in §20.9 remains a candidate for the specifically evide
 The E1-owned evidence set is limited to geometry-level tests and review:
 
 - NPP page dimensions and rectangle validation, including fractional and invalid values;
-- forward/inverse point round trips over representative scales, translations, and rotations;
+- forward/inverse point round trips over representative positive scales and translations (with `theta = 0`);
 - fit/center calculations for portrait and landscape pages and multiple viewport sizes;
 - zoom-at-focal-point and pan invariants;
 - page switching when page dimensions differ;
@@ -1550,7 +1550,7 @@ The page-to-viewport transform in §20.17 is the **effective composite mapping**
 
 The contract must make the following factors explicit:
 
-1. NPP-to-logical-viewport unit conversion (including the chosen logical display-unit convention);
+1. viewport-derived mapping from NPP page dimensions to logical viewport dimensions; no fixed NPP-to-logical-pixel conversion constant is defined;
 2. page orientation and any supported view rotation;
 3. uniform page-fit scale and centering offset;
 4. interactive zoom and pan;
@@ -1597,7 +1597,7 @@ The fit rule must also state whether the page border/shadow is included in the f
 
 Before G02 closure, tests must cover the following composite cases, not only isolated matrix arithmetic:
 
-- forward and inverse mapping when base unit conversion, fit scale, centering, zoom, and pan are all non-identity;
+- forward and inverse mapping when viewport-derived fit scale, centering, zoom, and pan are all non-identity, using the full effective transform;
 - pointer conversion from global to viewport-local coordinates, including non-zero viewport origin/insets;
 - zoom around a focal point after page-fit scaling;
 - viewport resize and orientation changes followed by inverse hit mapping;
@@ -1633,7 +1633,7 @@ This convention means:
 - the viewport scale may differ between devices and viewport sizes without changing document values;
 - there is no intermediate fixed NPP-to-logical-pixel conversion factor to apply twice.
 
-The phrase "base unit conversion" in §20.18 should therefore be read as the explicit dimensional mapping from NPP page values to viewport logical units through the derived scale above, not as an independent fixed conversion constant.
+The phrase "base unit conversion" in §20.18 is superseded by this clarification: there is no independent fixed conversion constant. The fit scale itself maps NPP values to viewport logical units; any later zoom is composed into that mapping.
 
 #### B. Page orientation and view rotation
 
@@ -1655,3 +1655,56 @@ These decisions close the two design ambiguities identified in §20.18:
 2. The baseline camera has no page-view rotation; page orientation is represented by page dimensions, while viewport orientation changes trigger refit only.
 
 The remaining G02 work is a consistency review of §§20.17–20.19 and the specification of concrete geometry-level test cases/tolerances. **G02 remains open** until its complete E1-owned contract and evidence criteria are internally consistent. No migration, PDF/print, persistence, S1 acceptance, or specialist-engine responsibility is added here.
+
+
+### 20.20 G02 final consistency review — §§20.17–20.19
+
+**Review date:** 2026-12-29. **Scope:** E1-owned page geometry and page-to-viewport contract only. **Review basis:** complete text of §§20.17–20.19, including the decisions in §20.19. No production code was changed and no tests were run.
+
+#### A. Findings and corrections
+
+1. **Rotation policy was inconsistent across sections.** §20.19 explicitly excludes page-view rotation from the current G02 baseline, while earlier wording in §§20.17–20.18 still treated optional rotation as part of the supported camera and required rotation-specific evidence. Those earlier statements are narrowed: G02 uses `theta = 0`; portrait and landscape are represented by each page's own dimensions. Non-zero page-view rotation is a separately specified future E1 capability, not a G02 requirement. The general affine equations remain mathematically descriptive, but their non-zero-rotation branch is not an acceptance target for this contract.
+2. **The unit-conversion wording needed a controlling clarification.** There is no fixed NPP-to-logical-pixel conversion. The viewport-derived fit scale directly maps page-space NPP values to viewport-local logical units. Any interactive zoom is composed after fit and must preserve the focal-point invariant; it is not a second physical-unit conversion.
+3. **Fit, zoom, and pan must be assessed as one effective mapping.** For the baseline camera, the effective mapping is `v = s·p + t`, where `s` is positive and finite, and `t` incorporates centering and camera translation. Zooming around a focal point generally changes both the effective scale and translation; merely multiplying the scale while leaving translation unchanged does not satisfy the focal-point invariant. The implementation may use staged transforms, but forward and inverse operations must use the exact same composition in reverse order.
+4. **Page orientation and viewport orientation are distinct.** A page's portrait/landscape geometry comes from its own canonical dimensions. Device or viewport orientation changes only the available viewport and causes fit/centering to be recomputed. It does not rotate the page or its coordinate axes.
+5. **The page-fit inputs must be valid.** Fit calculation requires finite, strictly positive page dimensions and finite, strictly positive available viewport dimensions. Invalid inputs must be rejected or handled by an explicitly documented non-geometry UI state; they must not yield zero, negative, infinite, or NaN scales. An optional UI maximum scale may cap the fit scale uniformly, but cannot introduce non-uniform scaling.
+
+#### B. Consolidated baseline equations
+
+For page dimensions `Wnpp × Hnpp` and available viewport dimensions `Vw × Vh`, with all four values finite and strictly positive:
+
+```
+sFit = min(Vw / Wnpp, Vh / Hnpp)
+sBase = min(sFit, sUiMax)   // only when an explicit finite positive UI maximum exists
+txFit = (Vw - sBase * Wnpp) / 2
+tyFit = (Vh - sBase * Hnpp) / 2
+```
+
+Without an explicit UI maximum, `sBase = sFit`. The baseline fit mapping is:
+
+```
+vx = sBase * x + txFit
+vy = sBase * y + tyFit
+```
+
+Interactive zoom and pan compose a camera transform with this fit mapping. The final effective mapping remains a uniform scale plus translation. For any zoom focal point `f`, the page point that mapped to `f` before the zoom must still map to `f` after the zoom, unless an explicitly documented camera-bound constraint intervenes. The inverse must invert the complete effective mapping, not only the interactive camera stage.
+
+#### C. Evidence scope after correction
+
+The G02 geometry evidence must cover:
+- finite/positive page and viewport dimensions, including invalid-input rejection;
+- fit scale and centering for portrait and landscape page dimensions across different viewport aspect ratios;
+- full-transform forward/inverse round trips with fractional page coordinates, non-identity fit, zoom, centering, and pan, using operation-specific absolute-plus-relative tolerances;
+- focal-point preservation under zoom using the full effective transform;
+- pan, viewport resize, viewport orientation change, and page switching without mutation of canonical NPP geometry;
+- per-page fit invalidation when page dimensions or viewport inputs change;
+- explicit exclusion of non-zero page-view rotation from G02;
+- the separately scoped legacy 595 × 842 geometry mapping tests already defined in §20.17.F–G.
+
+No test evidence is claimed by this review. These are design-level acceptance requirements, not executed results.
+
+#### D. Final consistency outcome and status
+
+After the corrections above, §§20.17–20.19 are consistent on the current G02 baseline: NPP is canonical page geometry; the page-to-viewport scale is viewport-derived rather than a fixed unit conversion; the baseline camera has zero page-view rotation; and fit, zoom, pan, and coordinate-frame offsets form one invertible effective mapping. Earlier references to optional rotation and a separate fixed base-unit conversion are superseded by this section and the corresponding clarifications in §§20.17–20.19.
+
+**G02 remains open.** The design-level contract is now internally consistent, but closure still requires the scoped geometry tests and their evidence to be authored and executed, plus review of the resulting implementation against this contract. This review does not claim implementation, test, device, PDF, or print evidence. It does not transfer migration, S1, Persistence, S5, or specialist-engine responsibilities to E1 and does not authorize code changes.
