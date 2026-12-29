@@ -2139,3 +2139,59 @@ The operation-specific tolerances in §20.21 remain the acceptance criteria for 
 **Consistency result:** The equations are algebraically consistent for the zero-rotation, uniform-scale-plus-translation baseline. The inverse exactly reverses the effective mapping; focal zoom preserves the point under the focal location; pan is a separate viewport-space translation; and fit, zoom, and pan compose without a fixed NPP-to-logical-pixel conversion.
 
 **Status:** design-level equations only. No code was changed, no tests were authored or executed, and no Flutter runtime or device behavior was verified. G02 remains open pending implementation and executable evidence for T01–T29.
+
+
+### 20.29 G02 equation review — state invariants and numerical acceptance boundary
+
+**Scope:** critical review of §20.28 against §§20.21–20.22 and 20.27. Design review only.
+
+#### A. State invariant made explicit
+
+For a stable page and viewport, the camera state SHALL maintain:
+
+```text
+sOld = sFit * zOld
+zOld ∈ [1, 4]
+tOld = effective viewport-local translation
+```
+
+The zoom update in §20.28.C therefore uses:
+
+```text
+sNew = sFit * zNew
+k = zNew / zOld
+tNew = f + k * (tOld - f)
+```
+
+The two expressions for `k` are equivalent when the state invariant holds. The ratio `zNew/zOld` makes the relative-to-fit state explicit and avoids accidentally treating the absolute NPP-to-viewport scale as the user's zoom multiplier.
+
+The focal-point assertion applies to the zoom update before a separate pan displacement is added. A non-zero subsequent pan intentionally moves the page point away from the focal coordinate by that pan displacement; it is not a failure of focal zoom.
+
+#### B. Composition review
+
+The forward mapping `v=s·p+t` and inverse `p=(v-t)/s` are exact algebraic inverses for finite non-zero `s`, subject to binary64 rounding. The focal update is derived by solving `sNew·pF+tNew=f` for `tNew`, and the pan update is an additive viewport-space translation. Thus the specified order and equations are mutually consistent.
+
+The following are mandatory implementation invariants:
+- fit, focal zoom, and pan produce one effective `s,t) pair;
+- inverse mapping uses that exact effective pair;
+- viewport/global origin conversion occurs once, outside the page-local mapping;
+- page geometry is never rewritten by camera operations;
+- candidate camera state is committed only after every derived value is valid.
+
+#### C. Numerical acceptance boundary
+
+The contract intentionally avoids arbitrary maximum page or viewport dimensions. Its numeric domain is operationally defined: accept an operation only if all required input and derived binary64 values are finite; page/viewport dimensions and effective scales are strictly positive; required scale reciprocals are finite; and the operation's forward/inverse and focal-preservation assertions meet the applicable §20.21 tolerances for the declared test range.
+
+This is sufficient to reject zero-underflow, overflow, NaN, infinite reciprocal, and failed round trips without inventing a universal determinant epsilon. It does **not** claim that every finite positive binary64 input is supported. T29 must include values near the representable/derived-operation boundaries and demonstrate explicit rejection when any condition fails. If the implementation cannot meet the specified tolerance for a finite candidate, that candidate is outside the supported operational domain and must be rejected rather than accepted with a relaxed tolerance.
+
+The §20.21 tolerances remain validated only for their declared deterministic test ranges. A wider numeric domain requires additional evidence before it can be called supported.
+
+#### D. Review outcome
+
+- No algebraic contradiction remains among fit, zoom, pan, and inverse equations in §20.28.
+- The relative zoom state is unambiguously `z ∈ [1,4]`; the absolute effective scale remains `sFit·z`.
+- Focal preservation is tested before a separate pan update.
+- Numerical support is defined by finite/positive/reciprocal and operation-specific tolerance checks, not by a fabricated universal page-size cap.
+- G02 is **not closed**. The equations are ready to guide implementation, but executable tests must still prove the supported numeric boundary, composition, focal preservation, and inverse tolerances.
+
+No production code or tests were changed or executed in this review.
