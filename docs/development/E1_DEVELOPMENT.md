@@ -1,17 +1,1262 @@
-function content(value) {
-    const iterate =
-      typeof value === "string" ? undefined : value?.[iteratorKey];
-    if (typeof iterate !== "function") {
-      return emitBlock(value);
-    }
+# تطوير E1
 
-    // Reuse the method from a potentially stateful getter, with its original
-    // receiver. The for-of loop closes the iterator if the host rejects a block.
-    const blocks = { [iteratorKey]: () => apply(iterate, value, []) };
-    for (const block of blocks) {
-      emitBlock(block);
-    }
-  }
+**المكوّن:** E1 — Page & Canvas  
+**الفرع:** `development/e1`  
+**نقطة الانطلاق:** تشغيل 1967 — commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`  
+**الحالة:** فحص خط الأساس وحصر فجوات E1 أُنجزا مبدئياً؛ لم يبدأ تعديل الكود بعد. هذه وثيقة عمل حيّة تسجل الموجود والفجوات وما نُفّذ فعلياً.
+
+## طريقة العمل
+
+- نعدّل الكود مباشرةً، ثم نسجل هنا ما نُفّذ فعلياً.
+- نفحص العقود القائمة في الكود قبل إضافة أي عقد أو تغييره.
+- نحدد عقود E1 مع كل محرك ونظام بحسب الحاجة، ونترك ما لم يُحسم مفتوحاً.
+- عند الانتقال إلى مكوّن آخر، نطوّر العقود المشتركة معه ونحدّث E1 عند الحاجة.
+- لا نسجل أي تعديل أو اختبار على أنه منجز قبل تنفيذه والتحقق منه.
+
+## سجل العمل
+
+| التاريخ | العمل | الملفات المتأثرة | النتيجة |
+|---|---|---|---|
+| 2026-12-28 | فحص قراءة فقط لخط أساس E1 في تشغيل 1967 | ملفات E1 المبينة في قسم جرد الكود | اكتمل الفحص الأولي؛ لا تغييرات برمجية ولا تشغيل اختبارات في هذه الجولة |
+| 2026-12-28 | مراجعة عقد G02 وتثبيت حدود ما يمكن استنتاجه من هندسة 1967 وسجل التدقيق | `exam_document.dart`، `exam_editor_page.dart`، مسارات PDF، سجل التدقيق الوظيفي | سُجلت الثوابت التصميمية والقرارات المفتوحة وقواعد توافق Schema v1؛ لا تغييرات برمجية ولا اختبارات |
+| 2026-12-28 | تتبع إنشاء العناصر وتسلسل الإحداثيات وعرضها واستيراد PDF في تشغيل 1967 | `exam_document.dart`، `exam_editor_page.dart`، `exam_paper_template.dart`، `purple_exam_template_painter.dart`، اختبارات نموذج المستند | حُسم التفسير الفعلي لإحداثيات Schema v1 على مستوى فضاء الصفحة القديم؛ بقيت الوحدة الرسمية المستقبلية والدقة العددية مفتوحتين؛ قراءة فقط دون تشغيل اختبارات |
+| 2026-12-29 | اعتماد NOON Page Point (NPP) كوحدة مرجعية للإصدارات الجديدة وتوحيد صياغة عقد G02 بعد الاعتماد | `E1_DEVELOPMENT.md` | تم توثيق الاعتماد وإزالة العبارات الشرطية السابقة؛ Schema v1 محفوظ دون تحويل؛ G02 ما تزال مفتوحة للتحقق والترحيل |
+
+## جرد E1 في تشغيل 1967
+
+### 1. مركز التنفيذ الحالي
+
+الملف المحوري هو `lib/features/editor/exam_editor_page.dart`، ويبلغ 2169 سطراً. يجمع حالياً إدارة حالة المستند والصفحات، بناء مساحة الرسم، عرض العناصر، تحرير الأسئلة، إعدادات الورقة، التكبير، الحفظ، استيراد PDF وتصديره والطباعة.
+
+هذا يعني أن E1 موجود فعلياً ويعمل، لكنه ليس وحدة مستقلة مفصولة عن مسؤوليات المحركات والأنظمة الأخرى. كثير من مسؤوليات E2–E7 وS1–S5 متداخلة حالياً في هذا الملف.
+
+### 2. نموذج الصفحة والإحداثيات
+
+الموجود في `lib/models/exam_document.dart`:
+
+- `ExamDocument`: هوية المستند وعنوانه ومادته وتاريخ إنشائه وإصدار المخطط والصف والصفحات وإعدادات الورقة ولغة الامتحان ونوعه وشهر الاختبار.
+- `ExamPage`: العرض والارتفاع، وعلامة `isImportedPdf`، وقائمة العناصر.
+- `ExamElement`: الهوية والنوع والموقع والحجم والمحتوى وحجم الخط والتنسيق والمحاذاة وتسميات جانبي السؤال وهوية مجموعة السؤال وترتيب الجزء وعدد الأجزاء.
+- تظهر في خط الأساس قيم افتراضية 595 × 842 وتُستخدم في مسارات العرض الحالية، لكن لا يُعد ذلك وحده قراراً معمارياً مثبتاً بأن وحدة الصفحة المرجعية هي PDF points أو أن جميع الصفحات A4. وحدة القياس وأصل الإحداثيات واتجاه المحاور ما تزال قرارات مفتوحة وفق سجل التدقيق.
+- النماذج توفر `toMap()` و`fromMap()` لحفظ واسترجاع البنية.
+
+ملاحظة: أبعاد `ExamPage.width/height` محفوظة في النموذج، لكن لوحة المحرر نفسها مبنية حالياً على 595 × 842 ثابتة؛ لم يظهر أن أبعاد الصفحة المخزنة تتحكم في أبعاد العرض.
+
+### 3. تركيب لوحة الصفحة والرسم
+
+الدالة `_buildPaperCanvas()` في `exam_editor_page.dart` تبني صفحة من طبقات متراكبة:
+
+1. مساحة بيضاء بإطار وظل.
+2. علامة مائية اختيارية.
+3. قالب الورقة الثابت عبر `ExamPaperTemplate`، ما لم تكن الصفحة مستوردة من PDF.
+4. لوحتا جانبي السؤال عبر `QuestionSidePanels`، ما لم تكن الصفحة مستوردة من PDF.
+5. عناصر الصفحة موضوعة بإحداثياتها وأحجامها بعد ضربها في مقياس العرض.
+
+العناصر المعروضة حالياً بحسب `type`:
+
+- `text`: نص عادي.
+- `question`: نص سؤال مع قياس وموضع وتسميات جانبية خاصة.
+- `image`: صورة من مسار ملف محلي.
+- `pdf_background`: صورة خلفية صفحة PDF.
+- `math`: صيغة عبر `flutter_math`.
+- `chemistry`: معادلة من بيانات JSON.
+- `matrix`: مصفوفة من صفوف وأعمدة وخلايا.
+- `geometry`: أشكال مرسومة من بيانات JSON عبر `CustomPainter`.
+
+هناك عرض لهذه الأنواع داخل E1، لكن وجود العرض لا يعني أن المحرك المتخصص المقابل مفصول أو أن عقده مكتمل.
+
+### 4. القالب الثابت للورقة
+
+الملفات:
+
+- `lib/widgets/exam_paper_template.dart`
+- `lib/widgets/purple_exam_template_painter.dart`
+- `lib/widgets/exam_grade_grid.dart`
+
+القالب يُرسم برمجياً، ولا يعتمد على صورة خلفية كاملة. `PurpleExamTemplatePainter` يرسم الإطار الخارجي، أقسام الترويسة، شريط اسم الطالب، شبكة الدرجات، شريط التعليمات، مساحة الأسئلة والتذييل. الإحداثيات مضبوطة على 595 × 842، واللون البنفسجي الأساسي `#A93DCA`.
+
+طبقة النص `_TemplateTextLayer` تضع النصوص داخل مناطق محددة، وتشمل:
+
+- خمسة أسطر للجهة التعليمية والمدرسة.
+- عنوان الامتحان والصف والمادة والتاريخ والزمن.
+- اسم الطالب في الصفحة الأولى.
+- تسميات شريط التعليمات.
+- عناوين شبكة الدرجات وقيمها والمجاميع.
+- اسم مدير المدرسة واسم المعلم ورسالة التذييل.
+
+توجد معالجة لتطويل بعض النصوص العربية بالكشيدة وقياس النصوص لتناسب المساحات.
+
+شبكة الدرجات 9 أعمدة × 3 صفوف (27 خلية)، وترتيب الخلايا المنطقي من اليمين إلى اليسار. الحساب الحالي يخصص ستة أسئلة لكل صفحة، وبحد أقصى 18 سؤالاً عبر ثلاث صفحات. تُحسب درجات الصفحة والمجموع الكلي، وتوجد معالجة توافقية للدرجات القديمة المخزنة في `questionGrades`.
+
+### 5. إدارة الصفحات والعرض
+
+الموجود في `exam_editor_page.dart`:
+
+- يبدأ المستند بقائمة صفحات من النموذج، والصفحة النشطة محددة بـ `_pageIndex`.
+- تبويبات للتنقل بين الصفحات.
+- إضافة صفحة وحذف الصفحة الحالية بعد تأكيد.
+- لا يسمح بحذف آخر صفحة.
+- الحد الأقصى المطبق في المحرر ثلاث صفحات.
+- شريط إدارة الصفحات قابل للفتح والإغلاق.
+- عرض عادي ملائم لعرض الشاشة مع تمرير رأسي.
+- وضع تكبير مستقل يستخدم `InteractiveViewer` و`TransformationController`، بحد أقصى للتكبير 4×، مع حساب الملاءمة وإعادة التوسيط عند تغيير الصفحة أو أبعاد نافذة العرض.
+- وضع التكبير يخفي أشرطة النظام ويعيدها عند الخروج.
+
+لم يظهر في واجهة E1 الحالية إجراء لترتيب الصفحات أو نسخ صفحة.
+
+### 6. التفاعل مع عناصر اللوحة
+
+العناصر موضوعة داخل `Positioned` وملفوفة بـ `GestureDetector`، لكن هذا الـ `GestureDetector` لا يحتوي حالياً على معالجات نقر أو سحب أو تحديد. لذلك لم يظهر في هذه النسخة تفاعل مباشر على العنصر لتحريكه أو تغيير حجمه أو تحديده.
+
+تحرير الأسئلة يتم من شاشة إدارة الأسئلة، وليس بالنقر على السؤال داخل اللوحة. كما لم يظهر في واجهة المحرر الحالية مسار إضافة وتحرير متكامل للنصوص والصور والرياضيات والهندسة والكيمياء والمصفوفات.
+
+### 7. الأسئلة وتدفقها بين الصفحات
+
+الملفات ذات الصلة:
+
+- `lib/features/editor/exam_editor_page.dart`
+- `lib/features/editor/question_layout.dart`
+- `lib/features/editor/question_side_panels.dart`
+- `lib/features/editor/exam_management_pages.dart`
+
+السلوك الموجود:
+
+- الأسئلة من النوع `question`، ولها قياس نصي خاص.
+- عرض السؤال 475 نقطة تقريباً، ويبدأ نطاق الأسئلة عند Y=265.5 وينتهي عند Y=770.737، مع فجوة 18 نقطة.
+- القياس يعتمد على اتجاه اللغة، وحجم الخط، والوزن، والميل، وارتفاع التسميات الجانبية.
+- السؤال الطويل يمكن أن يُخزن كأجزاء متعددة، لكل جزء `id`، مع `questionGroupId` مشترك و`segmentIndex` و`segmentCount`.
+- إعادة بناء الأسئلة تعيد توزيعها على الصفحات مع الإبقاء على العناصر غير التابعة للأسئلة.
+- عند تجاوز مساحة الجزء ينتقل إلى الصفحة التالية، ولا يُسمح بتجاوز ثلاث صفحات.
+- يوجد تحرير وحذف وإعادة ترتيب للأسئلة المنطقية من شاشة الإدارة.
+- الترقيم يستمر عبر الصفحات، ويُخفى رقم السؤال في صفحة استمرار السؤال.
+- لكل سؤال لوحتان جانبيتان مستقلتان: رقم السؤال والدرجة، مع حدود وفواصل مرسومة ومقاسة.
+- تُحوّل الدرجات إلى صياغة عربية أو إنجليزية للعرض، وتُحسب المجاميع من القيم الرقمية.
+
+### 8. إعدادات الورقة والشعار والعلامة المائية
+
+تُحفظ الإعدادات في `ExamSheetSettings`، وتشمل الترويسة والصف والمادة والتاريخ والعنوان والفصل والسنة والتعليمات والزمن وتسميات الدرجات وأسماء المدير والمعلم ومسار الشعار وخيارات الشعار الافتراضي والعلامة المائية وشفافيتها وحجمها.
+
+واجهة الإعدادات في `ExamSheetSettingsPage` تسمح بتعديل الترويسة والتاريخ والزمن وتسميات مربعات السؤال والدرجة والشعار والعلامة المائية والتوقيعات والتذييل.
+
+الشعار الافتراضي هو `assets/images/school_logo_noon.png`، ويمكن اختيار شعار من المعرض ونسخه إلى مجلد التطبيق الخاص. الشعار والعلامة المائية يستخدمان مصدر الصورة نفسه، مع إمكانية إظهار الشعار الافتراضي أو الشعار المخصص.
+
+### 9. الأصول والملفات
+
+`lib/data/app_storage.dart` يحدد مجلدات التطبيق الدائمة للأصول والعلامة التجارية وملفات PDF الأصلية وصور صفحات PDF والأصول المستعادة، إضافة إلى مجلد مؤقت منفصل.
+
+E1 يتعامل حالياً مع مسارات الملفات مباشرةً في عناصر الصور والخلفيات والشعار. هذا ارتباط قائم مع E6 وS3، ويحتاج تحديد ملكية الأصل ومعرّفه ودورة حياته عند تطوير العقود المشتركة.
+
+### 10. الحفظ والاستيراد والتصدير
+
+الحفظ الحالي:
+
+- `_save()` يحفظ المستند كاملاً عبر `ExamDatabase.instance.save()`.
+- توجد مؤشرات `_dirty` و`_saving` و`_saveQueued` لمعالجة الحفظ الجاري وطلب حفظ إضافي.
+- التغييرات الأساسية تستدعي الحفظ الهادئ، وفقدان التركيز عن حقول العنوان والمادة يحفظ البيانات الوصفية.
+- `dispose()` يتخلص من وحدات التحكم ولا ينفذ حفظاً.
+- لا يطبق `ExamEditorPage` حالياً `WidgetsBindingObserver` لمراقبة انتقال التطبيق إلى الخلفية.
+
+استيراد PDF:
+
+- يحتفظ التطبيق بنسخة من ملف PDF الأصلي.
+- يحاول أولاً استعادة مشروع NOON القابل للتحرير من مرفق JSON داخل PDF، مع إعادة استخراج الصور والشعار المضمنين.
+- عند عدم وجود المشروع المضمن، يستخرج النص الرقمي ويحوّله إلى عناصر نصية، ويرسم الصفحة كخلفية صورة مع تغطية مواضع النص المستخرج لإبقائه قابلاً للتحرير.
+- لا يوجد OCR في هذا المسار؛ الصفحات التي لا تحتوي نصاً رقمياً تحفظ كخلفية مرئية.
+- يطبق الاستيراد حد الصفحات الثلاث ويضبط الصفحة المستوردة على 595 × 842.
+- الصفحات المستوردة تتجاوز القالب الثابت ولوحات الأسئلة.
+
+تصدير PDF والطباعة:
+
+- يلتقط كل صفحة من اللوحة بعد رسمها، بمعدل مستهدف يقارب 2480 بكسل عرضاً (نحو 300 DPI).
+- يضيف الصورة الناتجة إلى صفحة PDF بحجم A4؛ أي إن المخرج المرئي Raster وليس عناصر PDF متجهية مستقلة.
+- يرفق JSON للمشروع القابل للتحرير، مع تضمين ملفات الصور والخلفيات والشعار بترميز Base64.
+- الطباعة ترسل بايتات PDF إلى خدمة الطباعة، والتصدير يتيح اختيار مكان حفظ الملف.
+
+هذه الوظائف موجودة في ملف المحرر، لكن ملكية PDF/Print النهائية تقع ضمن S5، والحفظ ضمن S3.
+
+### 11. الأدوات المتخصصة الموجودة ومدى اتصالها بـ E1
+
+يوجد ملف `lib/features/editor/exam_tools_page.dart` لأدوات الرياضيات والكيمياء والهندسة والمصفوفات. ويعرّف `ExamToolResult` ويعيد بيانات متخصصة أو صورة ملتقطة من معاينة الأداة.
+
+لكن `ExamEditorPage` في نقطة الأساس لا يستورد `ExamToolsPage` ولا يظهر أنه يستدعيه. لذلك الأدوات موجودة في المستودع، وعرض بعض أنواع عناصرها موجود في E1، لكن مسار الربط بين واجهة الأداة وإضافة العنصر إلى صفحة المستند غير مثبت في هذا المسار.
+
+### 12. اختبارات E1 الحالية
+
+الاختبارات ذات الصلة التي ظهرت في شجرة 1967:
+
+- `test/widget_test.dart`: عرض المحرر والقالب والشعار، إعدادات الترويسة، التعليمات، التذييل، لوحات السؤال، وبعض شاشات الإدارة.
+- `test/exam_document_test.dart` و`test/models/exam_document_test.dart`: تسلسل المستند والصفحات والعناصر والإعدادات، الصفحات المستوردة، استمرار السؤال، ومرفق مشروع PDF.
+- `test/exam_grade_grid_test.dart`: سعة شبكة الدرجات وترتيبها وحساب المجاميع وترحيل القيم القديمة.
+- `test/question_layout_test.dart`: قياس ارتفاع السؤال واتجاه الإنجليزية والتنسيق.
+- `test/question_side_panels_test.dart`: ترقيم الأسئلة والدرجات وقياس اللوحات واستمرار السؤال بين الصفحات.
+
+لم تُشغّل الاختبارات في جولة الفحص هذه؛ هذا جرد لمصادر الاختبار فقط.
+
+## عقود E1 مع بقية المكونات
+
+الجدول التالي يسجل الموجود المرصود، ولا يحكم باكتمال أي عقد. تُحسم التفاصيل أثناء تطوير كل مكوّن.
+
+| المكوّن | الموجود حالياً عند حد E1 | ما يحتاج الحسم أو التطوير |
+|---|---|---|
+| E2 — Text | عناصر `text` و`question` تحمل المحتوى والموقع والحجم والخط والمحاذاة؛ E1 يقيس ويعرض النص | عقد النص المنظم، القياس، الالتفاف، الاتجاه، التحقق، وحدود ملكية E2 مقابل E1 |
+| E3 — Mathematics & Matrix | E1 يعرض `math` عبر LaTeX و`matrix` عبر JSON للصفوف والأعمدة والخلايا | عقد بيانات الرياضيات والمصفوفة، التحقق، القياس، العرض، والتحرير |
+| E4 — Geometry | عنصر `geometry` يحمل JSON فيه `canvas_width` و`canvas_height` و`shapes`; E1 يرسم الأشكال | عقد الشكل والإحداثيات والتحجيم والتحقق والتحرير |
+| E5 — Chemistry | عنصر `chemistry` يحمل JSON للمتفاعلات والنواتج والمعاملات والسهم؛ E1 يعرض المعادلة | عقد المعادلة الكيميائية ودلالاتها والتحقق والقياس والعرض |
+| E6 — Assets | صور وخلفيات وشعار بمسارات ملفات محلية، وتضمينها في PDF والنسخ الاحتياطي | عقد AssetId والمرجع والملكية ودورة الحياة والفقد والاستعادة، بدلاً من الاعتماد الضمني على المسارات |
+| E7 — Exam & Question | `question` وحقول الهوية والتجزئة والتسميات الجانبية وإدارة الأسئلة والدرجات | عقد الهوية المنطقية للسؤال والأجزاء والترتيب والدرجات وملكية دلالات السؤال |
+| S1 — Document Core | نماذج المستند والصفحة والعنصر، وتعديلات مباشرة على قوائم الصفحات والعناصر | سلطة قبول/رفض مركزية، قواعد صحة المستند، وحدود التعديل المقبول؛ غير موجودة كسلطة موحدة مثبتة هنا |
+| S2 — Command & History | عمليات تعديل مباشرة داخل حالة المحرر ثم حفظ؛ لا يظهر سجل أوامر موحد | عقد الأوامر والنتائج والتراجع والإعادة والنشر |
+| S3 — Persistence | حفظ المستند كاملاً في SQLite عبر `ExamDatabase.save()` واسترجاعه عبر `all()` | الإصدارات والتعارضات والنتائج الدائمة وحفظ الأصول وضمانات دورة الحياة |
+| S4 — Page Flow | إعادة توزيع الأسئلة بين الصفحات وحد أقصى ثلاث صفحات وقواعد قياس ثابتة داخل المحرر | فصل قواعد التدفق عن E1، وعقد السعة والقياس والاستمرار وإعادة التدفق |
+| S5 — PDF & Print | التقاط اللوحة وتكوين PDF وإرفاق المشروع القابل للتحرير والطباعة | عقد الحالة المقبولة والأصول المحلولة ودقة التصدير والتمثيل المتجهي/الصوري ونتائج الطباعة |
+
+## نقاط فنية تستحق المعالجة أثناء التطوير
+
+هذه ملاحظات من الكود وليست قرارات تنفيذية مسبقة:
+
+1. `ExamEditorPage` يجمع عدداً كبيراً من المسؤوليات في ملف واحد؛ يجب فصل المسؤوليات عند لمسها عملياً دون إعادة هيكلة شاملة لمجرد التنظيم.
+2. اللوحة تعرض عناصر متعددة الأنواع، لكن GestureDetector لا يفعّل تحديد العنصر أو تحريكه أو تغيير حجمه.
+3. أدوات `ExamToolsPage` غير موصولة ظاهرياً بمسار المحرر في نقطة الأساس.
+4. أبعاد الصفحة من النموذج لا تتحكم حالياً في أبعاد اللوحة؛ العرض ثابت على A4.
+5. حفظ التغييرات يعتمد على استدعاءات صريحة والحفظ عند فقدان تركيز حقول البيانات الوصفية؛ لا يوجد حفظ عند `dispose` أو مراقبة دورة حياة التطبيق.
+6. الصور والخلفيات والشعار تعتمد على مسارات ملفات محلية؛ عقد E6 ودورة حياة الملفات غير ظاهرة كواجهة موحدة في E1.
+7. تصدير PDF يلتقط اللوحة كصورة؛ يجب الحفاظ على هذا السلوك الحالي أثناء أي تطوير حتى يُتخذ قرار واعٍ بشأن بديله.
+8. حدود الصفحة وسعة الأسئلة ومقاييس القالب موزعة على عدة ملفات وثوابت؛ يلزم تثبيت مصدر الحقيقة لهذه القيم عند تطوير Page Flow والقالب.
+
+## قرارات أثناء العمل
+
+لا توجد قرارات تنفيذية جديدة حتى الآن. لا تُسجّل المقترحات غير المعتمدة كقرارات.
+
+## الأعمال المتبقية
+
+- مراجعة نقاط P1–P8 المفتوحة عند ظهور الحاجة إليها أثناء تطوير العقود أو التنفيذ؛ لا تحسم مسبقاً.
+- تحديد أول جزء من E1 للتطوير بعد مراجعة هذا الحصر، ثم تسجيل التعديل والاختبار الفعليين هنا.
+
+# حصر فجوات E1 مقارنة بالمعمارية V5 ووثيقة التدقيق
+
+**تاريخ الحصر:** 2026-12-28  
+**المراجع الحاكمة:**  
+- docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md — §4.1 وحدود الملكية في §§5–7 و§15.
+- docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md — §§4.1–4.8.3.
+
+**نطاق المقارنة:** كود تشغيل 1967 عند commit 217a9cb4169d6d64522e8ecfdbcd16417408a039 فقط. لا تُحتسب نماذج PoC أو ملفات اختبارات تجريبية على فروع أخرى على أنها تنفيذ إنتاجي في 1967.
+
+الحالات:
+- **غير موجود في مسار الإنتاج المفحوص:** لم يظهر تنفيذ فعلي في مسار المحرر الإنتاجي.
+- **جزئي:** توجد بداية أو آلية قريبة، لكنها لا تحقق معيار التدقيق.
+- **موجود:** يوجد تنفيذ في النطاق المفحوص، ولا يعني ذلك وحده اكتمال القبول أو التكامل.
+
+## A. فجوات المستوى الأول — Minimum E1
+
+| ID | المطلوب من E1 | ما وجدناه في 1967 | الفجوة المتبقية |
+|---|---|---|---|
+| E1-G01 | مساحة عمل صفحة محدودة وحدود حتمية | صفحة A4 مرئية وثابتة مع عناصر موضوعة | جزئي: لا يوجد تعريف مستقل مكتمل لمساحة العمل ومشهد الصفحة وحدودها بوصفها عقداً قابلاً للاختبار |
+| E1-G02 | هندسة صفحة محلية مستقلة عن الجهاز والشاشة | قيم x/y/width/height محفوظة والعرض يضربها في مقياس | جزئي: وحدة القياس والأصل واتجاه المحاور والدقة غير محسومة كعقد، والعرض ثابت A4 ولا يعتمد على أبعاد ExamPage |
+| E1-G03 | تحويل إحداثيات الصفحة إلى العرض والعكس | ضرب مباشر في مقياس العرض | غير موجود كخدمة/عقد تحويل كامل: لا تحويل أمامي وعكسي موحد ولا round-trip ولا تغطية لتغيرات الكاميرا |
+| E1-G04 | كاميرا مساحة العمل: zoom وpan وcenter وreset وbounds | وضع تكبير يستخدم InteractiveViewer وحد تكبير 4× مع ملاءمة/إعادة توسيط | جزئي: تكبير عرض أساسي، وليس كاميرا E1 مكتملة؛ لا تحكم موحد مثبت في pan/center/reset/bounds ولا حالة كاميرا مستقلة |
+| E1-G05 | Focal Zoom حول نقطة يحددها المستخدم | لم يظهر تكبير بؤري يحافظ على نقطة الارتكاز | غير موجود |
+| E1-G06 | تحويل موضع المؤشر إلى إحداثيات الصفحة | لا يظهر مسار تحويل مؤشر موحد | غير موجود كعقد إنتاجي مثبت |
+| E1-G07 | Hit Testing مع تداخل العناصر وترتيب الرسم | العناصر مرسومة في Stack/Positioned | غير موجود: لا تحديد العنصر الواقع تحت المؤشر وفق حدوده وقواعد التداخل وz-order |
+| E1-G08 | تحديد عنصر واحد وإلغاء التحديد | لا توجد حالة selected-element ولا callbacks مرتبطة بعناصر اللوحة | غير موجود |
+| E1-G09 | توجيه التفاعل إلى المالك الصحيح | لا يوجد Interaction Router أو Arbitration ظاهر | غير موجود: لا قواعد تمنع تعارض سحب اللوحة مع تحرير النص أو تفاعلات المحركات |
+| E1-G10 | تحريك العنصر عبر preview مؤقت ثم commit واحد | الإحداثيات تعرض فقط؛ لا توجد drag callbacks في GestureDetector الخاص بالعناصر | غير موجود |
+| E1-G11 | تغيير حجم العنصر مع احترام قيود نوعه | لا توجد مقابض أو مسار resize عام في لوحة E1 | غير موجود |
+| E1-G12 | رسم المشهد مع فصل محتوى الصفحة عن طبقات المحرر | خلفية وقالب وعلامة مائية وعناصر مرسومة | جزئي: لا توجد طبقة مستقلة مثبتة لحدود التحديد ومقابض التحويل وغيرها من overlays |
+| E1-G13 | تقديم تغييرات E1 إلى سلطة التغيير والمستند المشتركة | تعديلات مباشرة عبر setState على حالة المحرر | غير موجود: لا مسار تغيير موحد عبر Command & History وDocument Core |
+| E1-G14 | Commit / Cancel للتفاعل | لا يوجد تفاعل move/resize عام كي يملك دورة commit/cancel | غير موجود: لا ضمان أن الإلغاء يزيل preview دون mutation أو أن gesture تنتج تغييراً منطقياً واحداً |
+| E1-G15 | عرض وتنقل متعدد الصفحات مع عزل هوية وإحداثيات كل صفحة | تبويبات، إضافة وحذف، وحد أقصى ثلاث صفحات | جزئي: يوجد تنقل وإدارة محدودة، لكن لا يوجد مشهد متعدد الصفحات أو سياسة إدارة مشهد أوسع، ولا دليل كافٍ على عزل إحداثيات المشهد. المقصود هنا إدارة الصفحات والمشهد متعدد الصفحات، وليس إظهار/إخفاء العناصر الفردية؛ فهذه تغطيها E1-G49 |
+| E1-G16 | حدود الصفحة وقيم هندسية صالحة | صفحة ثابتة A4 وقيم محفوظة | جزئي: لا سياسة موحدة ظاهرة للإحداثيات السالبة وخارج الصفحة والقيم غير المنتهية، ولا قبول مرتبط بعقد Document Core |
+
+## B. فجوات المستوى الثاني — Full E1 Foundation
+
+هذه قدرات المستوى الثاني كما صنفتها وثيقة التدقيق؛ لا تُخلط مع متطلبات المستوى الأول.
+
+| ID | القدرة المطلوبة | الموجود في 1967 | الفجوة |
+|---|---|---|---|
+| E1-G17 | Multi-selection بهويات مستقرة | لا يوجد تحديد عناصر | غير موجود |
+| E1-G18 | Marquee Selection | لا يوجد تحديد بسحب مستطيل | غير موجود، بما في ذلك سياسة الاحتواء مقابل التقاطع |
+| E1-G19 | Transform Handles | لا توجد مقابض تحويل | غير موجود |
+| E1-G20 | Selection Bounds لمجموعة عناصر | لا توجد حالة تحديد أو حدود تحديد | غير موجود |
+| E1-G21 | Alignment إلى الصفحة أو عناصر أخرى | لم يظهر نظام محاذاة عام | غير موجود |
+| E1-G22 | Snapping إلى حدود/أدلة الصفحة والعناصر | لم يظهر snapping عام | غير موجود |
+| E1-G23 | Alignment Guides | لا توجد أدلة محاذاة تفاعلية | غير موجود |
+| E1-G24 | Z-order Operations | ترتيب الرسم يتبع تركيب العناصر الحالي، ولا توجد عمليات مستخدم عامة لتغيير الطبقات | غير موجود كقدرة تحرير؛ سياسة z-order/hit-test غير معرفة |
+| E1-G25 | Lock / Unlock | لا توجد حالة قفل عامة تمنع التحويل | غير موجود |
+| E1-G26 | Gesture Arbitration مكتمل | لا يوجد موجّه أو تحكيم تفاعلات عام | غير موجود |
+| E1-G27 | Camera Bounds | لا توجد حدود كاميرا مستقلة مثبتة | غير موجود/غير مثبت |
+| E1-G28 | Repaint Invalidation | يوجد رسم Flutter عادي للقالب والعناصر | جزئي: لا توجد سياسة invalidation طبقية تمنع stale pixels وتحد من إعادة الرسم غير الضرورية |
+| E1-G29 | Viewport Culling | لا توجد آلية culling ظاهرة | غير موجود |
+| E1-G30 | Multi-page Scene Management | تبويبات لثلاث صفحات | جزئي: لا توجد إدارة مشهد أوسع أو سياسة virtualization للصفحات. لا تعني visibility هنا التحكم في ظهور عنصر منفرد؛ إدارة ظهور العناصر الفردية متطلب مستقل في E1-G49 |
+| E1-G31 | Touch Ergonomics | لا توجد مقابض تحويل أو أهداف تفاعل عامة | غير موجود؛ أحجام الأهداف عبر مستويات التكبير غير محددة |
+| E1-G32 | Accessibility Alternatives | لا توجد واجهة تحديد/تحويل عامة ببدائل للسحب | غير موجود/غير مثبت |
+| E1-G33 | Renderer Separation | القالب والعناصر والـ watermark مرسومة، والتصدير يلتقط اللوحة | جزئي: لا يوجد فصل مكتمل ومثبت بين renderer المحتوى وoverlays المحرر، والتصدير الحالي يعتمد على لقطة المحرر |
+| E1-G34 | Cache Invalidation | لم يظهر عقد cache خاص بمشهد E1 | غير موجود/غير مثبت؛ يلزم إبطال المشتقات عند تغير المستند أو الخط أو الأصل أو إعدادات العرض |
+
+## C. قدرات المستوى الثالث — Advanced E1
+
+هذه متطلبات مستقبلية يجب ألا يمنعها تصميم E1، وليست فجوات مستوى أول.
+
+| ID | القدرة المطلوبة | الموجود في 1967 | الفجوة |
+|---|---|---|---|
+| E1-G35 | Lasso Selection | لا يوجد | غير موجود |
+| E1-G36 | Rotation لعناصر تدعم الدوران | لا يوجد تحويل دوران عام | غير موجود |
+| E1-G37 | Advanced Group Transform | لا توجد تحويلات مجموعات | غير موجود |
+| E1-G38 | Advanced Scene Tools | وظائف متفرقة داخل المحرر وأدوات متخصصة منفصلة | لا يوجد إطار أوضاع أدوات قابل للتوسعة ضمن E1 |
+| E1-G39 | Large Scene Optimization | لا توجد أدلة قياس لمشاهد كبيرة | غير موجود/غير مثبت |
+| E1-G40 | Advanced Spatial Indexing | لا توجد بنية فهرسة مكانية ظاهرة | غير موجود |
+| E1-G41 | Advanced Cache Strategy | لا توجد استراتيجية cache متقدمة مثبتة | غير موجود |
+| E1-G42 | Advanced Interaction Modes | لا يوجد نظام أوضاع تفاعل قابل للتوسعة | غير موجود |
+
+## D. فجوات العقود مع المحركات والأنظمة
+
+هذه ليست مسؤوليات ينفذها E1 بدلاً عن الطرف الآخر؛ المطلوب تحديد حدود استهلاكه وتقديمه للتعاقد، مع بقاء صاحب الدلالة هو المكوّن المالك.
+
+| الطرف | ما يجب أن يقدمه/يستهلكه حد E1 | الموجود في 1967 | ما ينقص لتحديد العقد المتبادل |
+|---|---|---|---|
+| E2 — Text | E1 يستضيف النص ويوفر موضعاً/قيود صفحة وتحويلات مكانية؛ E2 يملك المصدر والتشكيل والقياس والمؤشر وتحديد النص | نصوص وأسئلة مرسومة وقياس سؤال في مسار منفصل | مخرجات قياس typed وحدود النص داخل الصفحة؛ تحويل إحداثيات المؤشر دون تولي caret أو text selection؛ تحكيم gesture بين النص واللوحة؛ اتفاق وحدات قياس النص P7 |
+| E3 — Mathematics & Matrix | E1 يستضيف ويضع ويحدد العنصر مكانياً؛ E3 يملك معنى التعبير/المصفوفة والتحرير والقياس والعرض | عرض math وmatrix من payloads | عقد typed لأبعاد/حدود العرض والقيود المكانية وhit target وإرسال التعديل إلى E3؛ لا يستنتج E1 المعنى من الرسم |
+| E4 — Geometry | E1 يملك إحداثيات مساحة العمل والتحويل العام؛ E4 يملك معنى الأشكال والإنشاء والهندسة الرياضية | رسم geometry payload عبر CustomPainter وأداة هندسة محلية منفصلة | اتفاق frame/units/angles وmapping؛ E1 لا يملك predicates أو semantics هندسية؛ تحويل عام لا يفسد هندسة E4 (P4/P5) |
+| E5 — Chemistry | E1 يستضيف المعادلة ويضعها؛ E5 يملك بنية ودلالات الكيمياء والتحقق والقياس | عرض chemistry payload | عقد حدود العنصر ومخرجات layout/measurement وinteraction routing؛ لا يفسر E1 المتفاعلات أو النواتج |
+| E6 — Assets | E1 يستهلك مرجع أصل قابل للحل ويطلب أبعاده/حالته؛ E6 يملك AssetId والهوية والبايتات والملكية ودورة الحياة | مسارات ملفات محلية للصور والخلفيات والشعار، مع تضمين ملفات في PDF | عقد مرجعي قائم على AssetId بدل المسار، وحالات missing/available، الأبعاد/variants، المرجع المشترك والحذف والاستعادة؛ E1 لا يملك lifecycle أو bytes |
+| E7 — Exam & Question | E1 يعرض ويحدد ويحرك عناصر السؤال مكانياً؛ E7 يملك Question/Part identity والترتيب والدرجات والرقم والاستمرارية | questionGroupId وsegmentIndex/segmentCount والتسميات الجانبية والترقيم وإدارة الأسئلة | عقد يربط page placement بعناصر السؤال وهويتها وأجزائها دون أن يقرر E1 ترتيب السؤال المنطقي أو درجاته؛ فصل الترقيم/marks عن مساحة العمل؛ ضمان عدم فصل أجزاء السؤال أو فقدها |
+| S1 — Document Core | E1 يرسل candidate changes / interaction results عبر المسار المعتمد، وCore وحده يقبل/يرفض حالة المستند | setState وتعديلات مباشرة على عناصر/صفحات ثم حفظ | عقد تغيير candidate، نتيجة قبول/رفض وأسبابها، ربط النتيجة بنفس candidate، وعدم اعتبار preview حالة canonical؛ لا يوجد مسار Core ظاهر |
+| S2 — Command & History | E1 يقدم نية التفاعل/نتيجة التحويل المنطقية، والنظام ينسق command وundo/redo | لا يوجد Command موحد في مسار E1 المفحوص | عقد command لبدء/إنهاء/إلغاء gesture، دمج pointer updates في عملية واحدة، هوية العملية ونتائجها وundo/redo دون سجل محلي منافس |
+| S3 — Persistence | E1 يطلب حفظ الحالة المقبولة عبر المسار المصرح؛ Persistence يملك الإصدار والحفظ الدائم | _save() يستدعي SQLite مباشرة من المحرر | فصل E1 عن SQLite، عقد save status/dirty state عند الحاجة، ربط الحفظ بالـ accepted snapshot، وعدم مساواة التغيير المرئي بالحفظ الدائم |
+| S4 — Page Flow | E1 يعرض الصفحات والتوزيع والمواضع الناتجة؛ Page Flow يقرر pagination/overflow/continuation | إعادة توزيع أسئلة وحدود/سعة/قياسات داخل المحرر | عقد مدخلات page geometry وقيود الصفحة ومخرجات توزيع الصفحات والتحديث/الإبطال، مع إبقاء pagination وcontinuation خارج E1 |
+| S5 — PDF & Print | E1 لا يصدر PDF نهائياً؛ يوفر عند الحاجة projection/renderer input أو معاينة، والنظام ينتج المخرج من accepted data وPage Flow | لقطة Raster للوحة داخل المحرر، ثم إنشاء PDF وطباعة | فصل preview/import عن final output؛ عقد صفحة/محتوى مستقل عن screenshot، وربط المخرج بالحالة المقبولة ونتائج Page Flow؛ PDF page mapping يملكه S5 (P8) |
+
+## E. قرارات/نقاط معمارية مفتوحة تؤثر في E1
+
+هذه نقاط معلّقة صراحة في §4.6 من سجل التدقيق، ولا يجوز حسمها بالتخمين أثناء التنفيذ:
+
+| الرمز | المسألة المفتوحة | أثرها على E1 |
+|---|---|---|
+| P1 | أصل الإحداثيات واتجاه المحاور | يحدد تفسير x/y القديم والتحويلات الجديدة |
+| P2 | وحدة الصفحة canonical page unit | يمنع افتراض أن PDF points هي الوحدة النهائية أو إعادة تفسير بيانات Schema v1 |
+| P3 | الحفاظ على Legacy schema-v1 دون إعادة تفسير أو تغيير مقياس صامت | يحمي مواقع وأحجام المستندات القديمة |
+| P4 | إطار الزاوية الرياضية | يجب أن يستهلك E1 الإطار المعلن من E4 دون إعادة تعريفه |
+| P5 | تسلسل/تمثيل الأقواس الهندسية | E1 يستهلك frame/geometry contract الذي يقرره E4 |
+| P6 | الدقة العددية والتقريب | لا تقريب للتحويلات الوسيطة؛ الحدود والتقريب النهائي يحتاجان أدلة |
+| P7 | تحويل قياسات النص بين E2 وE1 وPDF | يجب توحيد معنى القياس والوحدات دون نقل ملكية قياس النص إلى E1 |
+| P8 | ربط صفحة PDF بأبعاد/هندسة المستند | S5 يملك PDF page mapping؛ لا تستمد هندسة التصدير من viewport أو camera |
+
+## F. اختبارات القبول التي لا يغطيها خط أساس 1967 المثبت
+
+اختبارات النموذج والقالب الحالية لا تثبت قبول E1. الفجوات الاختبارية تشمل:
+
+1. forward/inverse coordinate round-trip عبر مقاييس camera وترجماتها.
+2. focal zoom عند مركز الصفحة وخارج المركز.
+3. إثبات أن pan/zoom لا يغير serialized document geometry.
+4. hit testing عند تداخل العناصر ومع قواعد z-order معلنة.
+5. move preview ثم commit واحد فقط.
+6. cancel أثناء move/resize يعيد الحالة الأصلية دون mutation.
+7. احترام resize لقيود نوع العنصر.
+8. عدم سرقة gesture من caret/text selection أو أدوات E3/E4/E5.
+9. عرض متعدد الصفحات يحافظ على هوية الصفحة وعزل الإحداثيات.
+10. حفظ/إعادة فتح يحافظ على المواضع والأحجام المقبولة.
+11. حدود الصفحة: قيم سالبة وخارج الحدود وNaN/Infinity وفق سياسة مستند معتمدة.
+12. multi-select/marquee/group transform وalignment/snapping/guides.
+13. z-order متوافق بين الرسم وhit testing.
+14. lock يمنع التحويل مع استمرار سلوك التحديد المسموح.
+15. culling لا يخفي محتوى على حواف viewport.
+16. invalidation لا يترك pixels قديمة ولا يعيد رسم كل المشهد بلا حاجة.
+17. بدائل accessibility للتحديد والتنقل والتحويل دون الاعتماد على السحب وحده.
+18. قياسات Android للأداء والذاكرة ومعدل الإطارات على أجهزة ممثلة.
+19. Level 3: lasso/rotation/group transform/stress/indexing/cache benchmarks.
+
+## G. ما لا يُعد فجوة E1 ولا ينبغي نقله إليه
+
+لمنع تضخم E1 أو تداخل الملكية:
+
+- تشكيل النص والـ caret وtext selection وقياسات النص: E2.
+- معنى الرياضيات والمصفوفات: E3.
+- دلالات إنشاء الأشكال والـ geometric predicates: E4.
+- دلالات الكيمياء: E5.
+- AssetId والبايتات والملكية ودورة حياة الأصول: E6.
+- هوية السؤال وترتيبه ودرجاته واستمراريته: E7.
+- القبول النهائي للحالة canonical: S1 Document Core.
+- تنفيذ الأوامر والتراجع/الإعادة ونشر history: S2 Command & History.
+- الإصدارات والحفظ الدائم والتعافي: S3 Persistence.
+- pagination وoverflow وcontinuation/reflow: S4 Page Flow.
+- PDF النهائي والطباعة والمشاركة: S5 PDF & Print.
+- Responsive breakpoints وتخطيط واجهة التطبيق: Shared Presentation Foundations، لا E1.
+- لا يجوز أن تغير تغييرات viewport أبعاد الصفحة المنطقية أو pagination.
+
+## H. خلاصة الحصر
+
+- **المستوى الأول:** توجد قاعدة مرئية وإدارة صفحات محدودة وإحداثيات محفوظة، لكن مسار الكاميرا والتحويلات الدقيقة والتحديد والتفاعل العام وربط التغييرات بالسلطة المشتركة غير مكتمل أو غير موجود في إنتاج 1967.
+- **المستوى الثاني:** معظم قدرات التحرير المكاني المتقدمة الأساسية غير موجودة في مسار الإنتاج المفحوص.
+- **المستوى الثالث:** القدرات المتقدمة غير موجودة، وهي مستقبلية وليست عائقاً لاعتبار مستوى أولي مكتملاً.
+- **العقود:** 1967 يملك حقولاً وpayloads واتفاقات ضمنية، لكنه لا يملك العقود المتبادلة المكتملة المطلوبة لحدود E1 مع المحركات والأنظمة.
+- **لا يعتمد هذا الحصر على PoC لإثبات الإنتاج.** وثيقة التدقيق تفصل صراحة بين PoC واختبارات الإنتاج.
+- **لم يُنفذ أي تعديل برمجي أو اختبار في جولة الحصر هذه.**
+
+هذا الحصر يحدد ما ينقص E1. لا يحدد ترتيب التنفيذ، ولا يحسم نقاط P1–P8، ولا يعلن اعتماد مستويات التدقيق نهائياً؛ تصنيف المستويات في سجل التدقيق ما زال موصوفاً بأنه مقترح وغير مغلق كتعريف قبول نهائي.
+
+---
+
+## 15. Supplemental Requirements Review — Input Lifecycle, Keyboard, Semantics and Touch Targets
+
+**Review purpose:** Record six supplementary requirements that make existing E1 capabilities and acceptance expectations more explicit. They retain traceable IDs (G43–G48), but are not six additional standalone capabilities: each elaborates an existing gap in G01–G42.
+
+**Evidence baseline:** commit `217a9cb4169d6d64522e8ecfdbcd16417408a039` only. This is a source inspection; no code, tests, CI, APK or device behavior was changed or executed.
+
+### 15.1 Verified additional requirements
+
+| ID | Level | Supplementary requirement / acceptance detail | Baseline evidence and relationship to the existing gap |
+|---|---|---|---|
+| E1-G43 | Level 1 | **Interrupted pointer/gesture lifecycle:** every active interaction must terminate safely on normal completion, recognizer cancellation, pointer cancellation, loss of input ownership, route interruption or relevant lifecycle interruption. A canceled operation must discard transient preview and must not commit a partial document mutation. | `exam_editor_page.dart` contains no canvas pointer lifecycle handler; the element `GestureDetector` at approximately line 1649 has no interaction callbacks. `exam_tools_page.dart` has geometry `onPanStart/onPanUpdate/onPanEnd` around lines 291–292 but no `onPanCancel`. The existing G14 already covers Commit/Cancel. G43 makes the interrupted-input cases and recovery invariant explicit as a supplementary requirement of G14; it is not a separate interaction capability. |
+| E1-G44 | Level 2 | **Concurrent pointer and gesture arbitration:** define behavior for multiple active pointers and competing input streams, including the distinction between two-pointer camera gestures and element manipulation. Define which operation owns each pointer, when a gesture may be canceled or handed off, and how simultaneous device input is handled. | E1 uses `InteractiveViewer` for zoom/pan (around line 1433), but no E1-owned policy for concurrent pointers or arbitration between camera and future element-editing gestures was found. G44 elaborates G26 with explicit multi-pointer concurrency and ownership rules; it is not a separate gesture-arbitration capability. This is not evidence that Flutter's existing camera gesture is absent. |
+| E1-G45 | Level 2 | **Keyboard-operable workspace:** provide a focusable workspace and defined keyboard operations for reaching/selecting elements, moving or adjusting them, confirming/canceling operations, and invoking equivalent commands where appropriate. Focus must not be trapped or stolen from E2 text editing. | In `exam_editor_page.dart`, the identified `FocusNode` instances are for title/subject metadata; no workspace-level Focus/Shortcuts/Actions or keyboard element-navigation model was found in the inspected E1 files. V5 does not specify keyboard workspace behavior. G45 makes keyboard operation a concrete acceptance dimension under G32; it is not a separate accessibility capability. |
+| E1-G46 | Level 2 | **Per-element accessibility semantics:** expose page and hosted elements as individually understandable and navigable semantic items, with meaningful labels/roles/bounds and supported actions; keep selection and transient editor overlays distinguishable from canonical content. | `exam_paper_template.dart` has one aggregate `Semantics` container (around lines 70–100) whose label concatenates template text and question strings around a `CustomPaint`. No individually addressable semantic node per hosted element was found in the inspected E1 rendering path. G46 makes per-element semantic exposure a concrete acceptance dimension under G32; it is not a separate accessibility capability. Existing aggregate page semantics are acknowledged, not ignored. |
+| E1-G47 | Level 2 | **Zoom-independent effective interaction targets:** define minimum usable screen-space hit areas for selection and transform handles, independent of the element's page-space geometry and current zoom. Resolve overlap between adjacent handles/targets deterministically. | No transform handles or explicit screen-space target-size policy exist in the inspected E1 baseline. G47 makes zoom-independent effective hit areas a concrete acceptance dimension for G19 and G31; it does not add a separate transform-handle or touch-ergonomics capability. |
+| E1-G48 | Level 2 | **Non-drag alternatives for drag operations:** any core operation otherwise requiring a continuous drag should also have an accessible single-pointer alternative where the operation is not inherently spatial (for example select-then-tap destination, nudge controls, or numeric positioning). | The current baseline has no general element-drag editing, so this is a forward requirement, not a claim of a current broken workflow. G48 elaborates G32 by making non-drag alternatives an explicit acceptance dimension; it is not a separate accessibility capability. The WCAG reference remains design guidance, not a native Flutter conformance claim. but does not explicitly require alternatives to dragging. W3C WCAG 2.2 SC 2.5.7 is used as a design reference for this interaction principle; its formal scope is web content and is not asserted here as a native Flutter conformance claim. **Additional explicit requirement.** |
+
+### 15.2 Explicitly not promoted to E1 requirements
+
+- **Stylus pressure, tilt, hover, barrel buttons and eraser behavior:** Flutter exposes device-specific pointer data, but the inspected NOON architecture and E1 audit do not establish these as product requirements. Keep them as optional capabilities pending an explicit product decision; do not make them a Level 1 or Level 2 acceptance blocker by default.
+- **A fixed numerical target-size threshold:** W3C publishes 24 CSS-pixel minimum and 44 CSS-pixel enhanced criteria for web content. These values must not be copied mechanically into Flutter logical pixels. E1 must define and test an appropriate screen-space target policy for its supported devices and interaction modes.
+- **A separate clipboard/copy-paste engine requirement:** ownership and behavior must be coordinated with E2 and the other content engines; it is not added as an independent E1 gap in this review.
+
+### 15.3 Source and reference traceability
+
+**Repository source inspected**
+- Baseline: `217a9cb4169d6d64522e8ecfdbcd16417408a039`.
+- `lib/features/editor/exam_editor_page.dart`: workspace focus nodes, `InteractiveViewer`, and element `GestureDetector`.
+- `lib/features/editor/exam_tools_page.dart`: geometry pan lifecycle.
+- `lib/widgets/exam_paper_template.dart`: aggregate `Semantics` around the custom-painted template/content.
+- Governing architecture: `docs/architecture/NOON_MASTER_ARCHITECTURE_V5_INDEPENDENT_SOURCE.md`, especially §4.1 E1 and Shared Presentation Foundations.
+- Functional audit: `docs/architecture/PHASE-2_ENGINES_AND_SHARED_SYSTEMS_FUNCTIONAL_AUDIT_REGISTER.md`, especially §§4.1–4.3 and E1 accessibility/gesture requirements.
+
+**External technical references**
+- Flutter pointer and gesture lifecycle: https://docs.flutter.dev/ui/interactivity/gestures
+- Flutter `GestureDetector.onPanCancel`: https://api.flutter.dev/flutter/widgets/GestureDetector/onPanCancel.html
+- Flutter `PointerCancelEvent`: https://api.flutter.dev/flutter/gestures/PointerCancelEvent-class.html
+- Flutter `PointerEvent` device and coordinate model: https://api.flutter.dev/flutter/gestures/PointerEvent-class.html
+- W3C WCAG 2.2 dragging movements (design reference only; web-content scope): https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html
+- W3C WCAG 2.2 target size and concurrent input criteria (web-content scope): https://www.w3.org/TR/WCAG22/
+
+### 15.4 Result of supplemental review
+
+Six supplementary requirements have been retained as E1-G43 through E1-G48 for source traceability and precise acceptance coverage. They do not replace or renumber G01–G42, and they are not counted as six additional standalone capabilities:
+
+- G43 elaborates G14 — Commit / Cancel and safe termination of interrupted interaction (Level 1).
+- G44 elaborates G26 — Gesture Arbitration, including concurrent pointers (Level 2).
+- G45 elaborates G32 — Accessibility Alternatives through keyboard operation (Level 2).
+- G46 elaborates G32 — Accessibility Alternatives through per-element semantics (Level 2).
+- G47 elaborates G19 and G31 — Transform Handles and Touch Ergonomics through zoom-independent effective hit areas (Level 2).
+- G48 elaborates G32 — Accessibility Alternatives through non-drag operation paths (Level 2).
+
+The original levels are unchanged. Device-specific stylus features remain optional and are not counted as gaps.
+
+This is a documentation-only audit supplement. **No production code was modified, no tests were run, and no implementation or acceptance status is claimed.**
+
+
+
+---
+
+## 16. Supplemental Product Requirements — Visibility, Tables and Matching Questions
+
+**Purpose:** Record the approved E1-related features extracted from the three YouTube reference sources, after excluding the six features explicitly rejected by the product owner. This section distinguishes E1 spatial responsibilities from the semantic ownership of other engines and systems. It does not treat every product feature as a new E1 gap.
+
+**Evidence baseline:** production code at Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`, plus the existing E1 gap register G01–G49. This is a documentation update based on source inspection; no implementation or tests are claimed.
+
+### 16.1 E1-G49 — Element Visibility Management
+
+| ID | Level | Requirement | Baseline evidence and disposition |
+|---|---|---|---|
+| E1-G49 | Level 2 | **Element visibility management:** allow an authorized user to hide and show individual hosted page elements in the editor workspace. Visibility state must be explicit, deterministic, and preserved across save/reopen. Hidden elements must not intercept pointer hit testing or appear as visible editor content. The behavior of hidden elements in PDF export/print, imported-document projections, and other downstream outputs must be governed by an explicit product/document policy rather than inferred from the editor's visual state. | The inspected `ExamElement` model contains identity, type, geometry, content, formatting, and question-fragment fields, but no visibility field. The inspected canvas rendering path does not expose per-element visibility controls. No equivalent per-element visibility state was found in the inspected Run 1967 paths. This requirement is not covered explicitly by G01–G48. **New explicit E1 requirement.** |
+
+**Compatibility and ownership constraints**
+- Existing documents that do not contain visibility data must retain the current visible behavior; the default for legacy elements is visible.
+- The visibility representation and schema migration/versioning must be agreed with S1 Document Core and S3 Persistence before implementation. E1 must not independently reinterpret legacy document data.
+- E1 owns applying visibility to workspace rendering and spatial interaction. The canonical document state and persistence contract remain with S1/S3.
+- The effect of hidden elements on PDF/print output is intentionally left as a product/document policy decision coordinated with S5; this audit does not silently equate “hidden in editor” with “excluded from output.”
+- Visibility must not delete, detach, reorder, or otherwise mutate the underlying element or its owning question/content.
+
+### 16.2 Table hosting and editing inside questions — integration requirement, not a new standalone E1 gap
+
+**Approved product feature:** create and edit tables, manipulate rows and columns, edit and format cells, and host a table within a question.
+
+**Ownership split**
+- **E7 — Exam & Question:** owns the question association, logical table placement within the question's content structure, and question-level semantics/identity.
+- **The table/content owner (to be assigned explicitly in the relevant engine contract):** owns the table data model, row/column/cell identity, cell content and formatting semantics. E1 must not invent or own these semantics.
+- **E1 — Page & Canvas:** hosts the table as a spatial page item or hosted content surface; provides page placement, bounds, coordinate mapping, selection/hit testing, viewport interaction, and spatial resize/transform behavior only where permitted by the table contract.
+- **E2 — Text:** owns text editing behavior inside text-bearing cells when applicable; E1 must not take over caret, shaping, or text selection.
+- **S1/S2/S3:** govern accepted document changes, commands/history, and persistence.
+
+**Run 1967 finding**
+- The inspected renderer uses Flutter `Table` to display matrix cells for the `matrix` element. This is a display implementation for a mathematical matrix payload, not evidence of a general editable table feature.
+- No complete table data model or question-hosted table editing workflow was established in the inspected production paths.
+- Therefore, the existing matrix renderer must not be counted as implementation of the approved table feature.
+
+**Existing E1 gap coverage**
+- Spatial hosting, element bounds, coordinate mapping, hit testing, selection, gesture routing, preview/commit/cancel, and resize constraints are already represented across G01–G16 and relevant later interaction gaps.
+- Do not create duplicate E1 gap IDs for those generic spatial capabilities solely because a table uses them.
+- The table's semantic data model and cell editing are integration/ownership work for the owning content engine and E2, not new E1 responsibilities.
+
+### 16.3 Matching question (“صل”) — integration requirement, not a new standalone E1 gap
+
+**Approved product feature:** support a matching question whose items/options can be related through user-created connections.
+
+**Ownership split**
+- **E7 — Exam & Question:** owns the matching-question type, item identities, valid relationship model, answer semantics, scoring, and question-level ordering.
+- **E1 — Page & Canvas:** hosts the visual items and connection interaction; provides spatial hit testing, pointer/gesture routing, connection preview, cancellation, and rendering of committed connection geometry from the accepted question state.
+- **S1 — Document Core:** remains the sole authority that accepts or rejects the resulting candidate document change.
+- **S2 — Command & History:** owns the logical command and undo/redo behavior for adding, changing, or removing a connection.
+- **S3 — Persistence:** persists the accepted matching-question state through the approved document contract.
+
+**Run 1967 finding**
+- The inspected `ExamElement` model and question-management paths establish ordinary question elements, question grouping/segmentation, ordering, and marks.
+- No matching-question relationship model or complete connection interaction workflow was established in the inspected production paths.
+- Ordinary question rendering and the geometry tool's local shape gestures do not prove implementation of matching-question connections.
+
+**Existing E1 gap coverage**
+- General coordinate mapping, hit testing, selection, interaction routing, gesture arbitration, preview/commit/cancel, and interrupted-input handling are already represented by G01–G16 and G26/G43–G44.
+- Matching connections should consume those generic E1 capabilities; do not add duplicate gap IDs for a connection-specific use of the same interaction primitives.
+- Any additional E1-specific rendering or routing behavior discovered when the E7 matching-question contract is defined must be assessed against the existing register before a new gap is created.
+
+### 16.4 Other approved YouTube-source features and their disposition
+
+The following approved features remain part of the product scope, but this review does not create new E1 gap IDs for them:
+
+| Approved feature | E1 responsibility | Other owner / existing coverage |
+|---|---|---|
+| Unified selection mechanism | Common spatial selection and hit testing across hosted item types | Content semantics remain with E2–E7; existing selection/interaction gaps G07–G09, G17–G18, G26 |
+| Editing pen | Spatial input routing and rendering/hosting of the resulting interaction where it belongs to the page workspace | Tool-specific drawing semantics must be assigned to the relevant owner; related advanced interaction coverage includes G38/G42 |
+| Geometry board | Host/position the geometry surface and coordinate its page-space interaction | E4 owns geometry semantics; existing geometry and interaction contracts apply |
+| Show/hide page elements | Apply and manage per-element visibility in the workspace | New requirement E1-G49 above; S1/S3/S5 policy coordination required |
+| Insert tables into questions | Spatial hosting and interaction surface | E7 and the table/content owner own question/table semantics |
+| Edit tables in the page | Spatial hosting, bounds, hit testing and gesture routing | Table/content owner and E2 own cell/table content editing |
+| Matching question (“صل”) | Host items and spatial connections | E7 owns question and relationship semantics |
+| Add paragraphs and other elements | Host and position content items | E2 or the relevant content engine owns the content; existing element/coordinate/interaction gaps apply |
+| Add independent questions | Host question elements and their page placement | E7 owns question identity, order, marks and logical structure; 1967 already has question management and reflow |
+| Save questions and elements | No independent E1 persistence authority; E1 supplies changes through the accepted document path | S1/S2/S3; 1967 has direct save behavior, while the architecture contract gaps remain |
+| View/open PDF | E1 may host a preview surface when required | S5 owns PDF interpretation and output workflow; 1967 has PDF import/recovery paths |
+| Print/share PDF | No ownership of final PDF generation or sharing | S5 owns PDF/print/share; 1967 has PDF export and printing, while sharing was not established in the inspected paths |
+
+### 16.5 Explicitly excluded YouTube-source features
+
+The product owner explicitly excluded the following six items from the E1 requirements list. They must not be reintroduced as new E1 gaps through this source review:
+
+- Editing the paper header, its font, and its size.
+- Paper header and layout.
+- Page preview and zoom.
+- Zoom and page-view controls.
+- Page navigation.
+- Paper backgrounds.
+
+This exclusion applies to adding them as requirements from the YouTube-source list; it does not erase existing baseline functionality or previously recorded architecture/gap work that happens to share related terminology.
+
+### 16.6 Result and status
+
+- **One new E1 gap recorded:** E1-G49, Element Visibility Management, Level 2.
+- **Two approved integration features recorded without duplicate E1 gap IDs:** editable tables inside questions, and matching-question connections.
+- **The remaining approved source features are mapped to E1 and their owning engines/systems** in §16.4.
+- **Six explicitly rejected source features remain excluded** under §16.5.
+- No code was modified, no tests were run, and no implementation/acceptance status is claimed by this documentation update.
+
+---
+
+## 17. Approved Level 1 Implementation Priority — G01–G16
+
+**Status:** Approved implementation-priority order. This order governs the sequencing of E1 Level 1 work; it does not change gap identifiers, levels, scope, or ownership.
+
+| Priority | Gap | Implementation focus | Ordering rationale |
+|---:|---|---|---|
+| 1 | **G02 — Device-independent page geometry** | Establish page geometry independently of device and screen dimensions. | Foundational page-space model for all subsequent spatial behavior. |
+| 2 | **G01 — Workspace and deterministic page bounds** | Define the workspace and the page's deterministic geometric bounds. | Establishes the area and limits within which E1 operates. |
+| 3 | **G03 — Page/display coordinate transforms** | Define accurate transforms between document/page coordinates and display coordinates. | Required for consistent rendering and input mapping. |
+| 4 | **G15 — Multi-page scene and identity/coordinate isolation** | Isolate page identity, elements, and coordinate spaces across the multi-page scene. | Prevents cross-page identity and geometry leakage. |
+| 5 | **G06 — Pointer-to-page coordinate mapping** | Convert pointer positions into page-space coordinates. | Makes touch and pointer input consistent with document geometry. |
+| 6 | **G12 — Content/overlay separation** | Separate canonical page content from selection, guidance, and transient interaction overlays. | Prevents editor-only visuals from becoming document content. |
+| 7 | **G07 — Hit testing** | Resolve the targeted element deterministically, including overlap and z-order. | Establishes reliable spatial targeting. |
+| 8 | **G08 — Single-element selection and deselection** | Implement the initial direct element-selection behavior. | Builds on reliable hit testing. |
+| 9 | **G09 — Interaction Router** | Route input to the correct interaction and prevent competing handlers from taking ownership. | Establishes a single, coordinated interaction entry point. |
+| 10 | **G14 — Interaction Commit/Cancel** | Define safe interaction completion and cancellation, including interrupted pointer/gesture termination. | Establishes the interaction lifecycle; supplementary requirement G43 is included here and is not a separate gap. |
+| 11 | **G13 — Change handoff to Document Core and Command & History** | Define how E1 submits proposed changes for document acceptance and command/history handling. | The accepted-change path must be established before implementing persistent manipulation workflows. |
+| 12 | **G10 — Move preview followed by one commit** | Preview movement transiently and commit one final change. | Depends on targeting, routing, lifecycle, and the accepted-change path. |
+| 13 | **G11 — Resize with element-type constraints** | Resize elements subject to constraints owned by or agreed with their content types. | Builds on the established interaction and change-acceptance path. |
+| 14 | **G16 — Page-boundary and invalid-geometry policy** | Define and enforce boundary behavior and rejection of invalid geometric values. | Closes edge cases and validity rules around spatial changes. |
+| 15 | **G04 — Workspace camera** | Complete zoom, pan, center, reset, and camera-bound behavior. | Extend the existing 1967 viewing behavior without rebuilding it; establish E1-owned camera behavior on the coordinate foundation. |
+| 16 | **G05 — Focal Zoom** | Zoom around a defined focal point while preserving the expected page-space anchor. | Depends on stable coordinate transforms and camera behavior. |
+
+### 17.1 Execution rules
+
+- This is an **implementation-priority order**, not a requirement to create sixteen isolated development phases. Related items may be delivered in coherent batches, provided their dependencies and acceptance conditions are respected.
+- The order does not imply that every gap must be implemented from scratch. Before changing each item, inspect the Run 1967 baseline and retain working behavior; implement or refactor only what is missing or insufficient.
+- G43 remains a supplementary acceptance requirement under G14, not a seventeenth Level 1 gap.
+- G13 must be resolved sufficiently before G10/G11 are implemented, so element manipulation does not introduce direct document mutations that later need architectural rework.
+- G04/G05 are late priorities because Run 1967 already provides zoom/pan behavior through `InteractiveViewer`. The goal is to establish and integrate E1's camera model, not to discard working baseline behavior or rebuild it without evidence.
+- This approved order does not authorize code changes by itself. Implementation begins only under the project's existing approval and verification process.
+
+### 17.2 Approval record
+
+The product owner approved this exact G01–G16 priority order on 2026-12-28. The approval changes sequencing only; no gap identifier, level, requirement, or cross-component ownership assignment is changed by this section.
+
+
+
+---
+
+## 18. G02 — Page Geometry Contract Review (Design Review, Not Implementation)
+
+**Review date:** 2026-12-28  
+**Baseline:** Run 1967, commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`.  
+**Review mode:** Read-only source and document review. No production code was changed and no tests, CI jobs, device runs, or PDF output validations were executed.
+
+### 18.1 Findings established from the inspected baseline
+
+- `ExamPage` stores `width` and `height`; the values participate in model serialization and restoration.
+- The editor's general paper-canvas path uses fixed dimensions of 595 × 842 rather than deriving the canvas dimensions from the active page's stored dimensions.
+- The zoom/fit path also uses 595 × 842 when calculating page fit and centering.
+- Element positions and sizes are scaled for display; the inspected path does not establish a complete, explicit, reversible page/display coordinate-transform contract.
+- PDF import normalizes extracted text geometry using 595 / source-page-width and 842 / source-page-height, then creates a 595 × 842 page. This can change the geometric proportions of non-A4 source pages.
+- Imported PDF backgrounds are displayed on the normalized 595 × 842 canvas.
+- PDF export captures a raster image from the editor view and places it on an A4 PDF page. The inspected export path does not preserve arbitrary per-page dimensions as PDF page geometry.
+- These are source-code observations only. They do not prove runtime fidelity, visual equivalence, or actual PDF output quality.
+
+### 18.2 Important correction: the canonical page unit is not established
+
+The earlier wording in §2 that described document coordinates as logical points on a 595 × 842 A4 surface was too definitive. The code establishes that 595 × 842 is the current default and a value used by important rendering/import/export paths; it does **not** establish that PDF points are the approved canonical unit for all page geometry.
+
+The functional audit leaves the following decisions open:
+
+- **P1 — Coordinate origin and axis direction:** the canonical origin and positive axis directions must be stated explicitly.
+- **P2 — Canonical page unit:** do not adopt PDF points or migrate stored values to that unit without compatibility evidence.
+- **P3 — Schema v1 interpretation:** existing values must not be silently reinterpreted or rescaled.
+- **P6 — Numeric precision and rounding:** characterize legacy behavior from the actual creation, storage, rendering, import, and export paths; findings and the proposed future policy are recorded in §20.
+
+### 18.3 Proposed G02 invariants
+
+The following are proposed design invariants for G02; they are not yet an approved implementation contract:
+
+1. Page geometry is independent of device resolution, pixel density, window size, and orientation.
+2. Each page has its own local dimensions.
+3. Element positions and sizes belong to page space and do not change when the view zooms or pans.
+4. Mapping page geometry to screen geometry belongs to the rendering/transform path; it must not mutate document geometry.
+5. The rendering engine must not assume every page is A4.
+6. Existing document data must not be silently reinterpreted or rescaled.
+7. PDF page geometry is owned by PDF & Print and must not be derived from the editor camera or screen dimensions.
+
+### 18.4 Schema v1 compatibility guardrails
+
+Pending evidence and an explicit migration decision:
+
+- Preserve legacy stored numeric values as-is.
+- Do not multiply legacy element coordinates by a conversion factor merely because a new canonical unit is later selected.
+- Do not automatically rewrite stored page `width` or `height`.
+- Treat 595 × 842 as the current compatibility/default geometry, not as proof of a universal page size or canonical unit.
+- Any future conversion requires an explicit migration path and tests demonstrating before/after visual and geometric equivalence.
+
+### 18.5 Ownership boundaries
+
+- **E1:** page-space geometry, element spatial positions and dimensions, and their workspace presentation.
+- **E2–E7:** semantic content and content-specific measurement rules.
+- **S1 — Document Core:** acceptance or rejection of the complete proposed document state.
+- **S5 — PDF & Print:** mapping accepted page geometry to PDF page geometry and final output.
+- **Workspace camera:** viewing and navigation only; it must not change document geometry.
+
+### 18.6 Proposed acceptance dimensions
+
+G02 should ultimately demonstrate:
+
+- Stable page and element geometry across different screen sizes, densities, and orientations.
+- No document-data mutation caused by zooming or panning.
+- Rendering of pages with different stored dimensions without an implicit A4 assumption.
+- No silent change to Schema v1 interpretation.
+- A strict separation between page geometry and PDF output geometry.
+- Defined coordinate origin, axis direction, canonical unit, numeric precision, and rounding behavior, supported by compatibility evidence.
+
+### 18.7 Current decision and next evidence required
+
+**Current status: design review in progress; G02 is not closed.** The device-independent geometry principles can be carried forward as design constraints, but the complete contract cannot be frozen until P1, P2, P3, and P6 are checked against the actual legacy data paths.
+
+The coordinate trace is recorded in §19; numeric behavior and the approved future canonical unit are recorded in §20. Schema v1 compatibility is separated from the approved NPP unit for new schema versions. G02 remains open pending migration design and validation.
+
+**Status discipline:** this section records a design review and proposed constraints only. It does not claim implementation, test execution, CI validation, device verification, or PDF validation.
+
+
+---
+
+## 19. Run 1967 — Trace of Schema v1 Element Coordinates
+
+**Review date:** 2026-12-28  
+**Exact baseline:** commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`.  
+**Mode:** Read-only inspection of production source and existing tests. No source code, tests, CI, device builds, or PDF outputs were changed or executed.
+
+### 19.1 What Schema v1 actually stores
+
+Source: `lib/models/exam_document.dart`.
+
+- `ExamDocument.schemaVersion` defaults to `1`; deserialization also falls back to `1` when the database field is absent.
+- `ExamPage.width` and `height` are doubles. New pages default to `595.0 × 842.0`; deserialization preserves supplied numeric values and uses 595/842 only when the fields are absent.
+- `ExamElement.x`, `y`, `width`, and `height` are required doubles.
+- `ExamElement.toMap()` writes those four values directly under `x`, `y`, `width`, and `height`. `fromMap()` reads each numeric value and converts it to double without applying a scale, offset, origin conversion, or unit conversion.
+- Neither the page nor element model carries a coordinate-unit identifier, origin flag, axis-direction flag, or per-document geometry profile.
+- Consequently, Schema v1 preserves numeric page-space values, but the serialized structure does not independently declare a physical unit such as PDF points or Flutter logical pixels.
+
+### 19.2 Element creation and mutation paths
+
+Source: `lib/features/editor/exam_editor_page.dart`.
+
+- The general `_add(type)` path creates ordinary elements with fixed page-space values: non-question elements start at `x = 42`, `y = _questionStartY + elementCount × 62`, with width 500 and height 42. Questions start at `x = 58`, use the configured question width, and are placed using the previous question's `y + height + gap`.
+- Question editing and segmentation preserve the existing `x` and `width`, recalculate height from content, and place fragments by updating `y` during question reflow.
+- `_setElements()` replaces the active page's element list while preserving that page's stored width, height, and imported-PDF flag. It does not transform element geometry.
+- The geometry renderer reads shape-local `left`, `top`, `width`, and `height` into `Rect.fromLTWH`; this is nested geometry content and is distinct from the host element's page-space rectangle.
+- The inspected 1967 editor does not establish a general coordinate conversion during ordinary element creation, editing, copying, or question reflow.
+
+### 19.3 What the renderer tells us about P1
+
+The main page renderer builds the canvas at `595 × scale` by `842 × scale`. Each element is placed with:
+
+- `left = element.x × scale`
+- `top = element.y × scale`
+- `width = element.width × scale`
+- `height = element.height × scale`
+
+The template painters likewise scale their fixed 595 × 842 drawing space to the available canvas size. Question ordering and reflow compare increasing `y` values and advance a downward page cursor.
+
+**Finding for legacy Schema v1:** the editor interprets `x/y` as offsets from the page's top-left in its page-space layout: positive X moves right, and positive Y moves down. Width and height extend from that top-left element position. This conclusion is supported by the actual `Positioned(left, top, width, height)` mapping, the fixed page canvas, template scaling, and the question layout/reflow paths. It is not a claim that every third-party payload embedded in element content uses the same coordinate convention.
+
+### 19.4 What the importer tells us about P2
+
+In `_importPdf()`:
+
+- Source PDF page dimensions are read from the PDF page object.
+- Extracted text bounds are converted using `scaleX = 595 / sourcePage.width` and `scaleY = 842 / sourcePage.height`.
+- The imported text element receives `x = bounds.left × scaleX` and `y = bounds.top × scaleY`; width and height are scaled by the same respective factors.
+- The visible source page is rendered separately as a background image, but that background element is stored at `x = 0`, `y = 0`, `width = 595`, `height = 842`.
+- The resulting `ExamPage` is stored as `595 × 842`, regardless of the source PDF page dimensions.
+
+This is an explicit normalization into the editor's nominal 595 × 842 page plane. It is not preservation of source PDF physical dimensions. The importer does not store the source page dimensions as the resulting `ExamPage.width/height`.
+
+### 19.5 P2 decision: distinguish legacy coordinate values from a future canonical unit
+
+The source establishes that legacy values are **application page-space coordinates on a nominal 595 × 842 canvas**. They are not screen pixels: the renderer multiplies them by a view scale. They are not retained raw PDF coordinates: the importer normalizes them before storage.
+
+The numeric plane matches the familiar A4 point dimensions, and a model comment calls them logical A4 points. However, the actual code does not attach a unit to the values, does not use arbitrary stored page dimensions in the canvas renderer, and exports a raster capture onto an A4 PDF page. Therefore, matching the numbers 595 × 842 is insufficient evidence to declare PDF points the formally approved canonical unit.
+
+**Decision:** P1 can be resolved for legacy Schema v1 as top-left origin, +X right, +Y down. P2 can be resolved only to this compatibility-level statement: Schema v1 uses unnamed application page-space units calibrated to the nominal 595 × 842 editor canvas. The formal canonical unit for future architecture/contracts remains open; do not rename the legacy values as PDF points or Flutter logical pixels without a separate decision and compatibility proof.
+
+### 19.6 Serialization, restoration, and existing test coverage
+
+- Serialization/restoration is numeric pass-through for page dimensions and element geometry; no geometry migration is performed in `ExamPage.fromMap()` or `ExamElement.fromMap()`.
+- Existing tests construct page/element coordinates such as (10,20), (15,80), (40,120), and question positions around (58,275), then verify document round-trip and selected coordinate values. They support preservation of values, not a unit definition or axis-origin contract.
+- The inspected tests do not establish an executed PDF-import geometry test proving the source-page-to-editor mapping. Tests were read only and were not run in this review.
+
+### 19.7 Compatibility rules derived from the trace
+
+1. Preserve every existing Schema v1 `x/y/width/height` value exactly; do not rescale or shift it during model loading or ordinary saves.
+2. Interpret legacy page element positions using the established top-left/+X-right/+Y-down layout convention.
+3. Treat 595 × 842 as the legacy editor's nominal canvas and default page dimensions, not as proof that all stored pages are physically A4.
+4. Do not reinterpret existing values as PDF points, device-independent pixels, or source-PDF coordinates.
+5. If the future contract selects a named canonical unit, introduce an explicit versioned migration/conversion strategy only after proving legacy visual equivalence and preserving imported-page behavior.
+6. Keep PDF source dimensions and PDF output page mapping in the PDF import/export boundary; do not infer them from the editor camera or screen.
+
+### 19.8 Updated status of P1, P2, P3, and P6
+
+| Decision | Result from this review | Status |
+|---|---|---|
+| P1 — origin and axis direction | Legacy top-left origin; +X right; +Y down | **Resolved for Schema v1 compatibility** |
+| P2 — canonical page unit | Legacy values are app-level page-space units calibrated to 595 × 842; no formal physical unit is encoded | **Legacy interpretation established; future canonical unit remains open** |
+| P3 — Schema v1 interpretation | Direct numeric serialization/deserialization with no coordinate migration | **Compatibility guardrail established; migration policy still requires a future versioned decision** |
+| P6 — precision and rounding | Legacy storage is double pass-through; rounding is limited to raster dimension selection, while PDF import clamps extracted geometry. Future policy is proposed in §20. | **Evidence established; policy drafted** |
+
+**G02 status:** not closed. Legacy interpretation and numeric behavior are evidence-based; the contract is drafted in §20. The proposed canonical unit awaits product-owner approval, and compatibility validation remains outstanding. No code changes are authorized.
+
+
+---
+
+## 20. G02 — Numeric Precision and Final Geometry Contract Proposal
+
+**Date:** 2026-12-29. **Code baseline:** Run 1967, `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Read-only source review; no code or tests changed or executed.
+
+### 20.1 P6 — numeric findings
+
+- `ExamPage.width/height` and `ExamElement.x/y/width/height` are doubles. Model serialization writes them directly; deserialization converts numeric values to double without rounding, scaling, offset, or clamping.
+- Ordinary element creation, question measurement, and question reflow retain fractional values. Reflow adds measured double heights and gaps without integer conversion.
+- Rendering multiplies page-space values by view scale; the result is presentation geometry and is not written back to the model. The current renderer still uses a fixed 595 × 842 canvas rather than the stored page dimensions.
+- Generic PDF import scales extracted text bounds into 595 × 842, then clamps X to [0,594], Y to [0,840], width to [8,595−X], height to [12,100], and font size to [7,28]. These clamps can alter imported geometry; they are import heuristics, not precision preservation.
+- Import raster dimensions use `round(sourcePageDimension × 2)`. This integer rounding selects image resolution; it does not round stored text-element geometry. Text-mask rectangles are separately clamped to raster bounds.
+- PDF export computes a pixel ratio from 2480 pixels divided by the rendered page width and clamps it to [1,10]. It embeds the raster capture on a fixed A4 PDF page. These are output-resolution decisions, not document-coordinate rules.
+- **Import boundary risk:** when X exceeds 587, the width clamp's upper bound (595−X) is below its lower bound of 8. This edge case needs a focused test/defensive rule; it was not executed in this review.
+- No global geometry precision, quantization, epsilon, or rounding policy exists in 1967.
+
+**P6 conclusion:** legacy behavior is established. Stored geometry is double pass-through; fractional creation/reflow values are retained; explicit geometry clamps are confined to generic PDF import; integer rounding is used for raster dimensions; view transforms do not mutate the model. This is source evidence, not executed numerical validation.
+
+### 20.2 Approved future canonical unit
+
+**Approved: NOON Page Point (NPP), defined as 1/72 of an international inch.** The product owner approved NPP on 2026-12-29 as the canonical page-geometry unit for new schema versions. Use the domain name NPP rather than making the document model depend on a PDF library. Its magnitude matches a conventional typographic/PDF point, allowing explicit physical page dimensions and direct mapping at the S5 output boundary.
+
+- New schema page dimensions and element geometry would be expressed in NPP.
+- Exact ISO A4 is approximately 595.2756 × 841.8898 NPP. The legacy nominal 595 × 842 plane must not be relabeled as exact A4 points.
+- E1 maps NPP to Flutter logical display coordinates through a viewport transform. Screen size, density, orientation, zoom, and pan affect only that transform.
+- S5 maps accepted NPP geometry to PDF/print page geometry. It does not derive document dimensions from the viewport.
+- This is an approved future-schema unit decision. It does **not** authorize an implementation change, migration of existing documents, or reinterpretation of Schema v1.
+
+Rationale: NPP is device-independent, framework-neutral, physically mappable, and suitable for non-A4 pages while keeping PDF as an output format rather than the owner of document geometry.
+
+### 20.3 Proposed precision and rounding rules
+
+1. Store canonical geometry as IEEE-754 binary64 (`double`); do not quantize to integers or fixed decimal places during editing, command processing, persistence, or restoration.
+2. Preserve accepted finite values on serialization/restoration. Add round-trip tests for fractional, very small, and large supported values.
+3. Reject NaN and infinities at the document-acceptance boundary. Negative page dimensions and negative element extents are invalid; zero-size behavior must be defined by element type, not silently repaired by rounding.
+4. Do not define one global floating-point epsilon. Any tolerance for transforms, snapping, hit testing, or geometric algorithms must be operation-specific, expressed in NPP, justified, and tested.
+5. Keep fractional values through page/view transforms. Zoom, pan, and device scaling must never quantize or rewrite canonical geometry.
+6. Round to integer pixels only where raster output requires it, with an explicit rounding/tie rule at that boundary. Never feed raster rounding back into document geometry.
+7. Keep import clamps as explicit importer policy, with edge-case tests; reject/report unsafe source geometry rather than silently distorting it.
+
+### 20.4 Schema v1 and future schema are separate contracts
+
+| Concern | Schema v1 compatibility | New schema using approved NPP |
+|---|---|---|
+| Unit | Unnamed application page-space values calibrated to nominal 595 × 842 | **NPP = 1/72 international inch (approved 2026-12-29)** |
+| Origin/axes | Top-left; +X right; +Y down | Same convention |
+| Values | Preserve existing numbers; no implicit conversion | Finite binary64 NPP values; no storage quantization |
+| Page dimensions | Preserve stored values; 595 × 842 is legacy default/rendering plane, not proof of physical A4 | Explicit physical width and height in NPP |
+| View | Reproduce legacy interpretation | Explicit NPP-to-viewport transform |
+| PDF | Preserve legacy behavior unless versioned migration is invoked | Convert at S5 boundary; never infer from viewport |
+
+A migration must not merely rename v1 values as NPP. It must identify the legacy source plane, target physical page size, treatment of non-default stored dimensions, and per-page mapping. It requires a schema-versioned conversion and before/after visual and geometric equivalence tests. Until then, v1 values remain unchanged and unnamed.
+
+### 20.5 Proposed final G02 contract
+
+> Each page owns explicit device-independent page geometry. The origin is top-left; positive X extends right and positive Y extends down. Element rectangles are local to their page and independent of viewport, density, orientation, zoom, and pan.
+>
+> For new schema versions, the canonical unit is the approved NPP. Geometry uses finite binary64 values and is not rounded during editing, command processing, persistence, or restoration. Numerical tolerances are operation-specific. Integer rounding is permitted only at an explicitly defined raster-output boundary.
+>
+> Schema v1 remains a distinct compatibility format: unnamed application page-space values calibrated to the legacy 595 × 842 plane. Existing values must not be relabeled, rescaled, shifted, or interpreted as PDF points or Flutter logical pixels. Conversion requires explicit versioned migration and proven visual/geometric equivalence.
+>
+> E1 owns page geometry and workspace mapping; the camera changes only the view transform. S1 accepts or rejects the complete proposed document state. S5 maps accepted page geometry to PDF/print output and never derives document geometry from the viewport.
+
+### 20.6 G02 closure criteria and status
+
+Closure requires: (1) the approved NPP definition to be carried into the new-schema contract; (2) a versioned v1-to-new-schema migration design; (3) tests for fractional round trips, non-finite rejection, transform reversibility within documented tolerances, and zoom/pan non-mutation; (4) PDF-import edge tests, including the width-clamp boundary; (5) rendering of differing page sizes/densities; and (6) PDF page-size/placement validation independent of viewport size.
+
+**Status:** Schema v1 semantics and numeric behavior are established. P6 is resolved at the legacy-evidence level and the future precision policy is drafted. NPP is **approved** as the canonical unit for new schema versions. G02 remains **open** pending the versioned migration design and validation evidence; unit approval alone does not close the geometry contract or authorize code changes.
+
+No code, tests, CI, device build, or PDF output was changed or executed.
+
+
+### 20.7 Product-owner decision record — NPP approval
+
+**Decision date:** 2026-12-29. **Decision:** Approved NOON Page Point (NPP), exactly 1/72 of an international inch, as the canonical page-geometry unit for new schema versions.
+
+**Scope and guardrails:**
+
+1. This decision applies to new schema versions and future canonical document geometry.
+2. Schema v1 remains unchanged: its values retain the legacy unnamed application page-space interpretation on the nominal 595 × 842 plane.
+3. No existing page or element values may be relabeled, rescaled, shifted, or silently migrated to NPP.
+4. Any v1-to-NPP conversion requires an explicit schema-versioned migration design, defined page mapping, and visual/geometric equivalence validation.
+5. This is an architectural/unit decision only. It does not authorize code edits, tests, builds, PDF changes, or migration execution.
+6. E1 owns page/workspace geometry and viewport mapping; S1 remains the authority for accepting/rejecting the complete document candidate; S5 owns PDF/print mapping from accepted NPP geometry.
+
+**Decision status:** NPP unit selection — **Approved**. G02 overall — **Open**, pending migration design and validation evidence.
+
+### 20.8 Approved pre-release schema transition strategy
+
+**Decision date:** 2026-12-29. **Decision scope:** architecture and migration strategy only; no code migration is authorized or performed by this record.
+
+The application is not released, and the product owner has confirmed that public release will wait until the engines, systems, and layers are complete. Therefore, the preferred strategy is to establish one canonical geometry model before release rather than carry two active geometry systems indefinitely.
+
+**Architectural decision:**
+
+1. NPP is the only canonical geometry unit for the new live document model and new schema versions.
+2. Schema v1 remains a supported legacy input format, not a second canonical runtime geometry model.
+3. Legacy v1 documents are decoded according to their established 595 × 842 application page-space semantics, then converted through an explicit, versioned compatibility/import boundary into NPP before entering the canonical document model.
+4. Any persisted development data that must be retained is converted through a controlled, repeatable schema upgrade. The upgrade must be idempotent or guarded by schema version so it cannot convert the same record twice.
+5. New documents are created and saved only in the new schema. Do not dual-write v1 and NPP representations.
+6. Keep a v1 reader for legacy NOON project packages and embedded PDF project payloads where backward import is required. Once decoded and converted, editing, commands, persistence, rendering, and PDF/print operate on NPP only.
+7. Do not retain a permanent v1 editing path merely because the app is pre-release. Preserve compatibility at the boundary; keep the internal model singular.
+
+**Important unresolved conversion detail:** this decision does not yet prescribe a numeric conversion formula. The legacy 595 × 842 plane is nominal and rounded; it is not exact ISO A4. Before implementing conversion, the migration design must define how each legacy page profile maps to physical NPP dimensions, including non-default stored page dimensions and imported-PDF pages. It must avoid accidental non-uniform distortion, unintended cropping, and changes to element positions or sizes. The mapping must be justified by source behavior and verified with before/after visual and geometric comparisons.
+
+**Required migration safeguards:**
+
+- Preserve page and element identity, ordering, content, and relationships.
+- Preserve the legacy top-left origin and +X-right/+Y-down convention.
+- Convert page dimensions and every page-space geometry value together using the same explicitly defined page mapping; never convert element values independently of their page.
+- Treat nested geometry payloads, text metrics, font sizes, image crop data, and other engine-owned coordinate spaces according to their own contracts; do not blindly scale every numeric value in element content.
+- Record source schema/version and migration outcome sufficiently to prevent repeated conversion and support diagnostics.
+- Reject or quarantine malformed/non-finite geometry rather than silently repairing it through arbitrary rounding or clamping.
+- Validate ordinary pages, non-default dimensions, imported PDF backgrounds/text overlays, multi-page documents, and fractional coordinates.
+- Compare rendered output at a controlled physical page size and verify PDF page dimensions and placement independently of screen size and viewport transforms.
+
+**Release architecture:** the application may continue to import Schema v1 packages through the compatibility boundary, but the canonical in-memory and persisted document geometry after conversion is NPP. This is a pre-release consolidation strategy, not a requirement to stop the app during normal future upgrades; no live-service availability constraint applies before release.
+
+**Status:** NPP canonical model — approved. v1 compatibility-at-ingress / one-time controlled conversion — approved as the target architecture. Exact page-mapping formula, migration implementation, and validation evidence — open. G02 remains open until those are designed and verified. No code, tests, CI, device build, or PDF output was changed or executed.
+
+### 20.9 Run 1967 page-mapping analysis — proposed v1-to-NPP conversion
+
+**Review date:** 2026-12-29. **Exact source baseline:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Read-only inspection; no code or tests changed or executed.
+
+#### Evidence that constrains the mapping
+
+- `_buildPaperCanvas()` always constructs a visual page of `595 × scale` by `842 × scale`; the renderer places elements using their stored x/y/width/height multiplied by the same view scale.
+- The current renderer does not use `ExamPage.width/height` to size the visible canvas. Thus, for the observed legacy editor, the effective page coordinate plane is 595 × 842 even if a serialized page carries different width/height values. The meaning of non-default stored dimensions requires explicit compatibility handling; they cannot be assumed to have affected the old rendering.
+- Generic PDF import converts extracted text bounds independently with `scaleX = 595 / sourcePage.width` and `scaleY = 842 / sourcePage.height`, then stores the page and its full-page background element at 595 × 842. The background image is rendered with `BoxFit.fill`, so the legacy import path stretches the source raster to the fixed legacy plane.
+- PDF export captures the visible 595:842 canvas and places it on an exact A4 PDF page with `BoxFit.contain`. Since 595:842 is slightly narrower than exact A4, the export uses a uniform fit-to-height scale and leaves very small horizontal side margins; it does not independently stretch X and Y to fill A4.
+- Text element font size is stored separately and multiplied by the same viewport scale as the page. Therefore, preserving the old visual composition requires scaling stored text font sizes with the page mapping as well as scaling element rectangles.
+- Geometry element payloads have their own `canvas_width/canvas_height` and shape-local rectangles; the painter fits that local canvas inside the host element. These nested values are not page-space coordinates and must not be blindly converted with the host page mapping.
+
+#### Proposed mapping for the legacy effective 595 × 842 plane
+
+For a legacy page whose observed effective rendering plane is 595 × 842, map the whole plane uniformly into an exact ISO A4 page expressed in NPP:
+
+- `W = 595.275590551 NPP`
+- `H = 841.889763780 NPP`
+- `s = min(W / 595, H / 842)`
+- `dx = (W - 595 × s) / 2`
+- `dy = (H - 842 × s) / 2`
+
+For the stated values, `s ≈ 0.9998690781`, `dx ≈ 0.1767445338 NPP`, and `dy = 0`. The mapped legacy page occupies approximately 594.9221015 × 841.8897638 NPP, centered horizontally. This is the same uniform contain-fit principle used by the legacy PDF export, expressed in physical page units.
+
+For each page-space element rectangle:
+
+- `x' = dx + s × x`
+- `y' = dy + s × y`
+- `width' = s × width`
+- `height' = s × height`
+- If present, stored text `fontSize' = s × fontSize`
+
+The target page dimensions are W × H NPP. Keep the top-left origin and positive-down Y axis. Do not round these values during conversion. This mapping avoids anisotropic distortion and preserves the legacy page composition under the same fit-contain output rule.
+
+#### Scope limits and cases that must not be guessed
+
+1. This formula is a candidate for the legacy effective 595 × 842 plane, not a universal formula for every possible v1 record.
+2. Non-default serialized `ExamPage.width/height` values were not used by the inspected legacy renderer. Before migration, classify them and decide whether to preserve them as legacy metadata, flag them for review, or handle them with a separately evidenced rule. Do not silently treat them as proof of a custom physical page size.
+3. Generic imported-PDF pages were normalized to 595 × 842 and their background raster was stretched to that plane. The original PDF page dimensions are not represented in the page model. A migration cannot reconstruct the source physical page geometry from the normalized model alone; preserve the existing visual result unless a separately retained source PDF is explicitly available and a product decision authorizes re-import.
+4. Apply the page mapping only to values proven to be in the page coordinate space. Do not scale IDs, question grades, line-height multipliers, nested geometry-local coordinates, matrix dimensions/cells, chemistry semantics, LaTeX, image bytes, or arbitrary numbers inside `content`.
+5. Text font size is a separately stored page-scale visual metric and must be included. Other engine-specific metrics require their own contracts and evidence.
+6. Template artwork, question layout constants, side-panel geometry, and other fixed 595 × 842 presentation coordinates also need a corresponding NPP-aware mapping in the new renderer. Migrating document records alone would not complete the transition.
+7. The mapping does not prove visual equivalence for every font, text wrap, imported PDF, or raster asset. It must be tested with representative fixtures and actual PDF output before adoption in code.
+
+#### Current recommendation
+
+Use uniform contain-fit mapping from the legacy effective 595 × 842 plane to exact A4 NPP as the default v1 conversion candidate, because it matches the observed legacy PDF placement and avoids introducing X/Y distortion. Treat non-default stored page dimensions and source-PDF recovery as explicit migration branches, not guessed variations of the formula.
+
+**Status:** Mapping principle and default-plane formula — proposed from source evidence. Non-default page-dimension policy, fixture coverage, exact visual-equivalence results, and implementation — open. G02 remains open. No code, tests, CI, device build, or PDF output was changed or executed.
+
+
+### 20.10 Schema v1 page-dimension and PDF restoration cases — test/source audit
+
+**Review date:** 2026-12-29. **Exact source baseline:** `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Read-only inspection of model, editor import/restoration paths, and existing tests. No tests were executed.
+
+#### What the existing tests actually establish
+
+- `test/models/exam_document_test.dart` verifies a normal document map round-trip, default `schemaVersion == 1`, and imported-page content restoration. Its constructed pages use the default `ExamPage` dimensions; it does not test non-default width/height.
+- `test/exam_document_test.dart` verifies a two-page imported-PDF document round-trip with `isImportedPdf: true`, 595 × 842 background elements, editable text, and font size. The page dimensions are again the constructor defaults. It does not establish behavior for non-default dimensions.
+- The same test file verifies that a PDF attachment named `exam_editor_project.json` survives PDF save/reopen, but its attachment payload is only a minimal JSON fixture. It does not call the editor's `_restoreEmbeddedProject`, deserialize a real embedded `ExamDocument`, or validate restoration of non-default page dimensions.
+- `test/widget_test.dart` exercises rendering and template/widget behavior, but contains no page-dimension migration, non-default dimension, embedded-project restoration, or PDF import geometry equivalence test.
+- These are authored test cases only. None were run in this review. The repository tests are fixtures, not evidence of dimensions in actual user/device databases. No live application database or user records were inspected; therefore the prevalence or existence of persisted non-default dimensions in real data is unknown.
+
+#### Source-level classification of the four cases
+
+| Case | Evidence in Run 1967 | What can safely be concluded |
+|---|---|---|
+| Default page | `ExamPage` defaults to 595 × 842; renderer uses a fixed 595 × 842 plane | This is the established legacy effective page plane and the only case currently supported by the proposed uniform A4-NPP mapping evidence. |
+| Non-default persisted page dimensions | `ExamPage.toMap/fromMap` serializes and restores width/height directly; the editor's visible canvas does not use those fields to size the page | Such values can round-trip as stored metadata, but no test or renderer evidence proves they represented a custom physical page. Do not promote them to custom NPP page sizes. |
+| Generic third-party PDF import | Import retains an app-owned original PDF copy, but creates page records at 595 × 842; extracted text is independently normalized to that plane; the rendered background is stored as a page image at 595 × 842 and displayed with `BoxFit.fill` | The editable model represents the legacy normalized visual page, not the source PDF's physical page dimensions. The original PDF copy is placed in app storage, but its path/identity is not stored in the `ExamPage` model, so the model alone cannot reliably associate a page with its source file. |
+| Embedded editable NOON project in PDF | Export embeds `ExamDocument.toMap()` plus assets in a version-1 project attachment. Import restores assets, then calls `ExamDocument.fromMap(documentMap)`, and installs the restored pages directly | This path restores the serialized page width/height values unchanged. It bypasses generic PDF text/raster normalization; therefore it must use the same v1 compatibility decoder and migration boundary as ordinary persisted documents, while retaining the embedded project's page geometry semantics. |
+
+#### Migration policy recommendation
+
+1. **Default 595 × 842 pages:** decode as the known v1 effective plane and apply the proposed uniform contain-fit mapping to exact A4 NPP (`§20.9`) when migrating to the canonical model. Convert page-space element rectangles and separately stored page-scale text font size together. Keep the conversion version-guarded so it is applied once.
+2. **Non-default stored width/height:** do not interpret these values as physical page dimensions and do not feed them into a custom-page conversion formula. The old renderer ignored them. For compatibility, first classify them as legacy metadata attached to the effective 595 × 842 rendered plane; migrate the page content using that effective plane only if the page can be safely classified as having followed the old renderer. Preserve the original values in migration diagnostics/source provenance. If the page's provenance or rendering path cannot be established, quarantine/flag it for explicit review rather than inventing physical geometry. This is a recommended rule, not yet a proven universal rule for every historical record.
+3. **Generic imported-PDF pages:** migrate the normalized 595 × 842 composition, including the background image rectangle and editable text overlays, using the same default-plane mapping. Do not re-import the retained source PDF automatically. Re-import would change content and may alter extraction/masking; it requires an explicit product decision and a reliable source-file association. If source provenance cannot be established, preserve the stored visual composition.
+4. **Embedded editable project payload:** treat the attachment as a transport container, not a separate geometry schema. Decode its embedded document as Schema v1, restore assets, then pass the document through the same single v1-to-NPP compatibility/migration boundary before it enters the canonical runtime model. Do not allow the direct `ExamDocument.fromMap` restoration path to leave a v1 document inside an NPP-only runtime.
+5. **Unknown/malformed records:** preserve the original payload for diagnostics/recovery and flag the record; do not silently guess a page size, apply the A4 formula to arbitrary dimensions, or perform automatic source-PDF re-import.
+
+#### Required evidence before implementation
+
+- Add model round-trip fixtures for explicit non-default page dimensions and prove that v1 decoding preserves them without claiming custom physical-page semantics.
+- Add a migration fixture covering a non-default-dimension record whose legacy renderer still used 595 × 842, and a separate ambiguous/provenance-unknown fixture that must be flagged rather than guessed.
+- Add a generic PDF-import fixture with a non-A4 source aspect ratio, background raster, extracted text, and stored original-source provenance behavior; compare the migrated visual result.
+- Add a real embedded-project fixture containing a full v1 document, multiple pages, non-default dimension metadata, and image/background assets; exercise the actual restoration/migration path, not merely PDF attachment persistence.
+- Validate page dimensions, element rectangles, text font sizes, background placement, and PDF output at controlled physical dimensions. These tests must be authored and then executed under the agreed verification process; this review did not run them.
+- Decide whether app-owned original PDFs need a stable source reference in the future data model. This is a provenance/recovery design question; do not retrofit a guessed path association into old records.
+
+**Conclusion:** Existing tests prove only default-plane page fixtures and basic imported-page/attachment round trips. They do not prove the existence or intended meaning of non-default persisted page dimensions, nor do they exercise full embedded-project restoration. The defensible default migration is therefore based on the effective 595 × 842 legacy rendering plane, not the serialized width/height fields or presumed source-PDF dimensions. Non-default metadata requires classification/provenance handling; embedded projects must converge through the same v1-to-NPP boundary. G02 remains open pending fixture design, provenance policy, and visual/geometric validation.
+
+No code, tests, CI, device build, database, or PDF output was changed or executed.
+
+
+### 20.11 Mandatory v1 compatibility and migration gateway — proposed contract
+
+**Review date:** 2026-12-29. **Legacy source baseline:** Run 1967, commit 217a9cb4169d6d64522e8ecfdbcd16417408a039. Read-only source review and architecture proposal; no implementation or tests.
+
+#### Why a single gateway is required
+
+The inspected Run 1967 source has these confirmed document-ingress paths:
+
+- **SQLite persistence:** ExamDatabase.all() maps database rows directly through ExamDocument.fromMap(), then caches the resulting objects.
+- **Embedded editable PDF project:** _restoreEmbeddedProject() restores embedded assets, reconstructs the document map, and calls ExamDocument.fromMap() directly before installing pages in the editor.
+- **Generic third-party PDF import:** this path creates legacy-shaped pages and elements from extracted text and raster backgrounds, then saves them through the editor.
+- **Editor save:** _document() copies widget.document.schemaVersion; the current editor therefore retains the incoming version instead of upgrading it.
+- **Serialization/cache:** ExamDocument.toMap() writes the model schema version; ExamDatabase.save() persists the object and updates the in-memory cache.
+
+A conversion hidden inside one importer would therefore be insufficient. The compatibility boundary must be centralized, and no v1 object may bypass it into the canonical runtime.
+
+#### Proposed contract: LegacyDocumentCompatibilityGateway
+
+The gateway is a single application-boundary service, not an E1-owned geometry engine. Its responsibilities are:
+
+1. Decode and validate the source envelope and document schema version.
+2. Identify the source format and available provenance without guessing missing facts.
+3. Decode the source document using the version-specific reader.
+4. Classify each page's legacy geometry profile using the source version and known renderer behavior.
+5. Convert eligible v1 page-space geometry into the canonical NPP model exactly once.
+6. Validate the complete converted document before exposing it to the canonical runtime.
+7. Return either a canonical document with migration provenance, or a structured failure/quarantine result. It must never return a partially converted document.
+
+E1 defines page-space mapping semantics; the gateway coordinates decoding and conversion; S1 remains the sole authority for accepting or rejecting a complete proposed document state. The gateway must not become a second document-acceptance authority.
+
+#### Required ingress/egress rules
+
+| Boundary | Required behavior |
+|---|---|
+| SQLite row read | Decode and migrate before returning a document or populating the canonical cache. |
+| Embedded editable PDF payload | Restore assets and decode the embedded document, then invoke the same gateway before editor installation. The PDF attachment's transport version is not a substitute for the inner document schema_version. |
+| Generic PDF import | Construct/import legacy content only as a boundary representation, then pass it through the gateway before canonical editing. Do not persist a v1 object directly. |
+| New document creation | Create directly in the canonical NPP schema; do not create a v1 document and migrate it as an unnecessary intermediate step. |
+| Editor state | Hold canonical NPP documents only. The editor must not preserve a legacy schema version from an ingress object. |
+| Save/persistence | Accept canonical documents only and write the current NPP schema version. A legacy object must fail the persistence precondition rather than be silently stored as canonical. |
+| Cache | Contain canonical documents only. Never cache a decoded-but-not-yet-migrated v1 object. |
+| Exported editable PDF | Embed the canonical document schema and its explicit transport-envelope version. A future export must not label an NPP document as v1. |
+
+#### Version and idempotency rules
+
+- Keep three version concepts distinct: (a) inner document schema version, (b) portable PDF/project envelope version, and (c) migration implementation/rule-set identifier. They are not interchangeable.
+- The exact integer for the first NPP schema version remains **TBD**; do not assume it is version 2 until the schema contract is approved.
+- Dispatch migration only from a recognized source schema to a recognized target schema. Unknown future versions must fail closed; never decode them as v1 by default.
+- A successful migration must emit the target schema version and a migration provenance record sufficient to identify the source schema and applied mapping rule.
+- The target version is the primary once-only guard: when the gateway receives a document already at the target version, it validates and returns it without reapplying the v1 transform.
+- Reprocessing the same v1 input with the same migration rule must produce equivalent canonical output. It must not accumulate scale or offset.
+- Persist the canonical result atomically. If conversion or validation fails, leave the original stored payload untouched and return a diagnosable failure. Do not overwrite the only recoverable source with a partial result.
+- Migration metadata must not be placed in arbitrary element content fields. Its final storage location (document envelope or dedicated persistence metadata) remains a schema-design decision.
+
+#### Page classification and conversion rules
+
+1. **Known Run 1967 Schema v1:** the inspected renderer uses the fixed effective 595 × 842 page plane and does not size the visible canvas from serialized ExamPage.width/height. For records proven to originate from this compatibility profile, use the effective 595 × 842 plane for page geometry conversion even if serialized width/height differ. Preserve original serialized dimensions in migration provenance/diagnostics; do not reinterpret them as custom physical dimensions.
+2. **Default-plane pages:** use the uniform contain-fit formula in §20.9 to map 595 × 842 into exact A4 NPP. Transform page-space element rectangles and separately stored page-scale text font sizes together.
+3. **Non-default stored dimensions:** for the known 1967 renderer profile, these are legacy metadata because the renderer ignored them; do not use them as the conversion source plane. If a record cannot be tied to the known renderer/schema compatibility profile, flag it for review rather than assuming the same rule.
+4. **Generic imported-PDF pages:** where the source is confirmed to be the 1967 generic-import path, the normalized background and extracted text overlays belong to the same effective 595 × 842 plane and are converted together. Do not reconstruct source PDF dimensions or re-import automatically.
+5. **Embedded project pages:** the embedded payload is a transport wrapper around a document. Apply the same inner-schema decoder, page classification, and v1-to-NPP mapping as database documents. Restore asset bytes/paths without scaling or altering their contents.
+6. **Nested engine-local data:** do not transform geometry-local coordinates, matrix rows/cells, chemistry semantics, LaTeX, image bytes, IDs, grades, question relationships, or arbitrary numbers in content. Any engine-owned metric proven to be page-scale must receive an explicit engine contract before conversion.
+7. **Invalid or ambiguous input:** reject/quarantine malformed payloads, non-finite geometry, unsupported versions, or records whose compatibility profile cannot be established. Preserve the original bytes/map for recovery and diagnostics. Never silently guess a page size or repair invalid values by arbitrary rounding/clamping.
+
+#### Atomic migration lifecycle
+
+Source bytes / database row / PDF attachment
+→ Envelope validation
+→ Schema-version dispatch
+→ Version-specific decode
+→ Page-profile classification
+→ Deterministic v1-to-NPP mapping
+→ Whole-document validation
+→ S1 acceptance boundary
+→ Canonical NPP document
+→ Atomic persistence / canonical cache
+
+This is the intended sequence, not an existing implementation. S1 acceptance remains authoritative; gateway validation is a prerequisite, not a replacement for S1.
+
+#### Contract invariants
+
+- No v1 document enters E1 editing, command/history, persistence, or PDF/print as a live canonical model.
+- No canonical NPP document is serialized with a v1 schema version.
+- Every ingress route uses the same version dispatch and migration implementation.
+- Migration is deterministic, version-guarded, atomic, and non-destructive to the recoverable source.
+- Page geometry and page-scale text metrics are transformed together under one page mapping.
+- Unknown schemas and ambiguous provenance fail closed; they are not silently treated as v1.
+- A migration failure cannot partially update the editor, canonical cache, or persisted record.
+- The gateway does not accept document candidates on behalf of S1.
+
+#### Open decisions and evidence still required
+
+1. Approve the exact NPP schema version and final location/shape of migration provenance.
+2. Define which source metadata reliably identifies the Run 1967 compatibility profile; the current v1 model has no renderer-build identifier or page-geometry profile field.
+3. Specify structured error categories and recovery/quarantine UX for unsupported, malformed, and ambiguous documents.
+4. Design fixtures for SQLite ingress, embedded PDF ingress, generic PDF import, idempotent repeat processing, atomic failure, and cache isolation.
+5. Define the S1 handoff and acceptance-result contract with the system owner; do not infer that gateway validation itself equals acceptance.
+6. Verify all document ingress paths in the full repository before implementation, including backup/restore or any other import route not covered by the inspected paths.
+7. Execute visual/geometric equivalence and PDF-output tests only under the agreed test authorization.
+
+**Recommendation:** adopt the single mandatory compatibility-gateway architecture. Keep the gateway in the application boundary, with a version-specific v1 decoder and deterministic page mapper, and make canonical NPP the only runtime/persistence representation. The proposal is ready for contract review but is not implementation authorization.
+
+**Status:** gateway architecture — proposed; exact target schema version, provenance representation, error contract, complete ingress inventory, and validation fixtures — open. G02 remains open. No code, tests, CI, device build, database, or PDF output was changed or executed.
+
+
+### 20.12 Complete Run 1967 document ingress/egress audit — backup, restore, and bypass inventory
+
+**Review date:** 2026-12-29. **Source baseline:** Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`. Exact-commit source inspection only; no code or tests changed or executed.
+
+#### Confirmed ingress and egress inventory
+
+| Route | Run 1967 source path | Observed behavior | Gateway status |
+|---|---|---|---|
+| SQLite load | `ExamDatabase.all()` → `ExamDocument.fromMap` | Each row is decoded directly, then the resulting list is assigned to `_documentsCache`. A warm cache is returned without decoding. | **Bypass confirmed.** Must migrate before cache population; cache must contain canonical documents only. |
+| SQLite save | `ExamDatabase.save()` → `document.toMap()` | Any supplied model is serialized and inserted with `ConflictAlgorithm.replace`; cache is updated with the same object. No schema-version precondition exists. | **No canonical guard.** Persistence currently accepts v1-shaped models and can persist/cache them unchanged. |
+| Backup export | `BackupService.exportBackup()` → `ExamDatabase.all()` → `document.toMap()` | Reads all documents, serializes their inner document JSON, replaces image/PDF-background and optional logo paths with base64 markers, then writes a portable JSON envelope: `format=professional_exam_editor_backup`, `version=1`. | **Indirect bypass.** It inherits the SQLite-load bypass and exports whichever schema version the model carries. Backup envelope version 1 is not the inner document schema version. |
+| Backup import/restore | `BackupService.importBackup()` → asset restoration → `ExamDocument.fromMap` → `ExamDatabase.save` | Validates the outer format/version, decodes each document map, writes image/background/logo assets, then directly decodes and saves each document. | **Bypass confirmed.** No shared migration gateway. Asset writes and per-document saves are incremental; a later failure can leave restored assets and earlier imported documents behind. No whole-backup atomicity is implemented. |
+| Embedded project PDF export | `_buildEmbeddedProjectPayload()` and `_exportPdf()` | Embeds `_document().toMap()` and assets in `exam_editor_project.json`, with envelope `format=exam-editor-project`, `version=1`. | **Version boundary missing.** Exports the editor model's existing `schemaVersion`; no assertion that it is canonical NPP. Transport version 1 does not identify the inner document schema. |
+| Embedded project PDF restore | `_restoreEmbeddedProject()` | Checks the attachment envelope, restores asset bytes to app storage, then directly calls `ExamDocument.fromMap(documentMap)`; caller installs its pages and saves. | **Bypass confirmed.** Must route the inner document through the same gateway as SQLite and backup restore. |
+| Generic third-party PDF import | `_importPdf()` | Copies the source PDF to app storage; extracts text and rasterizes page backgrounds into the legacy 595 × 842 plane; constructs `ExamPage`/`ExamElement` objects; caller installs them and invokes editor save. | **Legacy-shaped ingress.** No gateway or explicit schema transition. It must produce a boundary representation and pass through the gateway before canonical editor state/persistence. |
+| Legacy Android DB/XML import | `LegacyImportService.pickAndImport()` | Reads the old app's `Tuall` table and SharedPreferences XML; synthesizes new `ExamDocument` objects and calls `ExamDatabase.save()`. It does not deserialize current NOON `ExamDocument` rows. | **Distinct source adapter, still unguarded at persistence.** Convert legacy records into the canonical model directly (or through an explicitly versioned adapter); persistence must reject noncanonical models. |
+| New document creation | `ExamHomePage._create()`, `_uploadFile()` | Constructs new `ExamDocument` instances; the model constructor defaults `schemaVersion` to 1. | **Not yet canonical.** New-document creation must target the approved NPP schema directly rather than create v1 then rely on migration. |
+| Metadata edit/rename/clone-like construction | `_withMetadata()` | Reconstructs a document and copies `original.schemaVersion`; may preserve or clear pages. | **Version propagation bypass.** Must operate on canonical documents and never perpetuate a legacy schema version. |
+| Editor save | `ExamEditorPage._document()` → `ExamDatabase.save()` | Copies `widget.document.schemaVersion` into each edited document. | **Version-preserving bypass.** A v1 ingress remains v1 after editing and can be saved again. |
+| PDF/print output | `_exportPdf()` | Rasterizes the current editor page canvas into A4 PDF; optionally prints or writes a PDF file. | **No schema decoder here**, but it consumes editor state. The editor must therefore only receive canonical documents. |
+
+#### Important backup/restore findings
+
+1. **Two independent version fields already exist.** Backup JSON uses outer `version: 1`; embedded PDF project JSON also uses outer `version: 1`; each inner document separately carries `schema_version`. These values must remain distinct in the future contract.
+2. **Backup export is not a migration boundary.** It starts from `ExamDatabase.all()`, whose current implementation decodes v1 directly. It then serializes the same schema version. Therefore a backup can faithfully preserve a legacy v1 record without making it canonical.
+3. **Backup restore directly admits v1.** It decodes the inner map through `ExamDocument.fromMap` and persists it without conversion or version guard.
+4. **Restore is not atomic as a whole.** Asset files are written before each document is saved; documents are saved one by one. If a later record or asset is malformed, earlier writes may already have happened. The gateway/migration design should preserve the original backup and define per-document or whole-import atomicity explicitly; it must not claim the existing implementation is transactional.
+5. **Asset bytes are transport payloads, not geometry.** Image/background/logo bytes should be restored without scaling or content mutation. Only page-space geometry and explicitly contracted page-scale metrics are migration candidates.
+6. **Original PDF copies and restored assets have independent filesystem lifecycles.** The inspected model does not store a stable original-source-PDF reference on each page. This audit does not infer a reliable association between a database record and its original PDF file.
+
+#### Cross-cutting bypasses and required corrections
+
+- `ExamDocument.fromMap` is a low-level v1-capable decoder, not a safe public ingress API once NPP becomes canonical. Restrict its use to version-specific decoding inside the compatibility gateway.
+- `ExamDatabase.all()` must call the gateway before returning or caching records.
+- `ExamDatabase.save()` must enforce canonical schema/version and validated document state; it must not accept arbitrary decoded or legacy-shaped objects.
+- Both backup restore and embedded-project restore must restore assets, decode the inner document through the same gateway, obtain whole-document validation/S1 acceptance, and only then expose or persist the canonical result.
+- Backup export and embedded-project export must serialize canonical documents and write explicit inner schema and outer transport versions.
+- Generic PDF import and old Android DB/XML import are source adapters. Neither may write directly to canonical persistence until its output has passed the canonical ingress/validation boundary.
+- New-document construction and metadata reconstruction must use the canonical schema version; copying an incoming legacy version is prohibited.
+- A single gateway alone does not provide atomicity. Persistence transactions, cache update ordering, and asset cleanup/rollback need explicit design so failed imports do not leave partially visible documents or orphaned assets.
+
+#### Audit conclusion
+
+The 1967 code has **at least four direct/current-schema bypass points** that must converge on the proposed gateway: SQLite row decoding, backup restore, embedded PDF project restore, and generic PDF import before editor installation. In addition, the legacy Android importer and new-document/metadata construction paths feed the same unguarded persistence API and must be adapted to the canonical schema. Backup export and embedded PDF export are egress boundaries that must emit canonical inner documents and distinguish transport-envelope versions.
+
+The gateway proposal in §20.11 is therefore necessary but not sufficient by itself: persistence needs a canonical-only guard; cache population must occur after migration; backup/embedded restore need explicit failure atomicity; and all constructors/adapters must stop defaulting to or propagating Schema v1 after the NPP transition.
+
+**Scope limitation:** the complete tracked Dart source inventory at the pinned commit was enumerated. The application document routes and all identified direct model/persistence call sites were inspected. No runtime database, user backup, external PDF, or real device state was examined. Tests were not run. No code, tests, CI, device build, database, or PDF output was changed or executed.
+
+**Status:** document ingress/egress inventory — source-audited; direct bypasses — confirmed; gateway implementation, persistence guard, atomic restore semantics, and schema/provenance decisions — open. G02 remains open.
+
+
+### 20.13 Canonical acceptance, atomic persistence, restore, and cache contract — proposed ownership and sequence
+
+**Review date:** 2026-12-29. **Evidence baseline:** Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`; architecture proposal based on the bypass inventory in §20.12. This is a design decision proposal, not implementation authorization.
+
+#### The governing separation
+
+The four responsibilities must remain distinct. No component may silently absorb another component's authority.
+
+| Owner | Owns | Must not own |
+|---|---|---|
+| LegacyDocumentCompatibilityGateway (Application boundary) | Source/envelope dispatch, version-specific decoding, provenance/profile classification, deterministic v1-to-NPP conversion, canonical structural validation, and production of a complete candidate plus provenance or a structured failure | Final whole-document acceptance, database writes, cache mutation, asset lifecycle finalization |
+| S1 Document Core | The sole accept/reject decision for a complete proposed document state, including migrated/imported candidates; returns an explicit acceptance or rejection result | Legacy format decoding, file picking, backup envelope parsing, database transactions, cache management |
+| Persistence | Durable storage of an S1-accepted canonical document; transactional writes, version/identity constraints, and durable migration/quarantine records | Interpreting v1 geometry, applying coordinate transforms, independently accepting a candidate |
+| Canonical document cache | A derived in-memory view of successfully committed canonical documents, updated only after durable commit | Acting as a source of truth, accepting candidates, containing legacy/unvalidated objects, or being updated optimistically before commit |
+
+The gateway's validation is a technical precondition; it is not S1 acceptance. S1 acceptance is the domain authority; it is not proof that the database commit succeeded. Persistence commit is the durability boundary. Cache publication follows that commit.
+
+#### Required single-document write sequence
+
+1. **Receive source/candidate.** A source adapter supplies source bytes/map and provenance. A normal editor command supplies a proposed canonical document state.
+2. **Decode and canonicalize.** For legacy input, the gateway dispatches by the inner schema version, classifies the legacy profile, converts exactly once, and returns a canonical NPP candidate with provenance. For already-canonical input, it verifies the target version and does not transform it again.
+3. **Validate complete candidate.** The gateway checks structural and numeric invariants, finite geometry, required fields, supported element payload boundaries, and migration invariants. It returns no partial document.
+4. **Request S1 decision.** Submit the complete canonical candidate to S1. Only S1 may accept or reject it. Rejection stops the flow; no durable document row or visible cache entry is created/updated.
+5. **Commit through Persistence.** Persistence accepts only a canonical candidate accompanied by the successful S1 acceptance result (or an equivalent unforgeable internal accepted-state handoff). In one database transaction, it writes the document and its migration provenance/version metadata, and any related relational records that must remain consistent.
+6. **Publish cache after commit.** Only after the transaction reports success may the canonical cache be replaced/updated. If commit fails, cache remains unchanged and the caller receives a persistence failure.
+7. **Return committed result.** The caller receives a result distinguishing S1 rejection, validation/migration failure, persistence failure, and successful durable commit. Do not report a save/import as successful merely because S1 accepted it.
+
+#### Required read and lazy-migration sequence
+
+For a SQLite row, the cache is checked first only if it is already known to contain canonical committed records. On a cache miss:
+
+1. Read the original row without mutating it.
+2. Decode/migrate through the gateway.
+3. Submit the complete canonical candidate to S1 for acceptance.
+4. Persist the accepted canonical row and migration provenance atomically, preserving a recoverable copy/record of the original source until commit succeeds.
+5. Add the committed canonical document to the cache only after commit.
+6. Return the canonical document.
+
+A row that is malformed, unsupported, or provenance-ambiguous must not enter the cache or editor. Preserve it in a quarantine/recovery path with a reason and source payload. Do not let one invalid row silently disappear from a backup or be interpreted as a valid empty document.
+
+**Read failure policy:** a failed row must be surfaced as a structured per-record failure. A list API must not silently return a partial list as if it were complete. The caller may display usable canonical documents alongside explicit quarantined-record diagnostics, but the result type must make partial availability unmistakable. Whether the UI blocks all document access when any row is quarantined is a product decision; the storage layer must preserve and report the distinction.
+
+#### Backup and embedded-project restore: batch atomicity
+
+**Recommended default: all-or-nothing document import for one backup file or one embedded project.** If any required document fails decoding, migration, S1 acceptance, or durable commit, the import must not publish a partial set of documents as a successful restore. If a future product flow explicitly offers partial recovery, it must be a separately named and user-confirmed mode with a per-record report; it must not be the silent default.
+
+Use a staged restore protocol:
+
+1. Validate the outer transport envelope independently from each inner document schema version.
+2. Decode all document payloads through the same gateway; classify and canonicalize each.
+3. Stage referenced asset bytes in a temporary, isolated area. Validate size/type/integrity and resolve paths without mutating existing assets or overwriting live files.
+4. Submit each complete canonical document to S1. Any rejection aborts the default batch.
+5. Begin one database transaction for the document set and related migration/provenance records. Prepare the staged asset references so no committed document points to an unavailable asset.
+6. Commit the database transaction; only then publish the resulting canonical documents to the cache and report success.
+7. Finalize staged assets and clean temporary data. If asset promotion and database commit cannot be made one atomic primitive, use immutable/content-addressed asset names plus a durable staging/commit journal and startup reconciliation. Orphaned staged assets may be garbage-collected only after proving that no committed document references them.
+
+A SQLite transaction cannot make ordinary filesystem writes atomic with database writes. Therefore do not claim strict cross-resource atomicity. The required guarantee is **logical atomicity and recoverability**: no visible/cache-published document may reference a missing asset; failed imports preserve the original backup/project payload; and interrupted staging/commit is reconciled deterministically without deleting referenced assets.
+
+For backup export, take a consistent snapshot of canonical committed documents and their referenced asset bytes. Serialize only canonical inner document schema versions. The outer backup envelope has its own version and must never be treated as the inner schema version. Export must fail explicitly if the snapshot contains a noncanonical/quarantined record that the selected export mode cannot represent safely.
+
+For embedded PDF export, build the attachment only from a canonical committed/editor state accepted by S1. Include explicit transport-envelope version, inner document schema version, and asset manifest/provenance. Never serialize an unaccepted in-flight editor candidate as though it were durable canonical state.
+
+#### Cache consistency and concurrency rules
+
+- Cache is populated only from canonical records that have completed the acceptance and persistence path.
+- A failed write, migration, restore, or delete leaves the previous cache view unchanged.
+- After a successful transaction, update the cache from the committed canonical value, not from the pre-commit mutable input object.
+- Serialize conflicting writes to the same document identity or use optimistic revision checks; prevent stale editor saves from overwriting a newer committed revision.
+- Coordinate concurrent initial reads and writes. The current `_allPending` single-flight read must not race with a save and later publish an obsolete snapshot over a newer cache state.
+- Cache invalidation/reload must occur after transaction completion. A cache miss must never trigger direct `ExamDocument.fromMap` outside the gateway.
+- Delete must follow the same ordering: durable delete first, then cache removal. A failed database delete must not remove the cached document.
+- Cache is disposable. On process restart, rebuild it only from canonical committed storage through the gateway/validation policy.
+
+#### Failure taxonomy and recovery minimum
+
+The public application result should distinguish at least:
+- unsupported outer transport version;
+- unsupported inner document schema version;
+- malformed or truncated source payload;
+- unknown/ambiguous legacy compatibility profile;
+- invalid/non-finite geometry or invalid canonical structure;
+- S1 rejection (with domain rejection details);
+- asset staging/validation failure;
+- database transaction/commit failure;
+- interrupted restore requiring reconciliation;
+- stale revision/concurrent modification.
+
+Every failure must retain the original source payload or a durable recovery reference until successful migration/commit is confirmed. A retry must be safe: already-canonical records are not transformed again, and repeated processing of the same source/rule is deterministic.
+
+#### Required invariants and acceptance criteria
+
+1. No legacy or unaccepted document is persisted in the canonical document table or published in the canonical cache.
+2. S1 is the only whole-document accept/reject authority.
+3. Persistence cannot write without a canonical target version and successful S1 acceptance handoff.
+4. Cache changes only after successful durable commit.
+5. A failed single-document write leaves the prior durable row and cache unchanged.
+6. A failed default backup/project restore leaves no partially published document set; original source remains recoverable.
+7. Asset staging never overwrites a live referenced asset; interruption recovery cannot delete referenced bytes.
+8. Backup and embedded-PDF transport versions remain independent of inner document schema versions.
+9. Migration provenance is committed consistently with the migrated document; a migration cannot be recorded as complete before the canonical document commit.
+10. Concurrent save/read/restore operations cannot publish stale cache snapshots or silently overwrite newer document revisions.
+11. All read/write/delete/export/import paths use these same ownership and ordering rules.
+12. No claim of cross-resource atomicity is made unless the implementation provides and verifies it.
+
+#### Open contract details before implementation
+
+- Define the exact S1 acceptance request/result and how Persistence verifies the accepted-state handoff.
+- Decide whether migration provenance and quarantine payloads live in dedicated tables, a versioned document envelope, or both. Do not put provenance in arbitrary element content.
+- Define document revision/conflict semantics and transaction boundaries for bulk restore.
+- Define the staged-asset journal, crash-recovery procedure, and safe orphan cleanup policy.
+- Define how the UI presents quarantined records and whether a partial-read result is allowed in ordinary browsing.
+- Approve target NPP schema version and transport-envelope versions independently.
+- Design tests for transaction rollback, S1 rejection, asset failure, process interruption/reconciliation, cache publication ordering, concurrent read/write, duplicate retry, and full backup restore.
+- Confirm whether a full-backup restore replaces all existing documents or imports/merges by identity; the transaction contract must encode that policy explicitly.
+
+**Recommendation:** adopt this separation and ordering as the governing contract. In particular, S1 acceptance precedes persistence; Persistence commits atomically within its database boundary; cache publication follows commit; and backup/project restore uses staged assets plus one batch transaction and recoverable reconciliation. Do not attempt to make the gateway itself own transactions or S1 acceptance.
+
+**Status:** ownership and sequence — proposed; S1 handoff, revision/conflict policy, provenance/quarantine storage, asset journal, restore merge semantics, and test fixtures — open. No implementation or tests were authorized or performed.
+
 
 ### 20.14 Restore modes, identity collisions, embedded-project import, and stale-editor conflicts
 
