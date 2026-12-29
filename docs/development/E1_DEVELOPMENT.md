@@ -1886,3 +1886,26 @@ This was source inspection only. No runtime gesture experiment, widget test, dev
 
 **Status:** existing 1967 functionality is confirmed in source, with the limitations above. G02 remains open. No production code, test code, CI, device build, PDF output, or other component was changed or run.
 
+
+
+### 20.24 Existing zoom-mode UI and reuse boundary — Run 1967
+
+**Baseline:** Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`. **Source:** `lib/features/editor/exam_editor_page.dart`. **Review type:** read-only source inspection; no production code or tests changed or executed.
+
+#### A. Existing user-facing zoom flow
+
+- The normal editor toolbar already contains a zoom entry control: `_tool(Icons.zoom_in, null, _enterZoomMode)`. It is an existing UI affordance, not a missing E1 feature.
+- `_enterZoomMode()` switches to immersive system UI, resets the current transformation state, and initializes zoom-mode centering.
+- Zoom mode renders the existing paper canvas inside `InteractiveViewer`; it does not introduce a separate page/document model.
+- The existing viewer declares `minScale: 1.0`, `maxScale: 4.0`, `constrained: false`, and `boundaryMargin: EdgeInsets.zero`. Pan is enabled by the existing `_syncZoomPanState()` when the current scale exceeds its threshold.
+- The zoom-mode layout already provides an exit control wired to `_exitZoomMode()`.
+
+#### B. E1 reuse decision
+
+Do not register any of the following as new feature gaps: adding a zoom button, introducing a zoom mode, adding basic pinch/scale interaction, adding basic pan interaction, or adding an exit control. These are present in Run 1967 and should be retained/reused where compatible with the canonical geometry contract.
+
+The remaining G02 work is a geometry and lifecycle correctness task, not a UI replacement: derive fit from the active page's own NPP dimensions; make viewport-to-page and inverse transforms explicit; define and test focal-point behavior under the supported camera constraints; detect the relevant viewport changes; and ensure page switching computes the new page's fit instead of reusing a fit transform based on the old same-size-page assumption.
+
+#### C. Evidence boundary
+
+This finding establishes source-level existence and wiring of the zoom controls and viewer. It does not establish runtime usability, gesture correctness, accessibility, device behavior, or passing G02 tests. The current `InteractiveViewer` configuration and camera lifecycle remain subject to the G02 acceptance matrix. No new zoom UI is required by this review, and no code or tests were modified or run.
