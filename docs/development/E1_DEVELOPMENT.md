@@ -2172,7 +2172,7 @@ The focal-point assertion applies to the zoom update before a separate pan displ
 The forward mapping `v=s·p+t` and inverse `p=(v-t)/s` are exact algebraic inverses for finite non-zero `s`, subject to binary64 rounding. The focal update is derived by solving `sNew·pF+tNew=f` for `tNew`, and the pan update is an additive viewport-space translation. Thus the specified order and equations are mutually consistent.
 
 The following are mandatory implementation invariants:
-- fit, focal zoom, and pan produce one effective `s,t) pair;
+- fit, focal zoom, and pan produce one effective `(s,t)` pair;
 - inverse mapping uses that exact effective pair;
 - viewport/global origin conversion occurs once, outside the page-local mapping;
 - page geometry is never rewritten by camera operations;
