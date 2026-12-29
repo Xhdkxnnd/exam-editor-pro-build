@@ -1536,3 +1536,77 @@ The E1-owned evidence set is limited to geometry-level tests and review:
 These tests have not been authored or executed in this review. No production implementation is claimed. The Flutter code in Run 1967 is evidence of current behavior only: zoom mode computes a fit scale from fixed 595 × 842 constants, centers with a translation matrix, and delegates interaction to `InteractiveViewer`; normal mode computes a width-based scale. It does not establish a reusable NPP transform contract, inverse mapping for editing, or support for per-page dimensions. See `exam_editor_page.dart` around the zoom `LayoutBuilder` and normal-view scale calculation.
 
 **Status:** This section defines the proposed E1 geometry contract at design level. G02 remains open until the contract is reviewed/accepted and the scoped geometry evidence is produced. This review does not authorize production code changes, migration implementation, or changes to PDF/print behavior.
+
+
+### 20.18 G02 design review — transform composition, coordinate frames, and page-specific fit
+
+**Review date:** 2026-12-29. **Scope:** E1-owned geometry contract only. **Evidence:** §20.17 and the Run 1967 implementation at commit 217a9cb4169d6d64522e8ecfdbcd16417408a039. No code or tests changed or executed.
+
+This review does not expand E1 into migration, PDF/print, persistence, or specialist-engine ownership. It tightens the geometry contract where an abstract affine formula could otherwise leave implementation-critical ambiguity.
+
+#### A. One effective transform, even if implemented in stages
+
+The page-to-viewport transform in §20.17 is the **effective composite mapping**, not a requirement that every renderer store one matrix object. An implementation may distribute work across a base page-to-logical-unit conversion, page-fit layout, and interactive camera transform, provided their ordered composition is mathematically equivalent to one well-defined invertible mapping.
+
+The contract must make the following factors explicit:
+
+1. NPP-to-logical-viewport unit conversion (including the chosen logical display-unit convention);
+2. page orientation and any supported view rotation;
+3. uniform page-fit scale and centering offset;
+4. interactive zoom and pan;
+5. viewport-local origin/offset.
+
+The composite forward mapping is the only mapping used to reason about rendered page positions. The inverse must undo the same factors in reverse order. No interaction handler may invert only the interactive camera while forgetting a scale or offset already applied by the page layout.
+
+This distinction matters in Run 1967: the _buildPaperCanvas(scale) method applies scale to the canvas dimensions and element positions, while zoom mode separately applies a TransformationController matrix through InteractiveViewer. The current implementation therefore distributes the effective transform across layout and camera state. That is not inherently wrong, but any future inverse mapping must account for both stages. The current code is evidence of this composition pattern, not proof that the proposed NPP transform has been implemented.
+
+#### B. Coordinate-frame contract
+
+Every transform input and output must identify its frame:
+
+- **Page-local:** NPP, origin at the page top-left.
+- **Canvas-local:** the local coordinate frame of the rendered page child; it may be an implementation adapter and must not become persisted geometry.
+- **Viewport-local:** logical display units relative to the actual interactive viewport's top-left.
+- **Global/screen:** framework or operating-system coordinates; these must first be converted to the matching viewport-local frame before applying the page inverse.
+
+Safe-area insets, page-tab height, toolbars, surrounding padding, and viewport placement affect the viewport's origin or available size. They are not page-space offsets. The contract must not apply an inset twice: either the viewport is defined after the relevant inset/layout allocation, or the origin offset is represented in the mapping, but the two approaches must not be mixed.
+
+A pointer position is valid for inverse mapping only after it has been converted to the same viewport-local frame used by the forward transform. Mixing global pointer coordinates with a viewport-local matrix is invalid even if the numerical values appear plausible.
+
+#### C. Composition and focal-point zoom
+
+The effective mapping must define a single composition order. In conceptual form:
+
+viewportPoint = viewportOrigin + pan + zoomAbout(focalPoint, fitAndUnitMap(pagePoint))
+
+This is descriptive, not a mandated API or matrix storage format. The implementation must specify the equivalent matrix multiplication order and verify it with tests.
+
+For zoom about a viewport focal point f, the page point currently under f must remain under f after the zoom, before any separately documented boundary constraint. This must be tested using the **full effective transform**, including page-fit scale and all origins/offsets. Merely testing the interactive zoom matrix in isolation is insufficient.
+
+If panning or zooming is constrained by viewport/page bounds, the constraint may change the final camera translation or scale. It must never change canonical page geometry. The contract should distinguish this deliberate camera constraint from a failed inverse transform.
+
+#### D. Page-specific fit and page switching
+
+The page-fit transform is derived from the selected page's own NPP width and height, the current viewport's available content size, and the selected view orientation. A cached fit transform is reusable only when all of those inputs are unchanged.
+
+Run 1967's _selectPage reuses one _zoomFitTransform under a code comment that all pages share the same paper geometry. The new contract explicitly rejects that assumption: pages with different dimensions require a newly derived fit transform (or a cache entry keyed by page geometry and viewport inputs). Page switching must not briefly render a differently sized page under a stale transform.
+
+The fit rule must also state whether the page border/shadow is included in the fitted bounds. The canonical page rectangle remains the declared NPP dimensions; decorative border, shadow, and surrounding UI are presentation extents and must not silently enlarge the document page.
+
+#### E. Clarifications to the geometry evidence
+
+Before G02 closure, tests must cover the following composite cases, not only isolated matrix arithmetic:
+
+- forward and inverse mapping when base unit conversion, fit scale, centering, zoom, and pan are all non-identity;
+- pointer conversion from global to viewport-local coordinates, including non-zero viewport origin/insets;
+- zoom around a focal point after page-fit scaling;
+- viewport resize and orientation changes followed by inverse hit mapping;
+- switching between pages with different portrait/landscape dimensions while zoom mode is active;
+- proof that stale fit transforms are not reused when page geometry or viewport inputs change;
+- clipping and decorative extents do not alter page bounds or mapped element geometry.
+
+#### F. Review outcome and status
+
+The §20.17 affine equations are mathematically suitable as the effective page-to-viewport mapping for the stated similarity-transform camera. The design was incomplete in three implementation-sensitive areas: transform factor composition, explicit coordinate-frame conversion, and page-specific fit invalidation. §20.18 resolves those contract ambiguities.
+
+**G02 remains open.** This review neither accepts the contract as final nor claims implementation/test evidence. The next E1-only review should check the revised contract as a whole for internal consistency, especially the unit-conversion convention and the exact supported rotation/camera policy. No migration, PDF/print, persistence, or other-engine work is authorized or included.
