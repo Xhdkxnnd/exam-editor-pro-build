@@ -2033,3 +2033,109 @@ sFit = min(viewportWidth / pageWidthNpp,
 This domain is deliberately expressed through semantic limits and derived-operation validity rather than arbitrary maximum page dimensions or viewport sizes. The only fixed camera interaction interval adopted here is the existing relative zoom multiplier `z ∈ [1.0, 4.0]`. The fit scale remains viewport-derived and uncapped.
 
 No production code or test code was changed or executed. No Flutter runtime, device, or gesture behavior was verified. G02 remains open until the implementation and executable tests demonstrate this contract, including numeric boundary and round-trip evidence.
+
+
+### 20.28 G02 transform equations — explicit fit, focal zoom, pan, and inverse composition
+
+**Review basis:** §§20.17–20.22 and 20.26–20.27, including the uncapped fit decision and supported interactive multiplier interval. **Type:** E1 mathematical contract clarification; no implementation or runtime evidence is claimed.
+
+#### A. Coordinate and state definitions
+
+All camera calculations in this section use viewport-local logical coordinates after layout/insets have been accounted for exactly once.
+
+- Page point: `p = (x, y)`, in NPP.
+- Page dimensions: `W, H`, finite and strictly positive NPP.
+- Usable viewport dimensions: `Vw, Vh`, finite and strictly positive logical units.
+- Fit scale: `sFit = min(Vw/W, Vh/H)`, finite and strictly positive.
+- Fit centering translation: `tFit = ((Vw - sFit·W)/2, (Vh - sFit·H)/2)`.
+- Interactive zoom state: `z ∈ [1, 4]`, measured relative to fit; initial value after fit/reset is 1.
+- Effective scale: `s = sFit·z`.
+- Effective translation: `t = (tx, ty)`, in viewport-local logical units.
+- Viewport-local pan displacement: `q`, in logical units. Pan is an additive viewport-space translation, not an NPP displacement.
+
+The fit-only state is `z=1`, `t=tFit`, so `v=sFit·p+tFit`.
+
+#### B. Effective forward and inverse mappings
+
+At every stable camera state, the one authoritative effective mapping is:
+
+```text
+v = s * p + t
+vx = s * x + tx
+vy = s * y + ty
+```
+
+The inverse is:
+
+```text
+p = (v - t) / s
+x = (vx - tx) / s
+y = (vy - ty) / s
+```
+
+The inverse must use the same effective `s` and `t` as the forward mapping. It must not invert only a camera-stage transform while omitting fit scale or fit translation. The implementation may store stages separately, but their composition must be equivalent to these equations.
+
+#### C. Zoom about a viewport focal point
+
+Let the current valid effective state be `v = sOld·p + tOld`. For a requested new relative-to-fit zoom state `zNew` in `[1, 4]`:
+
+```text
+sNew = sFit * zNew
+k = sNew / sOld
+tNew = f + k * (tOld - f)
+```
+
+where `f` is the focal point in viewport-local logical coordinates. This is equivalent to preserving the page point currently under `f`:
+
+```text
+pF = (f - tOld) / sOld
+sNew * pF + tNew = f
+```
+
+The update uses the actual accepted `zNew`, not the requested value if it is outside the supported interval. A request outside `[1, 4]` must be rejected or explicitly constrained by the interaction adapter before this E1 operation is called; it must not be stored as a valid camera state. At the accepted endpoints, the focal invariant still applies to the actual transition. If the accepted zoom state does not change, the zoom operation is a no-op.
+
+#### D. Pan and ordered composition
+
+After a valid zoom update, a viewport-space pan displacement `q` updates translation as:
+
+```text
+tAfterPan = tAfterZoom + q
+```
+
+Thus the final effective mapping is:
+
+```text
+v = (sFit * z) * p
+    + f + (sNew / sOld) * (tOld - f) + q
+```
+
+For a fit-originated zoom operation, `sOld=sFit` and `tOld=tFit`; the formula reduces to:
+
+```text
+tAfterZoom = f + z * (tFit - f)
+tFinal = tAfterZoom + q
+```
+
+The order is therefore: page-to-viewport fit, focal-point zoom about a viewport-local focal point, then viewport-space pan. A renderer may represent the stages differently, but must produce the same effective mapping. Do not add viewport origin/insets again after coordinates have already been converted to viewport-local space.
+
+#### E. Numerical validity and failure behavior
+
+At each update, validate the inputs and every derived quantity required by the operation: `sFit`, `sOld`, `sNew`, `k`, reciprocal scales, fit translation, focal point, pan displacement, updated translation, composed coefficients, and forward/inverse mapped points. All must be finite; scales and reciprocals must be strictly positive. Any underflow to zero, overflow, NaN, or numerically unusable result rejects the operation without partially updating camera state.
+
+Compute candidate state first and publish it atomically only after all checks pass. A failed zoom or pan must leave the previous valid camera state unchanged. This is an E1 camera-state integrity rule; it does not prescribe a persistence transaction.
+
+The operation-specific tolerances in §20.21 remain the acceptance criteria for the defined test ranges. A finite result is not automatically accurate enough: round-trip and focal-preservation tests must also pass. No arbitrary determinant epsilon is introduced for this uniform-scale transform.
+
+#### F. Acceptance-matrix consequences and consistency findings
+
+- **T12/T13/T28:** use the exact forward and inverse equations above and verify staged composition against the effective mapping.
+- **T14:** compute the page point under the focal point using the old effective transform, then prove it maps back to the same focal point under the new effective transform.
+- **T15:** pan adds a viewport-local displacement to the effective translation; it does not alter NPP page or element geometry.
+- **T20/T21:** global-to-viewport-local conversion and inset allocation occur once, before applying these equations.
+- **T22/T29:** test finite and usable derived values, including `k`, `sNew`, reciprocal scale, and translation underflow/overflow. Candidate-state rejection must leave the previous valid camera state intact.
+- **T08:** §20.27 supersedes the earlier optional fit-maximum wording in §§20.21–20.22. The G02 baseline fit is uncapped; no `sUiMax` is applied.
+- **T14 and T22:** §20.27 supersedes the older vague camera-range wording. The relative zoom state is `z ∈ [1,4]`; no implicit page-bound pan clamp exists in this baseline.
+
+**Consistency result:** The equations are algebraically consistent for the zero-rotation, uniform-scale-plus-translation baseline. The inverse exactly reverses the effective mapping; focal zoom preserves the point under the focal location; pan is a separate viewport-space translation; and fit, zoom, and pan compose without a fixed NPP-to-logical-pixel conversion.
+
+**Status:** design-level equations only. No code was changed, no tests were authored or executed, and no Flutter runtime or device behavior was verified. G02 remains open pending implementation and executable evidence for T01–T29.
