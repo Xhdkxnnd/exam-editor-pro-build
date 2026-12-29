@@ -1981,3 +1981,55 @@ The page SHALL then be centered in that viewport. This decision replaces the leg
 This is an E1 design decision for the new NPP fit contract. It does not claim that Run 1967 behaved this way: 1967 explicitly caps fit scale at 1.0, and that remains a legacy behavior to be intentionally replaced when implementing the new contract. Existing zoom entry/exit and interactive controls remain reusable subject to the rest of G02.
 
 No production code or test code was changed or executed. No runtime or device behavior was verified. G02 remains open; this decision resolves only the fit-scale cap policy and does not close T22/T29 or the full G02 gate.
+
+
+### 20.27 G02 supported numeric domain — fit, camera zoom, and transform validity
+
+**Decision status:** E1 design-level numeric contract for the NPP page-to-viewport baseline. This section is controlling for T08, T22, and T29 where earlier wording conflicts with it. It does not claim runtime or test verification.
+
+#### A. Canonical page and viewport inputs
+
+1. Page width and height SHALL each be finite, strictly positive binary64 values in NPP.
+2. Usable viewport width and height SHALL each be finite, strictly positive binary64 values in viewport logical units, after layout/insets have been accounted for exactly once.
+3. This baseline imposes no arbitrary fixed upper or lower physical page-size limit and no fixed viewport-size limit. A page or viewport is supported only when the required fit and transform calculations produce finite, positive, numerically usable results under the rules below.
+4. Zero, negative, NaN, and infinite page or viewport dimensions are invalid. Do not silently substitute defaults, clamp dimensions, or mutate canonical page geometry.
+
+#### B. Fit scale and effective scale
+
+The uncapped fit scale is:
+
+```text
+sFit = min(viewportWidth / pageWidthNpp,
+           viewportHeight / pageHeightNpp)
+```
+
+- `sFit` SHALL be finite and strictly positive. There is no `sFit ≤ 1.0` restriction and no implicit fit-scale cap in the G02 baseline.
+- The interactive zoom multiplier `z` SHALL be in the closed interval `[1.0, 4.0]` for this baseline. This adopts the existing Run 1967 `InteractiveViewer` relative interaction range as the initial product interaction policy, while keeping it distinct from fit scale. Values below 1.0 or above 4.0 are unsupported and must not be accepted as valid camera state.
+- The effective uniform scale is `sEffective = sFit × z`. It SHALL be finite and strictly positive. Its reciprocal SHALL also be finite, because inverse mapping divides by the effective scale.
+- The interval `[1.0, 4.0]` constrains only the interactive multiplier, not the absolute `sEffective`. For example, `sFit` may be greater than 1.0 or less than 1.0 while `z` remains within its supported interval.
+- No extra UI maximum-fit cap is part of the G02 baseline. T08 is therefore an uncapped-fit test; a future presentation-specific maximum would require a separately approved policy and must not silently change this contract.
+
+#### C. Translation, pan, and inverse validity
+
+- Centering translations and pan translations SHALL be finite binary64 values. Every composed transform coefficient and every mapped point used by the operation SHALL be checked for finiteness before being exposed as valid output.
+- The baseline transform is uniform scale plus translation, with no rotation, skew, reflection, non-uniform scale, or perspective.
+- The inverse SHALL be formed only when the effective scale is finite, positive, and has a finite reciprocal; inverse coefficients and inverse-mapped points must also remain finite.
+- Do not introduce an arbitrary determinant epsilon. For the uniform-scale baseline, validate the actual scale/reciprocal and all derived coefficients/results instead of using a generic determinant threshold.
+- Pan has no implicit page-bound clamp in this baseline. A pan update is valid only if its translation and resulting forward/inverse calculations remain finite and usable. A separate bounded-pan policy is outside this G02 baseline.
+- Underflow to zero, overflow to infinity, NaN, or a non-finite intermediate/final result makes the operation invalid. Reject explicitly; do not silently saturate, round, or substitute a nearby value.
+
+#### D. Required amendments to the acceptance matrix
+
+- **T05–T07:** include valid fixtures yielding `sFit < 1`, `sFit = 1`, and `sFit > 1`; all must match the uncapped formula.
+- **T08:** verify that the baseline does not apply an additional UI fit cap. The earlier optional `sUiMax` behavior is not part of the G02 baseline and must not be treated as required implementation.
+- **T09:** retain rejection of zero, negative, NaN, and infinite viewport dimensions; apply the same validity rule to page dimensions.
+- **T14:** test focal-point preservation for supported `z) values in `[1.0, 4.0]`, without an implicit boundary exception.
+- **T22:** test zoom multiplier at 1.0 and 4.0 as accepted boundaries; test finite values immediately below 1.0 and above 4.0 as rejected camera states. Also test effective scale and reciprocal validity, non-finite coefficients, and singular/invalid transforms. Do not use an arbitrary determinant epsilon.
+- **T29:** cover finite inputs whose division, multiplication, centering, pan composition, forward mapping, or inverse mapping underflows/overflows or becomes non-finite. Include valid near-boundary cases and invalid cases immediately outside the declared zoom interval or representable/usable derived-result domain.
+- Existing operation-specific round-trip tolerances in §20.21 remain provisional and range-limited. They must be demonstrated across the supported domain; this section does not authorize loosening them.
+
+#### E. Scope and status
+
+This domain is deliberately expressed through semantic limits and derived-operation validity rather than arbitrary maximum page dimensions or viewport sizes. The only fixed camera interaction interval adopted here is the existing relative zoom multiplier `z ∈ [1.0, 4.0]). The fit scale remains viewport-derived and uncapped.
+
+No production code or test code was changed or executed. No Flutter runtime, device, or gesture behavior was verified. G02 remains open until the implementation and executable tests demonstrate this contract, including numeric boundary and round-trip evidence.
