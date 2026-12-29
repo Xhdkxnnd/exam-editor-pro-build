@@ -2023,7 +2023,7 @@ sFit = min(viewportWidth / pageWidthNpp,
 - **T05–T07:** include valid fixtures yielding `sFit < 1`, `sFit = 1`, and `sFit > 1`; all must match the uncapped formula.
 - **T08:** verify that the baseline does not apply an additional UI fit cap. The earlier optional `sUiMax` behavior is not part of the G02 baseline and must not be treated as required implementation.
 - **T09:** retain rejection of zero, negative, NaN, and infinite viewport dimensions; apply the same validity rule to page dimensions.
-- **T14:** test focal-point preservation for supported `z) values in `[1.0, 4.0]`, without an implicit boundary exception.
+- **T14:** test focal-point preservation for supported `z` values in `[1.0, 4.0]`, without an implicit boundary exception.
 - **T22:** test zoom multiplier at 1.0 and 4.0 as accepted boundaries; test finite values immediately below 1.0 and above 4.0 as rejected camera states. Also test effective scale and reciprocal validity, non-finite coefficients, and singular/invalid transforms. Do not use an arbitrary determinant epsilon.
 - **T29:** cover finite inputs whose division, multiplication, centering, pan composition, forward mapping, or inverse mapping underflows/overflows or becomes non-finite. Include valid near-boundary cases and invalid cases immediately outside the declared zoom interval or representable/usable derived-result domain.
 - Existing operation-specific round-trip tolerances in §20.21 remain provisional and range-limited. They must be demonstrated across the supported domain; this section does not authorize loosening them.
