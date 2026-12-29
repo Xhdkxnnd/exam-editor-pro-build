@@ -1941,3 +1941,43 @@ This finding establishes source-level existence and wiring of the zoom controls 
 The source declares `InteractiveViewer` relative interaction limits of 1.0 and 4.0, but this alone is not a complete G02 numerical contract: it does not specify the supported range of canonical NPP page dimensions, viewport dimensions, derived fit scales, translations, or inverse-transform conditioning. T22/T29 therefore still require an E1-owned supported numeric domain and explicit finite/usability checks. Do not adopt 1×–4× as the entire numeric validity range without separating interaction multiplier from page fit.
 
 This is source-level evidence only. No Flutter runtime gesture behavior, inverse mapping, device layout, or test result was independently verified. G02 remains open. No production code, tests, CI, APK, or PDF behavior was changed or run.
+
+
+### 20.26 G02 fit-scale policy decision — remove the legacy 1.0 cap
+
+**Decision:** The new E1/NPP baseline fit calculation SHALL NOT impose the Run 1967 upper cap of `fitScale ≤ 1.0`. It SHALL calculate the largest positive uniform scale that fits the active page inside the usable viewport:
+
+```text
+sFit = min(Vw / Wnpp, Vh / Hnpp)
+```
+
+The page SHALL then be centered in that viewport. This decision replaces the legacy formula's `min(1.0, ...)` term for the new geometry contract.
+
+#### A. Rationale
+
+- NPP is a canonical page-geometry unit, while Flutter logical pixels are viewport units. The contract defines no fixed 1:1 equivalence between them.
+- Therefore, `1.0` is not a physically or dimensionally meaningful upper bound for the fit scale. Keeping it would prevent the page from using available viewport space on a sufficiently large viewport for a legacy UI preference, not for a geometry invariant.
+- Fit-to-viewport should mean the largest uniform scale that fits the page, whether that scale is below, equal to, or above 1.0.
+- Uniform scaling preserves the page aspect ratio. The fit operation must not distort canonical page geometry or mutate stored NPP coordinates.
+
+#### B. Keep fit scale separate from interactive zoom
+
+- `sFit` is derived from the active page's NPP dimensions and the usable viewport dimensions.
+- The user's interactive zoom is a separate multiplier `z), initially 1.0 after fit/reset.
+- The effective page-to-viewport scale is `sEffective = sFit × z` for the zero-rotation baseline.
+- The existing Run 1967 relative interaction range of 1×–4× is evidence of current UI behavior, not automatically the final G02 numeric domain. Retaining or changing that multiplier range is a separate camera-policy decision and must be reconciled with T22/T29.
+- Any future maximum fit or accessibility/UI cap must be stated as an explicit presentation policy, not as an NPP-to-logical-pixel unit conversion or a canonical geometry rule.
+
+#### C. Required test-specification consequences
+
+- T05/T06/T07 must include valid viewports for which `sFit < 1`, `sFit = 1`, and `sFit > 1`; the expected result is the direct fit formula in all three cases.
+- T08 must not apply a hidden `min(1.0, sFit)` cap. If a separately approved UI maximum is later introduced, test it as a distinct policy after the base fit calculation and verify recentering.
+- T19 cache inputs and expected values must use the uncapped fit result.
+- T22/T29 still require an explicitly supported numeric domain and finite/usable derived-value checks. Removing the 1.0 cap does not mean accepting arbitrarily large or tiny values; invalid or numerically unusable inputs/results must be rejected under the declared domain rather than silently clamped to 1.0.
+- The fit calculation remains based on the usable viewport after layout insets; it must not include device pixel ratio.
+
+#### D. Scope and evidence status
+
+This is an E1 design decision for the new NPP fit contract. It does not claim that Run 1967 behaved this way: 1967 explicitly caps fit scale at 1.0, and that remains a legacy behavior to be intentionally replaced when implementing the new contract. Existing zoom entry/exit and interactive controls remain reusable subject to the rest of G02.
+
+No production code or test code was changed or executed. No runtime or device behavior was verified. G02 remains open; this decision resolves only the fit-scale cap policy and does not close T22/T29 or the full G02 gate.
