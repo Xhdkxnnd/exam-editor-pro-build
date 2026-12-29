@@ -2560,3 +2560,105 @@ This means the earlier T14/T22/T28/T29 mathematical tests belong to the E1 pure 
 G02 is an E1-owned geometry/workspace contract. Its closure must prove E1's canonical NPP geometry, camera/transform semantics, numeric behavior and pure mapping mathematics. Presentation integration tests are required for overall feature acceptance, but Flutter widget/controller behavior is not a prerequisite for declaring the E1-owned pure contract implemented and unit-tested. Conversely, passing pure E1 tests alone does not establish integrated editor acceptance.
 
 **Decision:** adopt the E1-mathematics / Presentation-adapter split above as the working implementation boundary, consistent with V5 and the functional audit. It supersedes the earlier statement that the camera itself belongs wholly to Presentation. No source code or tests were changed in this round.
+
+### 20.34 — E1 geometry and workspace API boundary (contract design)
+
+**Date:** 2026-12-29. **Basis:** approved G02 decisions and §§20.28–20.33 in this record; V5 §4.1 (E1 ownership); functional audit §4 (E1 L1–L3 capabilities). **Scope:** technology-neutral API design only. No source-code, test, branch-structure or runtime implementation was changed in this round.
+
+#### A. Design objective
+
+Define the smallest coherent E1-owned surface needed to express page geometry and workspace mapping without binding the engine to Flutter or prematurely freezing class names and file paths.
+
+The API is a domain/workspace capability, not a document repository, widget API, general layout framework or replacement for the existing legacy model. Concrete names below are illustrative contract vocabulary; final language-level names and placement are deferred until the target module is established.
+
+#### B. Core value concepts
+
+| Concept | Meaning and invariants | Coordinate/unit frame |
+|---|---|---|
+| **PageSize** | Width and height; both finite and strictly positive. | NPP |
+| **PagePoint** | A location in one page's local coordinate frame. | NPP; top-left origin, +X right, +Y down |
+| **PageVector** | A displacement/direction in page space; not a location. | NPP |
+| **PageRect** | A page-space rectangle represented by position and positive finite extent; its edge/containment convention must be consistent and explicitly tested. | NPP |
+| **ViewportSize** | Width and height of the usable editor viewport supplied by Presentation; both finite and strictly positive. | Logical viewport units, represented as plain numeric values |
+| **ViewportPoint** | A point normalized by Presentation into the agreed viewport-local frame. | Logical viewport units |
+| **ViewportVector** | A viewport-local displacement, such as a pan delta. | Logical viewport units |
+| **CameraState** | Immutable mathematical state sufficient to reproduce the page-to-viewport mapping: fit scale, zoom factor and viewport-space translation (or an equivalent unambiguous representation). | Technology-neutral numeric values |
+
+These are semantic value types, not aliases that allow page and viewport coordinates to be mixed accidentally. NPP remains the canonical unit for new page geometry. Viewport values are transient inputs/outputs and must never be persisted as page geometry.
+
+A camera state is transient workspace state, not canonical document content. It must not mutate page dimensions, element positions, element sizes or serialized document data.
+
+#### C. Minimum E1 operations
+
+The public E1 geometry/workspace surface should provide these capabilities:
+
+1. **Validate page geometry** — accept only finite, positive page dimensions and valid page-space primitives; report invalid input explicitly.
+2. **Create fit/center camera state** — calculate the uncapped fit scale from a valid PageSize and supplied ViewportSize, then center the page according to the agreed viewport frame and insets policy. Presentation supplies the already-normalized usable viewport; E1 does not read platform insets.
+3. **Map page to viewport** — transform a PagePoint into a ViewportPoint using the authoritative CameraState.
+4. **Map viewport to page** — apply the exact inverse mapping to a ViewportPoint and return a PagePoint; reject invalid or non-invertible state rather than fabricating coordinates.
+5. **Zoom to a target zoom factor around a focal point** — preserve the page point under the supplied ViewportPoint while changing the zoom factor within the approved [1, 4] interval; validate all derived values and preserve the prior valid state on rejection.
+6. **Pan by a viewport displacement** — update only the camera translation; reject non-finite or unrepresentable results atomically.
+7. **Perform basic page-space spatial predicates** — provide the primitive rectangle/point operations required for generic hit-test geometry. E1 owns spatial interpretation and interaction routing; the semantic geometry of specialized content remains with its owning engine.
+
+The transform baseline remains uniform scale plus translation. Rotation, skew, arbitrary affine editing, multi-touch gesture recognition and advanced workspace effects are not implied by G02 and must not be smuggled into this minimum surface.
+
+#### D. Transform semantics
+
+For a valid camera state with effective scale s and viewport translation t, the canonical mapping is:
+
+- Forward: v = s · p + t
+- Inverse: p = (v − t) / s
+
+Here p is a PagePoint expressed in NPP and v is a ViewportPoint expressed in viewport logical units. The coordinate frames must be explicit at the API boundary.
+
+The effective scale is derived from the fit scale and the current zoom factor. Fit scale is determined by the usable viewport and page dimensions; zoom factor is constrained to [1, 4]. Focal zoom updates translation so the same page point remains under the focal viewport point. Pan adds a viewport-space displacement to translation. The approved G02 numerical tolerances, finite-value checks, atomic rejection rules and T14/T22/T28/T29 requirements remain controlling; this section does not replace them.
+
+No extra coordinate-origin or inset offset may be silently applied inside both E1 and Presentation. Presentation normalizes the viewport-local frame once; E1 performs the page/workspace mapping once.
+
+#### E. Responsibility at the Presentation boundary
+
+**Presentation supplies to E1:**
+- The measured usable viewport width and height after UI regions/insets have been accounted for.
+- Pointer/focal positions normalized into the agreed viewport-local coordinate frame.
+- Pan deltas expressed in that same frame.
+- The current E1 camera state and requested user intent (fit, zoom target, pan), as appropriate.
+
+**E1 returns to Presentation:**
+- Validated immutable camera/transform state or an explicit rejection outcome.
+- Forward/inverse coordinate mapping results.
+- Spatial predicate / hit-test geometry results within E1's generic spatial scope.
+
+Presentation then adapts the returned state to Flutter rendering and gesture mechanisms. Flutter Size, Offset, Matrix4, TransformationController, LayoutBuilder, MediaQuery, widget lifecycle and platform inset acquisition must not leak into E1's inward-facing types or contracts. Presentation must not maintain a second authoritative transform or independently reimplement fit, focal zoom, pan or inverse-mapping mathematics.
+
+#### F. Explicit exclusions and neighboring ownership
+
+- **E1:** page/workspace geometry, coordinate frames, mapping mathematics, camera semantics, generic spatial predicates and interaction geometry.
+- **Presentation:** viewport measurement, coordinate normalization from framework events, rendering, gesture/event capture, lifecycle and Flutter adapter state.
+- **Responsive & Adaptive Layout Framework:** application UI breakpoints and layout adaptation; it does not redefine page geometry or camera transformations.
+- **E2–E7:** semantic rules and specialized content models; E1 may spatially host and interact with them but does not take over their semantics.
+- **Page Flow:** automatic content pagination, fragmentation and reflow; not an E1 camera operation.
+- **Document Core / Command & History / Persistence:** document admission, canonical mutation lifecycle and durability. Camera changes and transient selection state do not bypass or become substitutes for these authorities.
+- **PDF & Print:** output composition and fidelity; E1's viewport transform is not an output-coordinate contract.
+
+#### G. Contract outcome and validation requirements
+
+Operations that can reject invalid input or derived numeric results must expose a technology-neutral, explicit outcome consistent with V5's cross-layer result/error rules. The API must preserve the distinction between invalid domain input, invalid camera state, unsupported operation (if any), and a calculation that cannot be represented safely. It must not silently clamp, round, saturate or substitute page geometry. A rejected camera operation leaves the previous valid camera state unchanged.
+
+Minimum executable E1 verification, once implementation is authorized:
+- Page/value construction and finite/positive dimension validation.
+- Forward/inverse mapping and round-trip at representative and boundary values.
+- Fit/center with viewport smaller than, equal to and larger than page dimensions; verify no legacy 1.0 upper cap.
+- Zoom interval endpoints and immediately adjacent representable values; focal invariance.
+- Pan direction and composition with zoom.
+- Invalid inputs and invalid derived results, including atomic state preservation.
+- Proof that camera operations do not mutate canonical page geometry.
+- Basic page-space spatial predicates and hit-test coordinate correctness under zoom/pan.
+- Deterministic adversarial fixtures plus seeded numeric characterization from the existing T29 specification.
+
+These are required test topics, not a claim that tests have been authored or executed. Existing §20.30 T14/T22/T28/T29 specifications remain in force.
+
+#### H. Deliberately unresolved implementation choices
+
+The following are not frozen by this design: exact Dart class/enum names; whether the API is exposed as value methods or a small stateless service; concrete result/error type names; source directory and file paths; dependency-injection wiring; serialization format for any future persisted page geometry; and the detailed hit-test z-order/overlap policy. Resolve each from the actual target architecture and owning contracts when implementation begins. Do not create speculative folders or generic abstractions merely to match this section.
+
+**Disposition:** E1 geometry/workspace API concepts and ownership boundary are defined at contract-design level. G02 is **not closed**: production implementation and executable verification remain outstanding. No code or tests were changed or run.
