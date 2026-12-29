@@ -2727,3 +2727,82 @@ This follows V5's document-change flow. It is not a mandate to route camera-only
 - **G02 remains open** until the E1 geometry implementation and its executable acceptance tests are completed. This crosswalk is design evidence only, not implementation or integration evidence.
 
 **Disposition:** Consumer review completed for the named engines, shared systems and Presentation/Application boundaries. The §20.34 core is retained with the above bounded additions required before its contract can be treated as a complete E1 Level 1 interface. No code or tests were changed or run.
+
+### 20.36 — WorkspaceBounds and camera-navigation policy
+
+**Date:** 2026-12-29. **Authorities inspected:** V5 §§4.1, 11.2 and the document/page identity and canonical-versus-derived-state rules; functional audit §4 (E1 Level 1 multi-page presentation and Level 2 camera bounds / multi-page scene management); current E1 contract design §§20.34–20.35. **Scope:** workspace extent, multi-page spatial identity and camera-navigation constraints. Documentation/design only; no source code or tests were changed or run.
+
+#### A. Findings and authority boundaries
+
+1. V5 assigns E1 ownership of page/workspace concepts, coordinate systems, workspace transformations and spatial interpretation. It excludes automatic content pagination. Page Flow owns pagination, fragmentation and reflow.
+2. Page identity must be stable and explicit. V5 §11.2 records that the reviewed legacy `ExamPage` has no independent stable ID and requires future page identity to be explicit and backward-compatible.
+3. V5's canonical/derived-state rules distinguish stable Page identity/order and accepted user-chosen page geometry/placement (canonical) from pagination, fragmentation and reflow (derived). E1 must therefore not infer or own page order from the visual layout algorithm, and must not make temporary layout output into canonical page geometry.
+4. The functional audit requires multi-page presentation, page identity and page-local coordinate isolation at Level 1; larger-scene management and camera bounds are Level 2 capabilities. It does not prescribe a single arrangement, fixed gap, finite global canvas, or hard-edge pan behavior.
+
+#### B. Three different spatial concepts
+
+| Concept | Meaning | Owner / rule |
+|---|---|---|
+| **WorkspaceBounds** | The spatial extent occupied by the currently composed editor workspace, represented from page-qualified placements and any explicitly included workspace regions. It may be a union/envelope for broad queries, but must retain page-level components and identity. | E1 owns the spatial representation and generic bounds calculations. It does not own pagination or decide canonical page order. |
+| **CameraNavigationBounds** | Optional constraints on the camera's permitted translation/visible region while navigating the workspace. | E1 owns camera constraint mathematics and application of an explicitly supplied policy. This is not document geometry and must never resize, clamp or rewrite pages/elements. |
+| **ViewportSize / Viewport frame** | The usable visible editor area and its normalized local coordinate frame. | Presentation measures and normalizes it; E1 consumes the technology-neutral dimensions and performs camera mathematics. |
+
+The three must not be aliases for one another. In particular, the workspace may be larger than the current viewport; the viewport may show only part of the workspace; and navigation constraints may intentionally permit some visible space beyond the workspace.
+
+#### C. Multi-page workspace model
+
+1. **Page-local coordinates remain authoritative.** A `PagePoint` or `PageRect` is meaningful only with a stable `PageId`. A page-qualified spatial reference is required for cross-page lookup, hit testing and viewport mapping. Numerically equal coordinates on different pages are not the same location.
+2. **Page placement is explicit input.** The composed workspace receives page identities and page placements/offsets from the canonical document/workspace arrangement contract. E1 may calculate the resulting spatial extent; it must not invent page ordering, pagination, continuation or reflow.
+3. **Bounds preserve components.** A single union rectangle can accelerate broad-phase queries, but it cannot replace the individual page bounds, page identities or gaps between pages. Hit testing must not treat the empty gap between two pages as belonging to either page.
+4. **Gaps and surrounding workspace are not fixed here.** The contract supports explicit page placements and therefore can represent zero or non-zero gaps, different arrangements, and explicitly permitted workspace regions. Product-level default gap, orientation/arrangement, margins and whether the workspace is finite or extensible remain configuration/product decisions, not hidden constants in E1.
+5. **No infinite-canvas assumption.** E1's minimum contract supports a finite composed extent derived from the current page placements. It does not require an infinite canvas. Nor does it prohibit a future explicitly authorized extensible workspace; such a capability must define its own extent and navigation policy without changing page-local geometry.
+6. **Page Flow separation.** Page Flow may provide derived pagination/layout results for presentation, but E1 only consumes a supplied arrangement when asked to present it. Derived reflow output must not silently overwrite canonical Page identity/order or accepted page geometry.
+
+#### D. Camera-navigation policy
+
+The minimum safe contract separates camera mathematics from the policy that constrains it:
+
+- A camera can always be represented and mapped independently of whether a navigation bound is active.
+- **No hard clamp is implicit.** With no explicit navigation policy, pan/zoom mapping remains mathematically valid and E1 does not silently clamp translation to the workspace envelope. This preserves focal zoom and allows deliberate surrounding whitespace.
+- When a policy is supplied, E1 applies it to camera state only. The policy must state the permitted visible region / translation range and how it is derived; it cannot alter canonical workspace or page geometry.
+- The policy must account for viewport size and effective zoom, not merely clamp the camera origin to the workspace rectangle. The constraint must preserve a usable view of the workspace and avoid making page content unreachable.
+- Overscroll, elastic resistance, temporary boundary excursion and settling behavior are interaction/presentation choices not established by the current sources. They remain open; they must not be smuggled into the pure geometry contract.
+- Any active bound may limit the focal-point preservation guarantee at an edge. This is consistent with §20.30 T14, which already qualifies focal invariance when an explicitly activated camera bound applies.
+- Level 1 requires correct multi-page identity/isolation and valid camera mapping. Level 2's Camera Bounds acceptance requires a separately specified navigation policy and tests for page reachability, edge cases and viewport-size/zoom changes. The audit does not justify freezing a specific margin, overscroll amount or clamp mode now.
+
+#### E. Minimum technology-neutral contract additions
+
+| Contract concept | Minimum requirement |
+|---|---|
+| `PageId` | Stable identity, backward-compatible conversion for legacy pages; its canonical ownership remains with the document identity authority, not invented by E1 at render time. |
+| `PagePlacement` | Page-qualified workspace placement supplied by the applicable canonical/derived arrangement source; distinguish page-local geometry from workspace offset. |
+| `PageQualifiedPoint` / `PageQualifiedRect` | Pair a page-local primitive with its PageId. Conversion to/from workspace coordinates requires the matching page placement. |
+| `WorkspaceBounds` | Preserve per-page bounds and expose a derived aggregate extent for broad spatial queries. Empty inter-page gaps remain empty. |
+| `CameraNavigationPolicy` | Optional, explicit policy input; absence means no implicit hard clamp. Policy data is separate from CameraState and canonical document state. |
+| `CameraNavigationBounds` | Derived constraint result in workspace/viewport terms, calculated for the current viewport and effective camera scale; it constrains camera translation only. |
+| Navigation outcome | Distinguish unconstrained update, constrained update and invalid/unrepresentable request. Rejection leaves the prior valid camera state unchanged. |
+
+This is a conceptual contract boundary, not a freeze of Dart type names, file paths, serialization formats, default page arrangement, gap values, margin values or overscroll behavior.
+
+#### F. Required verification when implementation is authorized
+
+- Two or more pages with distinct PageIds and identical local coordinates remain distinct through mapping and hit testing.
+- Page-local ↔ workspace ↔ viewport mappings use the matching page placement and round-trip within the applicable G02 tolerances.
+- Aggregate WorkspaceBounds contains all page bounds while retaining individual page bounds; a gap between pages is not hit-testable as page content.
+- Different page sizes and explicit non-zero gaps do not cause coordinate aliasing or stale transforms.
+- Page order/identity remain stable across viewport resize and presentation reconstruction; viewport changes do not mutate canonical page geometry.
+- No-policy pan is not silently clamped; camera-only movement does not mutate document state.
+- When a policy is active, test viewport-size and zoom-dependent constraints, reachability of every page, edge behavior, and the T14 focal-point exception at an active bound.
+- Invalid policy/bounds or non-finite derived camera state is rejected atomically.
+- Derived Page Flow arrangement is consumed as presentation input and is not written back as canonical page order/geometry by E1.
+
+These are specified verification obligations, not authored or executed tests.
+
+#### G. Disposition
+
+- **WorkspaceBounds is distinct from CameraNavigationBounds and ViewportSize.**
+- Multi-page spatial identity is page-qualified; the aggregate workspace envelope never replaces per-page identity/bounds.
+- E1 owns spatial calculations and camera constraint mechanics; Page Flow owns pagination/reflow; Presentation owns viewport measurement and framework integration.
+- No hard camera clamp is assumed by default. Camera constraints require an explicit policy; overscroll and default margins remain open product/interaction decisions.
+- G02 remains open. This section adds design-level clarification only; it does not claim implementation, test execution, device acceptance or technical closure.
+
