@@ -1858,3 +1858,31 @@ The matrix now contains 29 design-level cases, but implementation must first dec
 The numerical tolerances in §20.21 remain provisional and range-limited. They must be validated against the declared supported scale range and actual implementation arithmetic; they must not be relaxed merely to make a test pass.
 
 **Status:** this review improves the design-level test specification only. No test code has been authored or executed, no implementation behavior has been verified, and G02 remains open. No migration gateway, S1, Persistence, S5/PDF, or specialist-engine responsibility is transferred to E1.
+
+### 20.23 Run 1967 source audit — existing zoom and page-camera behavior
+
+**Review date:** 2026-12-29. **Baseline:** commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`. **Source:** `lib/features/editor/exam_editor_page.dart`. **Type:** read-only source inspection; no code or tests were changed or executed.
+
+#### A. Findings from the actual implementation
+
+1. **Focal-point zoom / G02-T14:** the zoom mode uses Flutter `InteractiveViewer` with `minScale: 1.0`, `maxScale: 4.0`, `constrained: false`, and `boundaryMargin: EdgeInsets.zero`. This confirms that interactive zoom and pan are implemented, but it does **not** prove unconditional focal-point preservation: the zero boundary margin constrains the permitted transformed child position, so boundary constraints can affect the final transform near viewport edges. The old implementation therefore does not satisfy the newly specified unbounded T14 contract by source evidence alone. Preserve this as an identified behavior difference; do not claim T14 passes without an explicit implementation decision and tests.
+
+2. **Viewport resize / G02-T16:** the zoom-mode `LayoutBuilder` compares the current `Size(constraints.maxWidth, constraints.maxHeight)` with `_zoomViewportSize`. When the size changes, it recomputes fit scale and centering, then assigns the newly calculated fit transform to `_zoomController`. This resets the interactive zoom and pan to the fit state on a detected viewport-size change. The detection is size-based; a viewport-origin change with identical width and height is not independently detected by this condition. Therefore the former T16 wording “size/origin change” is broader than the observed 1967 implementation and must remain a target contract, not be represented as existing behavior.
+
+3. **Page switching / G02-T18:** `_selectPage` assigns the saved `_zoomFitTransform` to `_zoomController` when zoom mode is active and a fit transform is available. It does not preserve a separate camera state per page; it resets to the shared fit transform. The code comment explicitly assumes every exam page has the same geometry. The transform is not recalculated from the newly selected page's dimensions in this branch. This matches the “no per-page camera memory” aspect of T18, but fails the new requirement that each page's fit be derived from its own dimensions when page sizes differ.
+
+4. **Camera bounds and pan enablement:** `_syncZoomPanState` enables panning only when the current maximum scale exceeds 1.02. The `InteractiveViewer` has zero boundary margin and a maximum scale of 4.0. These are existing interaction constraints, not a proof that the G02 camera contract has declared and validated a complete supported numerical scale range.
+
+#### B. Impact on the G02 design specification
+
+- T14 must explicitly record the difference between the old bounded `InteractiveViewer` behavior and the proposed focal-preservation contract. The old behavior must not be described as already compliant.
+- T16's reset-to-fit policy is substantially present for viewport **size** changes, but origin-only changes are not demonstrated by the current size comparison.
+- T18's reset-to-shared-fit behavior is present, but it relies on the obsolete same-page-geometry assumption and therefore does not establish correct per-page fit for heterogeneous page dimensions.
+- These findings do not require E1 to preserve every legacy implementation detail. They identify what can be reused and what must be generalized or deliberately replaced to meet the approved NPP geometry contract.
+
+#### C. Evidence boundary and status
+
+This was source inspection only. No runtime gesture experiment, widget test, device test, or numerical transform test was performed. The Flutter framework's internal gesture/transform behavior was not independently tested here. Accordingly, no T14/T16/T18 test is marked passed.
+
+**Status:** existing 1967 functionality is confirmed in source, with the limitations above. G02 remains open. No production code, test code, CI, device build, PDF output, or other component was changed or run.
+
