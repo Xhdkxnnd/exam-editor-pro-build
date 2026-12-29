@@ -669,9 +669,9 @@ G02 should ultimately demonstrate:
 
 ### 18.7 Current decision and next evidence required
 
-**Current status: design review in progress; G02 is not closed.** The device-independent geometry principles can be carried forward as design constraints, but the complete contract cannot be frozen until P1, P2, P3, and P6 are checked against the actual legacy data paths.
+**Current status: design review in progress; G02 is not closed.** The source-level checks for P1, P2, P3, and P6 are recorded in §§19–20. The remaining E1 work is to finalize and validate the E1-owned geometry contract: page-space semantics, NPP dimensions, the page-to-viewport transform, numeric invariants, and the geometry mapping specification needed by the Application compatibility boundary.
 
-The coordinate trace is recorded in §19; numeric behavior and the approved future canonical unit are recorded in §20. Schema v1 compatibility is separated from the approved NPP unit for new schema versions. G02 remains open pending migration design and validation.
+The full schema migration pipeline, S1 acceptance integration, Persistence, backup/restore, and PDF serialization are separate component responsibilities. Their completion is not a prerequisite for closing E1's G02 geometry contract. See §§20.15–20.16 for the controlling scope and closure boundary.
 
 **Status discipline:** this section records a design review and proposed constraints only. It does not claim implementation, test execution, CI validation, device verification, or PDF validation.
 
@@ -831,9 +831,18 @@ A migration must not merely rename v1 values as NPP. It must identify the legacy
 
 ### 20.6 G02 closure criteria and status
 
-Closure requires: (1) the approved NPP definition to be carried into the new-schema contract; (2) a versioned v1-to-new-schema migration design; (3) tests for fractional round trips, non-finite rejection, transform reversibility within documented tolerances, and zoom/pan non-mutation; (4) PDF-import edge tests, including the width-clamp boundary; (5) rendering of differing page sizes/densities; and (6) PDF page-size/placement validation independent of viewport size.
+E1 G02 closure requires evidence for the E1-owned geometry contract only:
 
-**Status:** Schema v1 semantics and numeric behavior are established. P6 is resolved at the legacy-evidence level and the future precision policy is drafted. NPP is **approved** as the canonical unit for new schema versions. G02 remains **open** pending the versioned migration design and validation evidence; unit approval alone does not close the geometry contract or authorize code changes.
+1. NPP is the canonical unit for new-schema page dimensions and page-space element geometry, with the approved physical definition recorded.
+2. Page-space origin, axis directions, rectangle semantics, and page-local coordinate ownership are explicit.
+3. The NPP-to-viewport transform and its inverse are defined; zoom, pan, density, orientation, and viewport resizing do not mutate canonical geometry.
+4. Geometry values use finite binary64 precision; no quantization occurs during editing or document persistence. Any operation-specific tolerance and raster-boundary rounding rule is explicit.
+5. The legacy 595 × 842 to target-page mapping supplied to the compatibility boundary is specified, including its applicability conditions and exclusions. The candidate contain-fit formula in §20.9 remains subject to geometry-level validation; it is not a universal rule for every v1 record.
+6. Geometry-level evidence covers fractional values, transform round trips, page-boundary behavior, differing page dimensions, and non-mutation under viewport changes.
+
+The following are **not** E1 G02 closure criteria: implementing or completing the Application migration gateway; schema decoding and provenance storage; S1 whole-document acceptance; database transactions, backup/restore, cache and revision handling; PDF import/export pipeline tests or final PDF page placement. Those require their owning components and separate integration/release acceptance. E1 must provide the geometry contract those components consume, but must not claim their work as its own.
+
+**Status:** Schema v1 geometry semantics and numeric behavior are established from the inspected source. NPP is **approved** for new-schema geometry. E1 G02 remains **open** until the E1-owned geometry contract and mapping specification are finalized and supported by geometry-level evidence. This status does not authorize code changes or migration execution.
 
 No code, tests, CI, device build, or PDF output was changed or executed.
 
@@ -1392,3 +1401,18 @@ Conversely, E1 must not claim that the product-wide v1-to-NPP migration is compl
 The earlier wording in §20.6 that made the entire versioned migration design a prerequisite for G02 closure is narrowed accordingly: G02 requires E1's page-mapping contract and geometry validation, not the design or implementation of the whole migration pipeline. Cross-component integration remains a separate dependency and release-readiness concern.
 
 **Status after this correction:** E1 owns the geometry contract and its mapping specification only. Application owns migration orchestration. S1 owns whole-document acceptance. Persistence owns durable state and consistency. §§20.9–20.14 remain supporting audit material, not E1 scope. No source code, tests, CI, APK, device state, or PDF output was changed or executed by this documentation update.
+
+
+### 20.16 G02 E1 closure boundary — criteria separated from product migration
+
+This section makes the G02 closure rule operational and resolves any remaining ambiguity between the earlier exploratory migration work and E1's actual deliverable.
+
+**E1 deliverable:** a framework-independent page-geometry contract and its mapping interface. It defines the meaning of page dimensions and element rectangles in NPP, page origin/axes, finite numeric domain, the NPP-to-viewport forward/inverse transform, and the explicit page-space mapping information that the Application compatibility boundary may call when converting a known legacy page profile.
+
+**Not an E1 deliverable:** a schema-version dispatcher, document migration service, backup or embedded-project importer, provenance database, quarantine workflow, S1 acceptance implementation, persistence transaction, cache/revision mechanism, or PDF/print serializer.
+
+**Legacy mapping status:** the uniform contain-fit mapping in §20.9 is a candidate derived from the observed Run 1967 rendering/export behavior for the known effective 595 × 842 plane. E1 may specify and validate the geometric mapping contract and its invariants. Application decides when to invoke it as part of a versioned migration. The formula must not be applied to an unknown profile, and it does not reconstruct source-PDF dimensions lost during legacy normalization. Non-default serialized page dimensions remain a compatibility-classification question for Application; E1 must not infer that they represent rendered custom page sizes.
+
+**G02 completion evidence is scoped to geometry:** geometry-level unit and transform tests, fractional round trips, inverse-transform behavior within documented tolerances, page-size independence from viewport, and proof that view operations do not rewrite canonical values. PDF output equivalence, importer edge cases, migration idempotency, batch atomicity, backup conflict behavior, and persistence recovery remain separate integration/system acceptance evidence.
+
+**Controlling status:** G02 is an E1 geometry requirement. Product-wide v1-to-NPP migration is a separate cross-component workstream. Neither may be used as a substitute for the other's completion evidence.
