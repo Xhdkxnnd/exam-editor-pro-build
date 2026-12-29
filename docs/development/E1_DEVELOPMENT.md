@@ -2408,3 +2408,77 @@ The staged path must follow the same history: fit → prior zoom around f0 → r
 - G02 remains open until the production geometry/viewport implementation is tested against the contract and the applicable tests are executed successfully.
 
 **Next step:** inspect the actual post-architecture production source layout and identify the correct E1 geometry and Presentation camera seams, then implement the already specified tests against those real seams. Do not create speculative architecture folders solely to match proposed test paths.
+
+
+
+### 20.32 — Inspection of the actual production layout: E1 geometry and Presentation camera seams
+
+**Inspection date:** 2026-12-29. **Branch inspected:** `development/e1`. **Inspected tree commit:** `6b664b0f93c5b3666b9aba3c690d1f238825f7bb`. **Scope:** read-only source/test layout inspection to replace speculative test paths with evidence from the current repository. No production code or test source was changed.
+
+#### A. Actual source organization
+
+The inspected `lib/` tree is still organized as a small, mostly feature/data/model/widgets Flutter application. Relevant existing files include:
+
+- `lib/features/editor/exam_editor_page.dart` — the editor screen, page selection, zoom-mode state, viewport layout, and page canvas construction are currently concentrated here.
+- `lib/models/exam_document.dart` — document/page/element model types and map serialization.
+- `lib/widgets/exam_paper_template.dart`, `lib/widgets/purple_exam_template_painter.dart`, and `lib/widgets/exam_grade_grid.dart` — paper presentation and fixed template geometry.
+- `lib/data/` — persistence/storage/import services.
+
+There are currently no production source directories named `lib/engines/page_canvas/`, `lib/presentation/page_canvas/`, or equivalent E1/Presentation modules in the inspected tree. The current tree does not yet embody the target architecture as separate implementation packages. Therefore, the proposed future paths from §20.30 must not be treated as existing locations or as instructions to create folders prematurely.
+
+#### B. Where page/document geometry currently lives
+
+The present geometry representation is embedded in the legacy document model:
+
+- `ExamPage` and `ExamElement` are declared in `lib/models/exam_document.dart`.
+- Element `x`, `y`, `width`, and `height` are numeric model fields (stored as doubles); page dimensions are also model fields with legacy defaults.
+- Serialization/deserialization preserves these numeric values; this is a persistence/model representation, not a standalone NPP geometry contract.
+- The rendering path in `ExamEditorPage._buildPaperCanvas` sizes the paper as `595 * scale` by `842 * scale`, and positions element widgets using `element.x * scale`, `element.y * scale`, `element.width * scale`, and `element.height * scale`.
+- The fixed purple template painter separately declares a 595 × 842 coordinate space and scales its canvas to the supplied paint size.
+
+**Finding:** there is no isolated production E1 page-geometry module or explicit NPP type/contract in this branch yet. Existing model coordinates and painter coordinates are legacy 595 × 842 page-space values. They must not be relabeled as NPP or treated as proof that the approved NPP contract has already been implemented. The future E1 geometry seam should own page dimensions, page-space rectangle semantics, validation, and pure mapping primitives; model serialization should be adapted to that seam rather than becoming the geometry authority by accident.
+
+#### C. Where camera and viewport behavior currently lives
+
+The current zoom implementation is directly inside `_ExamEditorPageState` in `lib/features/editor/exam_editor_page.dart`:
+
+- State fields include `_zoomMode`, `_zoomCanPan`, `_zoomFitTransform`, `_zoomViewportSize`, `_zoomCenteredPageIndex`, and a Flutter `TransformationController`.
+- A `LayoutBuilder` measures the zoom viewport and calculates the fit scale using fixed page dimensions 595 × 842, 12 logical-unit insets on each side, and a legacy upper cap of 1.0.
+- A translation matrix centers the already-scaled paper canvas; the child canvas is sized using the calculated fit scale.
+- Flutter `InteractiveViewer` owns interactive scale/pan behavior, with `minScale: 1.0`, `maxScale: 4.0`, and `boundaryMargin: EdgeInsets.zero`.
+- A viewport-size change triggers a recenter/refit path. Selecting another page while zoom mode is active resets the controller to the cached fit transform, rather than retaining a per-page camera state.
+- The current code does not expose a standalone camera/viewport transform adapter or an explicit page-to-viewport forward/inverse mapping API.
+
+**Finding:** the current camera behavior is a Presentation concern, but it is not separated from the editor screen. The future Presentation seam should own viewport measurement, fit/camera state, transform composition, focal zoom, pan, page-switch/resize policy, and conversion between viewport-local coordinates and the E1 page-space API. E1 must not own Flutter widgets, `TransformationController`, `LayoutBuilder`, or device insets.
+
+#### D. Test layout actually present
+
+The inspected `test/` tree contains broad root-level tests and a `test/models/` subdirectory. Relevant existing files:
+
+- `test/models/exam_document_test.dart` — serialization/restoration behavior for the existing document model.
+- `test/widget_test.dart` — editor and paper-template widget behavior.
+- `test/exam_document_test.dart` — other document/PDF-oriented tests.
+
+There are no existing `test/engines/page_canvas/` or `test/presentation/page_canvas/` directories in the inspected tree. The present tests do not establish the proposed pure E1 geometry contract or a separately testable camera adapter.
+
+#### E. Correct test placement decision
+
+Do not create either proposed test directory merely to satisfy the earlier specification. First establish the corresponding production seams as part of the approved architecture implementation. Once those production modules exist, place focused tests alongside the repository's adopted feature/module test convention:
+
+1. **E1 pure geometry tests:** next to the actual E1 geometry module, covering NPP page/rectangle validation, fit-independent page geometry, forward/inverse mapping primitives where owned by E1, and numeric validity.
+2. **Presentation camera tests:** next to the actual Presentation camera/viewport adapter, covering fit, focal zoom, pan, composition, resize/orientation policy, page switching, and viewport-local pointer conversion.
+3. **Model tests:** keep `test/models/exam_document_test.dart` for serialization compatibility and model mapping; do not overload it with camera mathematics.
+4. **Widget/integration tests:** retain `test/widget_test.dart` or create a focused widget test according to the eventual module convention for actual Flutter interaction wiring.
+
+The exact filenames remain deliberately undecided until the production module names and test convention are established. This avoids building a second, temporary structure that would immediately need moving.
+
+#### F. G02 implications and status
+
+- The actual repository has not yet implemented the approved NPP geometry authority as an isolated E1 module.
+- The existing 595 × 842 model/rendering space is legacy behavior and remains evidence for compatibility, not the new canonical geometry contract.
+- The zoom implementation currently resides in the editor screen and delegates gesture transforms to Flutter's `InteractiveViewer`; the equations in §§20.28–20.31 are a target contract, not a description of current production behavior.
+- The earlier observation that page selection resets to the cached fit transform is confirmed by the actual `_selectPage` implementation. Per-page camera retention is not currently implemented.
+- The existing zoom fit cap at 1.0 remains in the legacy implementation; §20.26's uncapped fit rule applies to the new G02 contract, not to a claim that the old code already satisfies it.
+- G02 remains **open**. No G02 tests were authored or executed, and no production code was changed.
+
+**Next engineering decision:** use the target architecture implementation to create the real E1 geometry and Presentation camera seams, then write the already specified tests against those modules. Do not write transform tests against `ExamEditorPage` private state or Flutter's `InteractiveViewer` as a substitute for testing the pure contracts.
