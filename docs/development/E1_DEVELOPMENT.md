@@ -1136,3 +1136,123 @@ The gateway proposal in §20.11 is therefore necessary but not sufficient by its
 **Scope limitation:** the complete tracked Dart source inventory at the pinned commit was enumerated. The application document routes and all identified direct model/persistence call sites were inspected. No runtime database, user backup, external PDF, or real device state was examined. Tests were not run. No code, tests, CI, device build, database, or PDF output was changed or executed.
 
 **Status:** document ingress/egress inventory — source-audited; direct bypasses — confirmed; gateway implementation, persistence guard, atomic restore semantics, and schema/provenance decisions — open. G02 remains open.
+
+
+### 20.13 Canonical acceptance, atomic persistence, restore, and cache contract — proposed ownership and sequence
+
+**Review date:** 2026-12-29. **Evidence baseline:** Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`; architecture proposal based on the bypass inventory in §20.12. This is a design decision proposal, not implementation authorization.
+
+#### The governing separation
+
+The four responsibilities must remain distinct. No component may silently absorb another component's authority.
+
+| Owner | Owns | Must not own |
+|---|---|---|
+| LegacyDocumentCompatibilityGateway (Application boundary) | Source/envelope dispatch, version-specific decoding, provenance/profile classification, deterministic v1-to-NPP conversion, canonical structural validation, and production of a complete candidate plus provenance or a structured failure | Final whole-document acceptance, database writes, cache mutation, asset lifecycle finalization |
+| S1 Document Core | The sole accept/reject decision for a complete proposed document state, including migrated/imported candidates; returns an explicit acceptance or rejection result | Legacy format decoding, file picking, backup envelope parsing, database transactions, cache management |
+| Persistence | Durable storage of an S1-accepted canonical document; transactional writes, version/identity constraints, and durable migration/quarantine records | Interpreting v1 geometry, applying coordinate transforms, independently accepting a candidate |
+| Canonical document cache | A derived in-memory view of successfully committed canonical documents, updated only after durable commit | Acting as a source of truth, accepting candidates, containing legacy/unvalidated objects, or being updated optimistically before commit |
+
+The gateway's validation is a technical precondition; it is not S1 acceptance. S1 acceptance is the domain authority; it is not proof that the database commit succeeded. Persistence commit is the durability boundary. Cache publication follows that commit.
+
+#### Required single-document write sequence
+
+1. **Receive source/candidate.** A source adapter supplies source bytes/map and provenance. A normal editor command supplies a proposed canonical document state.
+2. **Decode and canonicalize.** For legacy input, the gateway dispatches by the inner schema version, classifies the legacy profile, converts exactly once, and returns a canonical NPP candidate with provenance. For already-canonical input, it verifies the target version and does not transform it again.
+3. **Validate complete candidate.** The gateway checks structural and numeric invariants, finite geometry, required fields, supported element payload boundaries, and migration invariants. It returns no partial document.
+4. **Request S1 decision.** Submit the complete canonical candidate to S1. Only S1 may accept or reject it. Rejection stops the flow; no durable document row or visible cache entry is created/updated.
+5. **Commit through Persistence.** Persistence accepts only a canonical candidate accompanied by the successful S1 acceptance result (or an equivalent unforgeable internal accepted-state handoff). In one database transaction, it writes the document and its migration provenance/version metadata, and any related relational records that must remain consistent.
+6. **Publish cache after commit.** Only after the transaction reports success may the canonical cache be replaced/updated. If commit fails, cache remains unchanged and the caller receives a persistence failure.
+7. **Return committed result.** The caller receives a result distinguishing S1 rejection, validation/migration failure, persistence failure, and successful durable commit. Do not report a save/import as successful merely because S1 accepted it.
+
+#### Required read and lazy-migration sequence
+
+For a SQLite row, the cache is checked first only if it is already known to contain canonical committed records. On a cache miss:
+
+1. Read the original row without mutating it.
+2. Decode/migrate through the gateway.
+3. Submit the complete canonical candidate to S1 for acceptance.
+4. Persist the accepted canonical row and migration provenance atomically, preserving a recoverable copy/record of the original source until commit succeeds.
+5. Add the committed canonical document to the cache only after commit.
+6. Return the canonical document.
+
+A row that is malformed, unsupported, or provenance-ambiguous must not enter the cache or editor. Preserve it in a quarantine/recovery path with a reason and source payload. Do not let one invalid row silently disappear from a backup or be interpreted as a valid empty document.
+
+**Read failure policy:** a failed row must be surfaced as a structured per-record failure. A list API must not silently return a partial list as if it were complete. The caller may display usable canonical documents alongside explicit quarantined-record diagnostics, but the result type must make partial availability unmistakable. Whether the UI blocks all document access when any row is quarantined is a product decision; the storage layer must preserve and report the distinction.
+
+#### Backup and embedded-project restore: batch atomicity
+
+**Recommended default: all-or-nothing document import for one backup file or one embedded project.** If any required document fails decoding, migration, S1 acceptance, or durable commit, the import must not publish a partial set of documents as a successful restore. If a future product flow explicitly offers partial recovery, it must be a separately named and user-confirmed mode with a per-record report; it must not be the silent default.
+
+Use a staged restore protocol:
+
+1. Validate the outer transport envelope independently from each inner document schema version.
+2. Decode all document payloads through the same gateway; classify and canonicalize each.
+3. Stage referenced asset bytes in a temporary, isolated area. Validate size/type/integrity and resolve paths without mutating existing assets or overwriting live files.
+4. Submit each complete canonical document to S1. Any rejection aborts the default batch.
+5. Begin one database transaction for the document set and related migration/provenance records. Prepare the staged asset references so no committed document points to an unavailable asset.
+6. Commit the database transaction; only then publish the resulting canonical documents to the cache and report success.
+7. Finalize staged assets and clean temporary data. If asset promotion and database commit cannot be made one atomic primitive, use immutable/content-addressed asset names plus a durable staging/commit journal and startup reconciliation. Orphaned staged assets may be garbage-collected only after proving that no committed document references them.
+
+A SQLite transaction cannot make ordinary filesystem writes atomic with database writes. Therefore do not claim strict cross-resource atomicity. The required guarantee is **logical atomicity and recoverability**: no visible/cache-published document may reference a missing asset; failed imports preserve the original backup/project payload; and interrupted staging/commit is reconciled deterministically without deleting referenced assets.
+
+For backup export, take a consistent snapshot of canonical committed documents and their referenced asset bytes. Serialize only canonical inner document schema versions. The outer backup envelope has its own version and must never be treated as the inner schema version. Export must fail explicitly if the snapshot contains a noncanonical/quarantined record that the selected export mode cannot represent safely.
+
+For embedded PDF export, build the attachment only from a canonical committed/editor state accepted by S1. Include explicit transport-envelope version, inner document schema version, and asset manifest/provenance. Never serialize an unaccepted in-flight editor candidate as though it were durable canonical state.
+
+#### Cache consistency and concurrency rules
+
+- Cache is populated only from canonical records that have completed the acceptance and persistence path.
+- A failed write, migration, restore, or delete leaves the previous cache view unchanged.
+- After a successful transaction, update the cache from the committed canonical value, not from the pre-commit mutable input object.
+- Serialize conflicting writes to the same document identity or use optimistic revision checks; prevent stale editor saves from overwriting a newer committed revision.
+- Coordinate concurrent initial reads and writes. The current `_allPending` single-flight read must not race with a save and later publish an obsolete snapshot over a newer cache state.
+- Cache invalidation/reload must occur after transaction completion. A cache miss must never trigger direct `ExamDocument.fromMap` outside the gateway.
+- Delete must follow the same ordering: durable delete first, then cache removal. A failed database delete must not remove the cached document.
+- Cache is disposable. On process restart, rebuild it only from canonical committed storage through the gateway/validation policy.
+
+#### Failure taxonomy and recovery minimum
+
+The public application result should distinguish at least:
+- unsupported outer transport version;
+- unsupported inner document schema version;
+- malformed or truncated source payload;
+- unknown/ambiguous legacy compatibility profile;
+- invalid/non-finite geometry or invalid canonical structure;
+- S1 rejection (with domain rejection details);
+- asset staging/validation failure;
+- database transaction/commit failure;
+- interrupted restore requiring reconciliation;
+- stale revision/concurrent modification.
+
+Every failure must retain the original source payload or a durable recovery reference until successful migration/commit is confirmed. A retry must be safe: already-canonical records are not transformed again, and repeated processing of the same source/rule is deterministic.
+
+#### Required invariants and acceptance criteria
+
+1. No legacy or unaccepted document is persisted in the canonical document table or published in the canonical cache.
+2. S1 is the only whole-document accept/reject authority.
+3. Persistence cannot write without a canonical target version and successful S1 acceptance handoff.
+4. Cache changes only after successful durable commit.
+5. A failed single-document write leaves the prior durable row and cache unchanged.
+6. A failed default backup/project restore leaves no partially published document set; original source remains recoverable.
+7. Asset staging never overwrites a live referenced asset; interruption recovery cannot delete referenced bytes.
+8. Backup and embedded-PDF transport versions remain independent of inner document schema versions.
+9. Migration provenance is committed consistently with the migrated document; a migration cannot be recorded as complete before the canonical document commit.
+10. Concurrent save/read/restore operations cannot publish stale cache snapshots or silently overwrite newer document revisions.
+11. All read/write/delete/export/import paths use these same ownership and ordering rules.
+12. No claim of cross-resource atomicity is made unless the implementation provides and verifies it.
+
+#### Open contract details before implementation
+
+- Define the exact S1 acceptance request/result and how Persistence verifies the accepted-state handoff.
+- Decide whether migration provenance and quarantine payloads live in dedicated tables, a versioned document envelope, or both. Do not put provenance in arbitrary element content.
+- Define document revision/conflict semantics and transaction boundaries for bulk restore.
+- Define the staged-asset journal, crash-recovery procedure, and safe orphan cleanup policy.
+- Define how the UI presents quarantined records and whether a partial-read result is allowed in ordinary browsing.
+- Approve target NPP schema version and transport-envelope versions independently.
+- Design tests for transaction rollback, S1 rejection, asset failure, process interruption/reconciliation, cache publication ordering, concurrent read/write, duplicate retry, and full backup restore.
+- Confirm whether a full-backup restore replaces all existing documents or imports/merges by identity; the transaction contract must encode that policy explicitly.
+
+**Recommendation:** adopt this separation and ordering as the governing contract. In particular, S1 acceptance precedes persistence; Persistence commits atomically within its database boundary; cache publication follows commit; and backup/project restore uses staged assets plus one batch transaction and recoverable reconciliation. Do not attempt to make the gateway itself own transactions or S1 acceptance.
+
+**Status:** ownership and sequence — proposed; S1 handoff, revision/conflict policy, provenance/quarantine storage, asset journal, restore merge semantics, and test fixtures — open. No implementation or tests were authorized or performed.
