@@ -1963,7 +1963,7 @@ The page SHALL then be centered in that viewport. This decision replaces the leg
 #### B. Keep fit scale separate from interactive zoom
 
 - `sFit` is derived from the active page's NPP dimensions and the usable viewport dimensions.
-- The user's interactive zoom is a separate multiplier `z), initially 1.0 after fit/reset.
+- The user's interactive zoom is a separate multiplier `z`, initially 1.0 after fit/reset.
 - The effective page-to-viewport scale is `sEffective = sFit × z` for the zero-rotation baseline.
 - The existing Run 1967 relative interaction range of 1×–4× is evidence of current UI behavior, not automatically the final G02 numeric domain. Retaining or changing that multiplier range is a separate camera-policy decision and must be reconciled with T22/T29.
 - Any future maximum fit or accessibility/UI cap must be stated as an explicit presentation policy, not as an NPP-to-logical-pixel unit conversion or a canonical geometry rule.
