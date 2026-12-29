@@ -1343,3 +1343,52 @@ A monotonically increasing revision must not be reset to an earlier value when r
 **Recommendation:** adopt merge as the default backup restore, with a separately confirmed replace-all mode. Treat differing content under the same ID as a conflict, not an overwrite. Treat embedded PDF project import as a new local document with a fresh ID. Add optimistic revision checks to every full-document save, including autosave. These rules preserve local work, make repeat imports predictable, and close the stale-editor data-loss path without conflating architectural guarantees with UI wording.
 
 **Status:** source behavior — confirmed; restore modes, collision rules, PDF identity, and revision policy — recommended and recorded as proposed contract; no code or tests changed or run.
+
+
+### 20.15 E1 scope correction — geometry ownership versus document migration
+
+**Purpose:** Correct the scope of this E1 development record. The investigations in §§20.9–20.14 exposed cross-component migration and persistence concerns, but their presence here does not make those concerns E1 responsibilities. This section is the controlling scope clarification for those earlier exploratory sections wherever their wording could imply otherwise.
+
+#### 1. Ownership ruling
+
+| Concern | Owner | E1's legitimate contribution |
+|---|---|---|
+| Canonical page geometry, NPP semantics, page origin/axes, page-space element rectangles, viewport transform | **E1** | Own and specify the geometry contract; provide the page-mapping mathematics needed to preserve geometry. |
+| Decode Schema v1, identify source schema/profile, orchestrate version dispatch, run one-time conversion, prevent double migration, and produce canonical document input | **Application compatibility/migration boundary** | Supply the legacy geometry facts and target geometry mapping contract. E1 does not own the gateway or migration lifecycle. |
+| Whole-document structural/semantic acceptance or rejection | **S1 Document Core** | Consume only the relevant geometry invariants; E1 must not accept the whole document. |
+| Database writes, transactions, backup/restore atomicity, cache consistency, revisions, and persistence conflicts | **Persistence** (with Application orchestration where required) | No ownership. E1 must not define or implement these mechanisms. |
+| Backup package and embedded-project transport envelopes; PDF/print serialization and output mapping | **Application transport boundary / S5 PDF & Print**, according to the operation | E1 defines the page geometry that output must preserve, but does not own transport, backup, or PDF serialization. |
+
+#### 2. What E1 must finish for G02
+
+E1's G02 responsibility is limited to a precise, testable geometry contract:
+
+1. Define NPP page dimensions and page-space geometry, including top-left origin and positive X-right / positive Y-down conventions.
+2. Define the relationship between page-space geometry and the E1 viewport transform. Zoom, pan, device density, orientation, and available screen size must not mutate canonical geometry.
+3. Specify how a legacy 595 × 842 page-space rectangle is mapped to a target NPP page geometry when the compatibility boundary requests that mapping. The mapping must state its source plane, target page dimensions, uniform/non-uniform scaling policy, alignment/offset, and treatment of page-space text metrics that E1's geometry contract explicitly owns.
+4. Explicitly identify coordinate spaces that are **not** page-space geometry and must not be transformed by the page mapping (for example geometry-engine local canvases, matrix cell coordinates, chemistry semantics, asset bytes, and arbitrary element payload values).
+5. Define numeric invariants: finite binary64 geometry, no editing/persistence rounding, and rounding only at output boundaries that require raster pixels.
+6. State the inputs, outputs, and invariants of the geometry mapping so Application can invoke it without transferring migration ownership to E1.
+
+E1 does **not** need to implement schema decoding, document-wide migration, provenance storage, migration idempotency, quarantine, backup restoration, database transactions, cache updates, conflict resolution, or S1 acceptance in order to complete its own G02 work.
+
+#### 3. Corrected interpretation of §§20.9–20.14
+
+- **§20.9:** Retain as supporting evidence for the legacy-to-NPP *page geometry mapping*. The proposed mapping is a geometry proposal to be validated against E1's contract; it is not an E1-owned migration implementation.
+- **§20.10:** Retain only as source/test evidence about legacy page profiles and cases that the geometry mapping must account for. The complete migration test plan belongs to Application and the relevant system owners.
+- **§20.11:** The LegacyDocumentCompatibilityGateway proposal belongs to the Application boundary. It is not an E1 component, E1 deliverable, or E1 closure dependency except that it consumes the geometry mapping contract E1 supplies.
+- **§20.12:** The ingress/egress, backup, restore, and bypass inventory is a cross-component audit. It is not an E1 implementation checklist. Its findings must be assigned to the actual owning components in their development records.
+- **§20.13:** S1 acceptance, Persistence transactions, cache consistency, and atomic restore contracts belong to S1/Persistence/Application. They are not E1 contracts.
+- **§20.14:** Backup merge/replace semantics, identity collisions, embedded-project identity, and stale-editor concurrency belong to Application/Persistence and product-level interaction decisions. They are not E1 contracts.
+
+These sections are preserved as investigation evidence so their findings are not lost. Their presence in this file must not be read as a transfer of ownership to E1. They should be moved or summarized in the relevant owner records when those records are maintained; do not duplicate their full content across E1 documentation.
+
+#### 4. Corrected G02 closure boundary
+
+G02 may close from the E1 perspective when the E1-owned geometry contract and mapping specification above are complete and supported by appropriate geometry-level evidence. It must **not** remain open merely because the Application migration gateway, S1 acceptance integration, Persistence transaction/restore work, backup UX, or cache/concurrency implementation has not yet been completed.
+
+Conversely, E1 must not claim that the product-wide v1-to-NPP migration is complete just because its geometry mapping is specified or tested. Product-wide migration has its own Application/S1/Persistence acceptance criteria and must be tracked by those owners.
+
+The earlier wording in §20.6 that made the entire versioned migration design a prerequisite for G02 closure is narrowed accordingly: G02 requires E1's page-mapping contract and geometry validation, not the design or implementation of the whole migration pipeline. Cross-component integration remains a separate dependency and release-readiness concern.
+
+**Status after this correction:** E1 owns the geometry contract and its mapping specification only. Application owns migration orchestration. S1 owns whole-document acceptance. Persistence owns durable state and consistency. §§20.9–20.14 remain supporting audit material, not E1 scope. No source code, tests, CI, APK, device state, or PDF output was changed or executed by this documentation update.
