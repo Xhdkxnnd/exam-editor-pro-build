@@ -2030,6 +2030,6 @@ sFit = min(viewportWidth / pageWidthNpp,
 
 #### E. Scope and status
 
-This domain is deliberately expressed through semantic limits and derived-operation validity rather than arbitrary maximum page dimensions or viewport sizes. The only fixed camera interaction interval adopted here is the existing relative zoom multiplier `z ∈ [1.0, 4.0]). The fit scale remains viewport-derived and uncapped.
+This domain is deliberately expressed through semantic limits and derived-operation validity rather than arbitrary maximum page dimensions or viewport sizes. The only fixed camera interaction interval adopted here is the existing relative zoom multiplier `z ∈ [1.0, 4.0]`. The fit scale remains viewport-derived and uncapped.
 
 No production code or test code was changed or executed. No Flutter runtime, device, or gesture behavior was verified. G02 remains open until the implementation and executable tests demonstrate this contract, including numeric boundary and round-trip evidence.
