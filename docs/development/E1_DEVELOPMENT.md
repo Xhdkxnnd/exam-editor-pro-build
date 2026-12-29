@@ -2662,3 +2662,68 @@ These are required test topics, not a claim that tests have been authored or exe
 The following are not frozen by this design: exact Dart class/enum names; whether the API is exposed as value methods or a small stateless service; concrete result/error type names; source directory and file paths; dependency-injection wiring; serialization format for any future persisted page geometry; and the detailed hit-test z-order/overlap policy. Resolve each from the actual target architecture and owning contracts when implementation begins. Do not create speculative folders or generic abstractions merely to match this section.
 
 **Disposition:** E1 geometry/workspace API concepts and ownership boundary are defined at contract-design level. G02 is **not closed**: production implementation and executable verification remain outstanding. No code or tests were changed or run.
+
+### 20.35 — Consumer contract review and E1 API boundary corrections
+
+**Date:** 2026-12-29. **Authorities inspected:** V5 at `fix/v5-master-architecture-review`, blob `cabce9176060b4799c65f2238844fc544d2251cb`; functional audit at `phase-2-engine-map`, blob `9b03b6507059254298ce3b4666e7192ed2a541d5`; current E1 development record §§20.33–20.34. **Scope:** cross-engine/system consumer review and contract-boundary clarification only. No source code or tests were changed or run.
+
+#### A. Overall finding
+
+The §20.34 API is a valid **geometry and camera core**, but it is not yet a complete E1 Level 1 interface. The audit's E1 scope also includes workspace bounds, hit testing, selection interaction, interaction routing, transient move/resize orchestration, multi-page isolation, and submission of accepted changes through the shared change/document authority. These capabilities must be represented as adjacent E1 interaction contracts or later API slices; they must not be silently assumed to be covered by point transforms and rectangle predicates alone.
+
+The review does not justify adding a broad E1 facade or making all peer engines depend on camera services. It justifies a small number of explicit boundary additions and a consumer crosswalk.
+
+#### B. Consumer crosswalk
+
+| Consumer | What it needs from / around E1 | What remains outside E1 |
+|---|---|---|
+| **E2 Text** | Page-space placement and spatial mapping for text content; conversion of pointer locations into page coordinates before text-specific interaction is invoked. | Text source, shaping, metrics, caret, text selection and text editing. E1 must not interpret text semantics or implement text hit-testing rules. |
+| **E3 Mathematics & Matrix** | Page-space placement, generic spatial bounds and coordinate mapping for hosted math content. | Expression/matrix semantics, math-specific editing, validation and layout meaning. |
+| **E4 Geometry** | General workspace/page coordinate frame and transforms in which geometry is hosted. | Geometric construction, geometric meaning, constraints and geometry-specific predicates. E1 must not duplicate E4 geometry algorithms. |
+| **E5 Chemistry** | Page-space placement and generic spatial interaction frame for hosted chemical content. | Chemical notation, formula/equation semantics and chemistry-specific layout rules. |
+| **E6 Assets** | Spatial placement/bounds of asset-backed content when hosted in the page scene. | Asset identity, references, payload, loading, lifecycle and durable asset storage. |
+| **E7 Exam & Question** | Page-space placement and visual interaction geometry for question content; preserve stable identities when spatial operations target hosted elements. | Question identity, grouping, numbering, marks, grade association, segmentation and question continuity. |
+| **Document Core** | May consume the resulting candidate/document change through the prescribed application workflow; E1 can provide spatial validation data where requested by the owning contract. | Sole final authority for accepting/rejecting the complete candidate. E1 must not expose an acceptance shortcut or claim a candidate is committed. |
+| **Command & History** | Receives a completed interaction's proposed change/intent through Application coordination, so it can become a governed document command and history operation. | Command identity, execution/history lifecycle, undo/redo commitment and accepted-history guarantees. A pointer gesture or E1 preview is not a committed command. |
+| **Persistence** | No direct camera dependency. It stores accepted canonical document state through its own contracts. | Durable storage, revisioning, backups and recovery. Camera, selection and viewport state are not document geometry and are not implicitly persisted. |
+| **Page Flow** | Shares the page coordinate semantics and can consume page-space geometry/bounds where needed to construct or present a distribution result. | Content distribution, overflow, continuation, reflow and pagination decisions. E1 must not calculate or own pagination. |
+| **PDF & Print** | No dependency on E1 camera state. It may consume canonical page-space geometry and accepted layout/document data through the applicable document/output contracts. | Final output coordinate mapping, PDF generation, print layout and fidelity. Editor viewport transforms or screenshots are never the output source of truth. |
+| **Presentation** | Supplies normalized viewport measurements and pointer inputs; renders E1's authoritative spatial/camera results and hosts transient interaction feedback. | Flutter event capture, widgets, lifecycle, platform insets and framework adapters. It must not maintain competing transform mathematics. |
+| **Application / Composition Root** | Application coordinates cross-engine operations and protected document workflows; Composition Root wires concrete collaborators to inward-defined contracts. | Neither becomes owner of E1's spatial mathematics; Composition Root is wiring, not a runtime domain coordinator. |
+
+Peer engines may consume E1-owned coordinate semantics through explicit contracts where required, but this review does **not** mandate direct imports of E1 implementation classes by every engine. The eventual dependency mechanism must preserve V5 inward dependency direction and avoid turning E1 into a central service through which all content semantics must pass.
+
+#### C. Required clarifications to the §20.34 API
+
+1. **Add WorkspaceBounds as a distinct concept.** It describes the valid/navigation extent of the editor workspace and is not the same as PageSize, ViewportSize or pagination output. E1 owns workspace bounds and camera-navigation constraints. The exact policy (finite page-only bounds, multi-page union, margins or other permitted extent) remains to be decided against the approved E1 level and multi-page requirements; do not assume a single-page rectangle is the final workspace model.
+2. **Separate geometric hit testing from semantic target resolution.** E1 maps a viewport pointer to page space and evaluates generic spatial candidates. The final target may require stable identity, visual ordering and interaction ownership information. E1 may coordinate the generic spatial/z-order resolution defined by its contract, but must hand the target to the owning engine for text/math/geometry/chemistry/question semantics.
+3. **Represent transient selection and interaction state separately from document state.** Selection, hover, active handles, gesture progress and preview transforms are workspace/presentation interaction state. They must not mutate accepted document content merely by changing.
+4. **Represent move/resize as preview plus proposal, not direct mutation.** E1 may calculate generic spatial transform proposals and preview geometry. The owning element engine supplies or validates element-specific constraints; Application and the change/document authority govern the accepted mutation. Cancel discards the preview. Commit intent does not itself mean Document Core accepted the candidate or Command & History committed history.
+5. **Make multi-page identity explicit.** A PagePoint is local to a particular page. Any cross-page scene lookup or viewport mapping must carry the page identity or a page-qualified reference; coordinates from two pages must never be treated as interchangeable merely because their numeric values match.
+6. **Keep camera bounds separate from document bounds.** Camera navigation constraints may use workspace bounds, but must not clamp, resize or otherwise rewrite canonical page or element geometry.
+7. **Preserve detailed outcomes.** Invalid inputs, invalid derived numeric state, unavailable target, cancelled interaction, rejected domain constraint and later document-acceptance/persistence outcomes are not interchangeable. E1 reports only the outcome it owns; later workflow stages report their own actual results.
+
+#### D. Contract boundary by interaction stage
+
+The correct responsibility flow for a spatial edit is:
+
+1. Presentation captures the pointer/gesture and normalizes its coordinates.
+2. E1 maps the pointer into page space, performs generic spatial resolution, and coordinates the relevant interaction mode.
+3. The owning content engine supplies/validates its semantic constraints where the operation concerns specialized content.
+4. E1 may calculate a transient preview and a technology-neutral proposed spatial change; it does not mutate the accepted document.
+5. Application coordinates the protected change workflow and Command & History operation as required.
+6. Relevant engines validate the candidate; Document Core alone decides whole-document acceptance.
+7. Command & History records the accepted operation according to its contract; Persistence handles durability when required.
+8. Presentation reflects the actual accepted/rejected and persistence status.
+
+This follows V5's document-change flow. It is not a mandate to route camera-only actions (fit, zoom and pan) through document commands: camera and selection state remain transient workspace state unless a separately approved product requirement says otherwise.
+
+#### E. Disposition
+
+- **Retain §20.34** as the E1 geometry/camera core; its NPP and transform ownership are consistent with V5.
+- **Extend the E1 contract design** with WorkspaceBounds, page-qualified spatial targeting, transient selection/interaction state, and preview/proposal semantics.
+- **Do not add** persistence methods, document acceptance methods, PDF transform methods, text/geometry semantic APIs, or a universal cross-engine interaction service to E1.
+- **Keep exact type names and dependency wiring open** until the actual target modules and owning contracts are established.
+- **G02 remains open** until the E1 geometry implementation and its executable acceptance tests are completed. This crosswalk is design evidence only, not implementation or integration evidence.
+
+**Disposition:** Consumer review completed for the named engines, shared systems and Presentation/Application boundaries. The §20.34 core is retained with the above bounded additions required before its contract can be treated as a complete E1 Level 1 interface. No code or tests were changed or run.
