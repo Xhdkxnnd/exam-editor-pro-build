@@ -21,6 +21,7 @@
 | 2026-12-28 | مراجعة عقد G02 وتثبيت حدود ما يمكن استنتاجه من هندسة 1967 وسجل التدقيق | `exam_document.dart`، `exam_editor_page.dart`، مسارات PDF، سجل التدقيق الوظيفي | سُجلت الثوابت التصميمية والقرارات المفتوحة وقواعد توافق Schema v1؛ لا تغييرات برمجية ولا اختبارات |
 | 2026-12-28 | تتبع إنشاء العناصر وتسلسل الإحداثيات وعرضها واستيراد PDF في تشغيل 1967 | `exam_document.dart`، `exam_editor_page.dart`، `exam_paper_template.dart`، `purple_exam_template_painter.dart`، اختبارات نموذج المستند | حُسم التفسير الفعلي لإحداثيات Schema v1 على مستوى فضاء الصفحة القديم؛ بقيت الوحدة الرسمية المستقبلية والدقة العددية مفتوحتين؛ قراءة فقط دون تشغيل اختبارات |
 | 2026-12-29 | اعتماد NOON Page Point (NPP) كوحدة مرجعية للإصدارات الجديدة وتوحيد صياغة عقد G02 بعد الاعتماد | `E1_DEVELOPMENT.md` | تم توثيق الاعتماد وإزالة العبارات الشرطية السابقة؛ Schema v1 محفوظ دون تحويل؛ G02 ما تزال مفتوحة للتحقق والترحيل |
+| 2026-12-29 | استكمال التصميم الهندسي لعقد G02: فضاء الصفحة وفضاء العرض والتحويل الأمامي/العكسي وحدود mapping | `E1_DEVELOPMENT.md`، `exam_editor_page.dart` في Run 1967 | صيغ عقد هندسي framework-independent؛ مراجعة مصدرية فقط، دون تعديل كود أو تشغيل اختبارات |
 
 ## جرد E1 في تشغيل 1967
 
@@ -1416,3 +1417,122 @@ This section makes the G02 closure rule operational and resolves any remaining a
 **G02 completion evidence is scoped to geometry:** geometry-level unit and transform tests, fractional round trips, inverse-transform behavior within documented tolerances, page-size independence from viewport, and proof that view operations do not rewrite canonical values. PDF output equivalence, importer edge cases, migration idempotency, batch atomicity, backup conflict behavior, and persistence recovery remain separate integration/system acceptance evidence.
 
 **Controlling status:** G02 is an E1 geometry requirement. Product-wide v1-to-NPP migration is a separate cross-component workstream. Neither may be used as a substitute for the other's completion evidence.
+
+
+### 20.17 G02 — NPP page geometry and page-to-viewport transform contract
+
+**Review date:** 2026-12-29. **Evidence baseline:** Run 1967 commit `217a9cb4169d6d64522e8ecfdbcd16417408a039`, plus the current E1 scope decisions in §§20.15–20.16. **Review mode:** source and contract design only; no production code or tests changed or executed.
+
+#### A. Canonical page-space model
+
+For every page in a new-schema document, E1 defines one canonical page-local coordinate space:
+
+- **Unit:** NPP, where 1 NPP = 1/72 international inch.
+- **Origin:** the page's top-left corner.
+- **Axes:** +X points right; +Y points down.
+- **Page dimensions:** finite, strictly positive `widthNpp` and `heightNpp`.
+- **Point:** a pair `(xNpp, yNpp)` measured from the page origin.
+- **Rectangle:** `(xNpp, yNpp, widthNpp, heightNpp)`; its top-left is `(xNpp, yNpp)`, right = `xNpp + widthNpp`, and bottom = `yNpp + heightNpp`. Width and height must be finite and non-negative at the geometry primitive boundary; element-specific rules may require strictly positive extents.
+- **Ownership:** every element rectangle is expressed in the coordinate space of exactly one page. It is not stored in screen, widget, canvas-pixel, or PDF coordinates.
+
+Page dimensions describe the document's physical page geometry. They are not inferred from the current device, available viewport, zoom factor, or export resolution. A landscape page is represented by its own width and height; it is not represented by stretching portrait geometry.
+
+E1 geometry primitives must be framework-independent. Flutter `Offset`, `Rect`, `Size`, `Matrix4`, and PDF-library types may be adapters at the Presentation or S5 boundaries, but they are not canonical domain types.
+
+#### B. Separate coordinate spaces
+
+The contract distinguishes these spaces explicitly:
+
+| Space | Unit and meaning | Owner / permitted use |
+|---|---|---|
+| Page space | NPP; persistent page and element geometry | E1 canonical geometry |
+| Viewport space | Flutter-independent logical display units (logical pixels in the Flutter adapter); origin at the viewport's top-left, +X right, +Y down | Presentation adapter; temporary rendering and pointer coordinates |
+| Physical raster space | integer device/output pixels | Rendering/export boundary only; device pixel ratio and raster rounding apply here |
+| PDF output space | units and page box defined by S5's selected PDF format | S5 only; never feeds back into page geometry |
+| Element-local space | a specialist element's own internal coordinate system, such as geometry canvas coordinates or matrix cell layout | owning specialist engine; not page space |
+
+A viewport coordinate is not a persisted document coordinate. A physical raster pixel is not a viewport logical unit. PDF output coordinates are not NPP merely because both may use a 1/72-inch convention.
+
+#### C. Forward and inverse page-to-viewport mapping
+
+E1 defines a 2D affine mapping from page space to viewport space. For the standard non-distorting page camera (fit, zoom, pan, and optional page-view rotation), the transform is a uniform scale plus rotation and translation:
+
+```
+vx = s * ( cos(theta) * x - sin(theta) * y) + tx
+vy = s * ( sin(theta) * x + cos(theta) * y) + ty
+```
+
+where:
+- `(x, y)` is an NPP page-space point;
+- `(vx, vy)` is a viewport-space point;
+- `s` is a finite, strictly positive viewport scale;
+- `theta` is the view rotation, normally zero unless the presentation explicitly rotates the page;
+- `(tx, ty)` is the viewport translation after fit/centering and camera pan.
+
+The transform is a view value, not document data. The forward operation is used to render page geometry. The inverse operation maps pointer/touch positions back to page space for hit testing and editing. For the above transform:
+
+```
+x = ( cos(theta) * (vx - tx) + sin(theta) * (vy - ty)) / s
+y = (-sin(theta) * (vx - tx) + cos(theta) * (vy - ty)) / s
+```
+
+The implementation may store a general affine matrix for composition, but the page camera must not introduce skew, reflection, or non-uniform scaling. Such transforms distort the page and are not valid substitutes for changing page dimensions/orientation. Perspective transforms are outside G02.
+
+The transform must be invertible. Non-finite coefficients, zero/negative scale, singular matrices, or a transform whose inverse is numerically unusable must be rejected rather than silently approximated. The numerical acceptance threshold for near-singular transforms is an implementation-level, documented tolerance; it must not be an unexplained global rounding constant.
+
+#### D. Fit, zoom, pan, resize, and device density
+
+- **Fit:** choose the largest positive uniform scale that fits the oriented page inside the available content viewport, subject to any explicit UI maximum. Center the transformed page in that viewport. Insets and safe areas are applied when calculating the available viewport, not by changing page geometry.
+- **Zoom:** compose a camera scale around the gesture's focal viewport point. The page point under the focal point remains stationary during the zoom, except where the UI intentionally applies a constrained/bounded interaction.
+- **Pan:** changes only viewport translation. It never changes page or element coordinates.
+- **Viewport resize/orientation change:** recompute fit/centering and the view transform from the new viewport dimensions. Do not rewrite page dimensions or element rectangles.
+- **Device pixel ratio:** excluded from page-to-viewport geometry. It is applied only when converting viewport output to physical raster pixels.
+- **Page switching:** each page has its own dimensions and page-space geometry. Recompute or select the appropriate view transform for the selected page; do not assume all pages share 595 × 842 or a single reusable fit matrix.
+- **Clipping:** the viewport may clip the rendered page to its visible bounds. Clipping is not geometry mutation.
+
+A user gesture that edits an element follows the inverse mapping to obtain a page-space candidate. The editing command then applies the element's own movement/resize constraints and submits the candidate geometry through the owning application/document flow. The camera transform itself must never be serialized.
+
+#### E. Numerical invariants and round-trip behavior
+
+All canonical page dimensions, points, and rectangle values are finite binary64 values. Geometry calculations retain fractional values; no integer rounding, decimal formatting, quantization, or viewport-dependent snapping is written back during ordinary editing, command processing, persistence, or restoration.
+
+The following invariants apply:
+
+1. Forward then inverse mapping returns the original page point within a documented absolute-plus-relative floating-point tolerance for the tested scale/rotation/translation range.
+2. Inverse then forward mapping returns the original viewport point within the corresponding tolerance.
+3. Transform composition and inversion reject non-finite or non-invertible inputs.
+4. Changing only viewport size, fit, zoom, pan, orientation of the display, or device pixel ratio leaves canonical page dimensions and element rectangles byte-for-byte/value-for-value unchanged.
+5. Rasterization may map to integer pixels only at the raster boundary, using a specified rounding policy. The rounded raster result must not replace the source NPP geometry.
+6. Geometric comparisons use operation-specific tolerances. Hit-testing boundary inclusion, snapping, and visual handle tolerances are separate interaction policies; they must not redefine stored rectangle coordinates.
+
+The page-geometry primitive does not silently clamp an element rectangle to page bounds. Rendering may clip it; explicit move/resize commands may enforce product constraints. Whether a complete document is acceptable when an element lies outside the page is a document-validation/S1 policy, not an implicit side effect of coordinate conversion.
+
+#### F. Legacy page mapping interface — E1 boundary only
+
+The legacy compatibility boundary may call an E1 mapping operation only after Application has identified a supported legacy geometry profile. The E1 operation receives explicit source-plane dimensions, target NPP page dimensions, and a declared fit/alignment policy; it returns a deterministic page-space mapping (uniform scale and X/Y offset) plus the mapped page-space rectangle values or an equivalent transform descriptor.
+
+The E1 mapping operation:
+- does not inspect schema versions, decode JSON, identify backup/PDF routes, classify unknown records, persist provenance, or decide whether migration is required;
+- does not assume every Schema v1 record has a known profile;
+- does not reinterpret unknown or non-default legacy page dimensions;
+- does not parse arbitrary `content` payloads or transform element-local geometry, matrix cells, chemistry semantics, LaTeX, asset bytes, IDs, grades, or relationships;
+- exposes the uniform geometry scale so the relevant owning engine can transform its own scale-dependent semantic properties (for example, E2 owns text font metrics); E1 does not become the owner of typography or specialist payloads.
+
+The contain-fit formula in §20.9 remains a candidate for the specifically evidenced legacy effective 595 × 842 plane. Its use still requires geometry-level validation; it is not a universal Schema v1 rule. Application selects the profile and orchestrates conversion. E1 supplies only the geometric mapping operation and its invariants.
+
+#### G. Evidence required before G02 can close
+
+The E1-owned evidence set is limited to geometry-level tests and review:
+
+- NPP page dimensions and rectangle validation, including fractional and invalid values;
+- forward/inverse point round trips over representative scales, translations, and rotations;
+- fit/center calculations for portrait and landscape pages and multiple viewport sizes;
+- zoom-at-focal-point and pan invariants;
+- page switching when page dimensions differ;
+- proof that viewport resize, device density, zoom, and pan do not mutate canonical page geometry;
+- legacy mapping tests for the explicitly supported 595 × 842 profile, including exact target dimensions, fractional output, and excluded/unknown profiles;
+- boundary tests distinguishing geometric clipping, element placement constraints, and document acceptance.
+
+These tests have not been authored or executed in this review. No production implementation is claimed. The Flutter code in Run 1967 is evidence of current behavior only: zoom mode computes a fit scale from fixed 595 × 842 constants, centers with a translation matrix, and delegates interaction to `InteractiveViewer`; normal mode computes a width-based scale. It does not establish a reusable NPP transform contract, inverse mapping for editing, or support for per-page dimensions. See `exam_editor_page.dart` around the zoom `LayoutBuilder` and normal-view scale calculation.
+
+**Status:** This section defines the proposed E1 geometry contract at design level. G02 remains open until the contract is reviewed/accepted and the scoped geometry evidence is produced. This review does not authorize production code changes, migration implementation, or changes to PDF/print behavior.
