@@ -1793,3 +1793,68 @@ G02 may be closed from E1's perspective only when:
 5. no migration, S1 acceptance, Persistence, S5/PDF, or specialist-engine work is misrepresented as E1 evidence.
 
 **Current status:** test cases and proposed tolerances are specified at design level only. No test code has been authored or executed in this review. G02 remains open. No production code, test files, CI, device build, PDF output, or other component was changed or run.
+
+### 20.22 G02 critical review of the 27 geometry test cases
+
+**Review date:** 2026-12-29. **Scope:** critical review of §20.21 against the E1-owned contract in §§20.17–20.20. **Type:** design review only. No code or test files were changed, and no tests were authored or executed.
+
+#### A. Overall assessment
+
+The 27 cases cover the principal geometry and viewport behaviors and have a sound separation between pure geometry, viewport/camera adaptation, and external ownership boundaries. They are not yet a fully deterministic executable acceptance suite: several camera lifecycle policies are underspecified, and a few assertions reach beyond the defined E1 contract.
+
+The following corrections are controlling clarifications for §20.21.
+
+#### B. Required clarifications and corrections
+
+1. **T08 — maximum fit scale:** retain the rule `sBase = min(sFit, sUiMax)` only when `sUiMax` is finite and strictly positive. Centering must be recomputed from the capped scale, not retained from the uncapped fit. Invalid maximum-scale input must be rejected or treated as absent through an explicit API rule; it must never create a non-finite or non-positive transform.
+
+2. **T14 — focal zoom and camera bounds:** G02 does not define camera bounds or automatic pan clamping. Remove the undefined “unless a camera bound intervenes” exception from this baseline test. T14 must assert focal-point preservation for every valid zoom operation in the supported range. If bounded panning is later required, it needs a separate explicit policy and test contract; it must not silently weaken T14.
+
+3. **T16 — viewport resize policy:** adopt a deterministic baseline: a viewport size/origin change invalidates the active camera and recomputes fit for the current page, resetting interactive zoom to 1 and pan to zero. This avoids carrying stale camera offsets into a differently sized viewport. Canonical page and element geometry remains exactly unchanged. Preserving zoom across resize may be introduced later as a separately specified interaction policy, not assumed by G02.
+
+4. **T17 — viewport orientation:** this is a viewport resize case, not page rotation. Apply the T16 reset-to-fit policy; page axes and dimensions remain unchanged.
+
+5. **T18 — page switching:** adopt reset-to-fit for the newly selected page, with interactive zoom 1 and pan zero. Do not preserve a previous page's camera state in the G02 baseline. Every page's fit is derived from its own dimensions and the current available viewport. Per-page camera restoration, if later desired, is a separate feature with explicit cache identity and invalidation rules.
+
+6. **T19 — fit cache:** the result must be equivalent to a fresh calculation. Any cache key must include at least page identity, page width and height, available viewport width and height, and any active fit maximum. A change to any of these invalidates the prior fit. Camera reset rules from T16/T18 apply independently of cache implementation.
+
+7. **T20–T21 — coordinate frames and insets:** make the coordinate-frame contract explicit: global pointer coordinates are converted to viewport-local coordinates exactly once, using the actual viewport origin after insets/layout allocation. T21 must verify that insets are incorporated either in the viewport origin/extent or in the caller's conversion, never both. These cases must not assume that a safe-area inset is itself part of page geometry.
+
+8. **T22 — numerical invertibility:** do not prescribe an arbitrary determinant epsilon. The implementation must reject non-finite coefficients and non-positive/zero scale, and must establish that the inverse is numerically usable across the declared supported scale range. Tests should include the supported lower and upper scale limits and values immediately outside them. The implementation must document its supported range and demonstrate finite forward/inverse results with the specified round-trip tolerances. If no supported range has been declared, T22 cannot be considered fully specified.
+
+9. **T24 — raster boundary:** narrow the E1 assertion. E1 must prove that conversion to raster coordinates does not mutate canonical NPP geometry or viewport-logical coordinates. Do not assert a particular integer rounding rule or test PDF/raster output behavior here; the rasterization/output owner must define and test its own rounding and pixel-allocation policy. DPR remains outside the canonical page-to-viewport transform.
+
+10. **T25 — legacy mapping:** independently calculate and assert the mapping scale, horizontal/vertical offsets, target page dimensions, and mapped fractional rectangle. For the known 595 × 842 profile, verify the uniform contain-fit equations and confirm that no rounding or anisotropic scaling occurs. The known-profile applicability decision remains with Application; this test exercises only the E1 mapping operation once valid inputs are supplied.
+
+11. **T27 — page boundaries:** preserve out-of-page geometry in the generic geometry mapping operation. Clipping is a rendering concern; whole-document acceptance is S1's concern. Include a rectangle crossing each of the four page edges and one fully outside the page, without requiring E1 to clamp or reject it.
+
+#### C. Additional coverage required
+
+Add the following cases to §20.21:
+
+| ID | Test case | Setup/action | Required assertion |
+|---|---|---|---|
+| G02-T28 | Transform composition order | Construct fit, zoom, and pan stages with non-identity values; compare staged forward mapping with the documented effective mapping and compare the inverse in reverse composition order | Staged and effective mappings agree within the defined tolerance; inverse uses the exact reverse composition and does not apply viewport translation twice |
+| G02-T29 | Derived-value overflow and underflow | Use finite page/viewport/point inputs near the declared supported numeric limits, including combinations that could overflow during multiplication, division, or translation | Every derived scale, extent, translation, mapped point, and inverse result is checked for finiteness and usability; invalid derived results are rejected explicitly rather than emitted as valid geometry |
+
+T28 closes a gap between the requirement that staged transforms form one mathematical mapping and the existing round-trip tests. T29 closes the gap between validating finite inputs and validating the computed outputs: finite inputs alone do not guarantee finite intermediate or final values.
+
+#### D. Review of overlap and ownership
+
+- T05–T10 are complementary: they cover fit selection, per-page dimensions, maximum scale, invalid viewport, and centering. T05/T10 may share fixtures but must retain distinct assertions.
+- T11–T13 are not duplicates: they cover page-point round trips, complete composite transforms, and viewport-point round trips/visibility separation.
+- T15–T18 cover distinct state transitions: pan, resize, viewport orientation change, and page switching. T17 should reuse the T16 reset policy rather than invent a second policy.
+- T19 is a cache correctness test, not a substitute for T16/T18 lifecycle tests.
+- T20 and T21 overlap in their concern for offsets but test different failure modes: global-to-local conversion exactly once, and inset allocation without double application.
+- T22 and T29 are complementary: T22 covers inverse stability and supported scale limits; T29 covers finite derived arithmetic across operations.
+- T24 must not claim PDF or raster-output correctness. It tests only non-mutation and separation at the E1 boundary.
+- T25/T26 test the E1 mapping operation and its unsupported-profile boundary; Application remains responsible for deciding whether a legacy record qualifies for that mapping.
+- T27 must not become a document acceptance or clipping-policy test.
+
+#### E. Revised closure readiness
+
+The matrix now contains 29 design-level cases, but implementation must first declare the supported camera scale range required by T22/T29. The resize and page-switch baseline policies are reset-to-fit; focal zoom has no implicit bounds exception; raster rounding policy is outside E1's acceptance scope.
+
+The numerical tolerances in §20.21 remain provisional and range-limited. They must be validated against the declared supported scale range and actual implementation arithmetic; they must not be relaxed merely to make a test pass.
+
+**Status:** this review improves the design-level test specification only. No test code has been authored or executed, no implementation behavior has been verified, and G02 remains open. No migration gateway, S1, Persistence, S5/PDF, or specialist-engine responsibility is transferred to E1.
