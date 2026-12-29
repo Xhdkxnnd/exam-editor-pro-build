@@ -2301,3 +2301,110 @@ E1 owns the pure page geometry and its test contract. Presentation owns the came
 - Test ownership is separated; exact paths remain subject to inspection of the production architecture layout before file creation.
 
 **Decision:** G02 is not yet ready for the full test-authoring step because T29-B has an unresolved numeric-domain evidence gate. The next engineering action is a bounded numerical characterization design for T29-B, not writing tests prematurely. No tests were authored or executed and no production code was changed.
+
+
+### 20.31 G02 T29-B preliminary numerical characterization — bounded test envelope, not a runtime cap
+
+**Purpose:** resolve the design ambiguity left in §20.30 without inventing universal page-size limits or claiming that finite binary64 inputs are all supported. This is a preliminary IEEE-754 binary64 numerical experiment and test-envelope proposal. It is not execution evidence from Dart/Flutter, not a production implementation result, and not a G02 closure result.
+
+#### A. Critical distinction: test envelope versus product acceptance domain
+
+T29-B SHALL establish a reproducible bounded test envelope in which the specified error tolerances are demonstrated. It SHALL NOT turn that envelope into an arbitrary hard-coded product limit.
+
+- The test envelope is a deliberately broad range used to exercise realistic and stress-scale geometry.
+- The runtime must reject concretely invalid derived states (non-finite values, zero/negative scale or dimensions, unusable reciprocal, or other explicitly specified invalid arithmetic).
+- The runtime is not expected to know the exact mathematical answer for an arbitrary user input and compare its own error to a test tolerance. Tolerances are test evidence, not a generic runtime oracle.
+- Passing the envelope does not prove support for every finite positive binary64 input or values outside the envelope.
+- If later product requirements need larger pages/viewports or larger out-of-page coordinates, extend the envelope and rerun the characterization rather than silently assuming coverage.
+
+This refines §20.30: the purpose of T29-B is to validate a declared and repeatable numerical test envelope, not to discover a universal maximum that can be enforced by runtime code.
+
+#### B. Preliminary test envelope
+
+Use the following proposed deterministic stress envelope:
+
+| Quantity | Proposed characterization range |
+|---|---:|
+| Page width and height, independently | 1 to 100,000 NPP |
+| Viewport width and height, independently | 100 to 10,000 logical units |
+| Page-space test point X | -W to 2W |
+| Page-space test point Y | -H to 2H |
+| Focal point | Within the viewport |
+| Pan displacement X/Y | -1 to +1 viewport dimension on each axis |
+| Previous and requested zoom multipliers | 1.0 to 4.0 inclusive |
+
+Page width/height and viewport width/height SHALL vary independently, so the matrix includes extreme aspect ratios and both very small and very large fit scales. Page-space points extend one page dimension beyond either side of the page to exercise off-page geometry without treating clipping as a geometry mutation. Focal points remain viewport-local. Pan is deliberately bounded to one viewport dimension per axis for this characterization; this is a test envelope, not a pan clamp policy.
+
+The theoretical fit-scale interval implied by these independent bounds is:
+
+- minimum: 100 / 100,000 = 0.001;
+- maximum: 10,000 / 1 = 10,000.
+
+With z in [1,4], the corresponding theoretical effective-scale interval is [0.001, 40,000], and the reciprocal interval is [0.000025, 1,000]. Every tested derived value must still be checked for finiteness and positivity.
+
+#### C. Preliminary binary64 experiment
+
+A seeded 100,000-case experiment was performed using Python binary64 arithmetic, with seed 20261229. Each case independently sampled page dimensions and viewport dimensions logarithmically across the ranges in section B; sampled page-space points in [-W,2W] × [-H,2H]; sampled viewport-local focal points; sampled pan within ±one viewport dimension; and sampled zOld/zNew within [1,4].
+
+The camera-state path was constructed correctly:
+1. Start from fit state.
+2. Create the prior zoom state by zooming from 1.0 to zOld around a prior focal point f0.
+3. Apply the requested zoom from zOld to zNew around a second focal point f.
+4. Apply pan as a separate viewport-space translation.
+5. Compare staged mapping with the equivalent final effective mapping and run the inverse using that same final effective state.
+
+Observed results for this seeded sample:
+- 100,000 cases; no page-space round-trip tolerance failures.
+- Worst observed page-space round-trip error / applicable §20.21 tolerance: approximately 0.5513.
+- Maximum observed focal-preservation residual: approximately 9.1e-12 viewport logical units, below the proposed 1e-8 limit.
+- Worst observed staged-versus-effective composition error / comparison tolerance: approximately 0.0043.
+- Observed fit scales in the sample: approximately 0.001018 to 4,913.14; the full theoretical interval from the envelope remains 0.001 to 10,000.
+
+These are sample observations, not exhaustive proofs or Dart test results. The fixed seed and sampling method must be carried into a reproducible Dart test or equivalent independent test harness. Include deterministic endpoint fixtures in addition to randomized cases; random sampling alone can miss exact boundary and cancellation cases.
+
+#### D. Required deterministic boundary and adversarial cases
+
+The executable T29-B suite SHALL add deterministic fixtures around:
+- page dimensions at 1 and 100,000 NPP, independently on each axis;
+- viewport dimensions at 100 and 10,000 logical units, independently on each axis;
+- combinations producing fit scales at or near 0.001 and 10,000;
+- zoom pairs (1,1), (1,4), (4,1), and (4,4);
+- page points at -W, 0, W, and 2W, and corresponding Y values;
+- focal points at viewport center and each corner;
+- pan at zero and each signed viewport-dimension boundary;
+- values just inside and outside any representability/derived-result boundary identified by T29-A.
+
+For each accepted case, assert:
+- every input and required intermediate/result is finite;
+- page and viewport dimensions and effective scale are positive;
+- the reciprocal of effective scale is finite and positive;
+- focal preservation before pan meets the §20.21 focal tolerance;
+- staged/effective composition agrees within a declared viewport-space tolerance;
+- inverse round-trip meets the §20.21 page-space tolerance;
+- view/camera operations do not mutate canonical page geometry.
+
+For invalid cases, assert explicit rejection and atomic preservation of the last valid camera state. Do not convert a failed calculation into a clamped, rounded, saturated, or substituted geometry value.
+
+#### E. Important correction to T28 test construction
+
+A staged T28 test cannot start from the fit translation while simultaneously using an arbitrary zOld and k=zNew/zOld. That would compare different camera states and create a false failure.
+
+For zOld other than 1, first construct the old camera translation tOld from a known prior fit-to-zOld zoom around a prior focal point f0. Then apply the requested zoom around f using:
+- sOld = sFit·zOld;
+- k = zNew/zOld;
+- tNew = f + k·(tOld-f).
+
+The staged path must follow the same history: fit → prior zoom around f0 → requested zoom around f → pan. The effective path must use the resulting final (sNew,tFinal) pair. This is now a mandatory T28 fixture rule. A simpler fit → zoom test may use zOld=1 only.
+
+#### F. Decision and remaining evidence
+
+- The preliminary experiment supports the proposed envelope as a useful starting test range; it does not establish runtime limits or guarantee all inputs in the envelope.
+- T29-B is now sufficiently specified for implementation of the deterministic fixtures and seeded randomized characterization.
+- T29-A remains responsible for invalid-derived-value rejection and atomicity.
+- T22 remains responsible for exact [1,4] zoom interval boundary acceptance/rejection.
+- T14 remains responsible for focal-point preservation.
+- T28 must use the corrected prior-camera-state construction in section E.
+- The experiment was not run in Dart/Flutter and no repository test was authored or executed. The numerical values above are preliminary design evidence only.
+- G02 remains open until the production geometry/viewport implementation is tested against the contract and the applicable tests are executed successfully.
+
+**Next step:** inspect the actual post-architecture production source layout and identify the correct E1 geometry and Presentation camera seams, then implement the already specified tests against those real seams. Do not create speculative architecture folders solely to match proposed test paths.
